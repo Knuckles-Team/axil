@@ -442,7 +442,12 @@ def served_entry_probe(*, authorized: bool) -> dict:
         timeout=100,
         env=env,
     )
-    data = json.loads(proc.stdout.strip().splitlines()[-1])
+    lines = proc.stdout.strip().splitlines()
+    if not lines:
+        raise AssertionError(
+            f"entry probe printed no result (exit {proc.returncode}); stderr tail:\n{proc.stderr[-4000:]}"
+        )
+    data = json.loads(lines[-1])
     answer = data["answer"]
     if answer.get("status") == "failed":
         view = "unavailable"
