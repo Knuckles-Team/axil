@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.mark.spec("AXIL-CLIENT-R021")
 def test_census_policy_declares_existing_paths() -> None:
-    table = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["pipelines_hooks"][
-        "state_machine"
-    ]
+    table = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "tool"
+    ]["pipelines_hooks"]["state_machine"]
     assert table["mode"] == "staged"
     assert table["paths"] and all((ROOT / path).is_dir() for path in table["paths"])
     assert table["languages"] and set(table["languages"]) <= {"python", "rust"}
