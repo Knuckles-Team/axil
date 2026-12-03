@@ -14,6 +14,7 @@ import pytest
 _SPEC = importlib.util.spec_from_file_location(
     "vendor_city", Path(__file__).resolve().parent.parent / "scripts" / "vendor_city.py"
 )
+assert _SPEC is not None and _SPEC.loader is not None
 vendor_city = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(vendor_city)
 
@@ -22,7 +23,9 @@ def _tarball(path: Path) -> None:
     files = {
         "package/dist/embed/index.html": b"<html></html>",
         "package/dist/embed/arbora-city.js": b"//js",
-        "package/dist/source/operations.json": json.dumps([{"op": "fleet.status"}]).encode(),
+        "package/dist/source/operations.json": json.dumps(
+            [{"op": "fleet.status"}]
+        ).encode(),
     }
     with tarfile.open(path, "w:gz") as archive:
         for name, data in files.items():
@@ -39,7 +42,8 @@ def _runner(integrity_override: str | None = None, kit_code: int = 0):
             meta = [
                 {
                     "filename": tarball.name,
-                    "integrity": integrity_override or vendor_city.integrity_of(tarball),
+                    "integrity": integrity_override
+                    or vendor_city.integrity_of(tarball),
                 }
             ]
             return subprocess.CompletedProcess(cmd, 0, json.dumps(meta), "")
@@ -62,10 +66,14 @@ def test_vendor_unpacks_the_embed_and_refuses_a_bad_digest(tmp_path):
     root = _root(tmp_path)
     target = vendor_city.vendor(root, run=_runner())
     assert (target / "embed" / "index.html").read_text() == "<html></html>"
-    assert json.loads((target / "source" / "operations.json").read_text()) == [{"op": "fleet.status"}]
+    assert json.loads((target / "source" / "operations.json").read_text()) == [
+        {"op": "fleet.status"}
+    ]
     assert (target / "kit" / "kit.json").is_file()
 
-    with pytest.raises(vendor_city.VendorError, match="integrity check failed for city.tgz"):
+    with pytest.raises(
+        vendor_city.VendorError, match="integrity check failed for city.tgz"
+    ):
         vendor_city.vendor(root, run=_runner(integrity_override="sha512-AAAA"))
 
     with pytest.raises(vendor_city.VendorError, match="kit"):
@@ -80,6 +88,9 @@ def test_build_wiring_pins_hook_artifacts_and_gitignore():
 
     data = tomllib.loads((root / "pyproject.toml").read_text())
     assert data["tool"]["axil"]["city"]["version"]
-    assert "axil/web/city/**" in data["tool"]["hatch"]["build"]["targets"]["wheel"]["artifacts"]
+    assert (
+        "axil/web/city/**"
+        in data["tool"]["hatch"]["build"]["targets"]["wheel"]["artifacts"]
+    )
     assert data["tool"]["hatch"]["build"]["hooks"]["custom"]["path"] == "hatch_build.py"
     assert "axil/web/city/" in (root / ".gitignore").read_text().splitlines()

@@ -34,7 +34,9 @@ def pinned_version(root: Path) -> str:
     try:
         version = data["tool"]["axil"]["city"]["version"]
     except KeyError as exc:
-        raise VendorError("[tool.axil.city] version is not pinned in pyproject.toml") from exc
+        raise VendorError(
+            "[tool.axil.city] version is not pinned in pyproject.toml"
+        ) from exc
     if not isinstance(version, str) or not version:
         raise VendorError("[tool.axil.city] version must be a non-empty string")
     return version
@@ -80,7 +82,9 @@ def vendor(
         operations = package / "dist" / "source" / "operations.json"
         for needed in (embed / "index.html", operations):
             if not needed.is_file():
-                raise VendorError(f"missing {needed.relative_to(package)} in the package")
+                raise VendorError(
+                    f"missing {needed.relative_to(package)} in the package"
+                )
         if target.exists():
             shutil.rmtree(target)
         (target / "source").mkdir(parents=True)
@@ -91,7 +95,9 @@ def vendor(
             _run(run, ["node", str(kit), "--out", str(target / "kit")], work)
         except VendorError:
             shutil.rmtree(target, ignore_errors=True)
-            raise VendorError("arbora-city-kit failed: a kit file did not verify") from None
+            raise VendorError(
+                "arbora-city-kit failed: a kit file did not verify"
+            ) from None
     return target
 
 

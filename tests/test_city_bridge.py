@@ -16,20 +16,28 @@ DIGEST = "b" * 64
 
 class _Gateway:
     def __init__(self, result=None, delay: float = 0.0):
-        self.operation_registry = build_registry([{"operation": "fleet.status", "digest": DIGEST}])
+        self.operation_registry = build_registry(
+            [{"operation": "fleet.status", "digest": DIGEST}]
+        )
         self.result = result
         self.delay = delay
         self.calls: list[dict] = []
 
-    async def invoke_operation(self, operation, digest, *, path, method="POST", payload=None):
-        self.calls.append({"operation": operation, "digest": digest, "path": path, "payload": payload})
+    async def invoke_operation(
+        self, operation, digest, *, path, method="POST", payload=None
+    ):
+        self.calls.append(
+            {"operation": operation, "digest": digest, "path": path, "payload": payload}
+        )
         if self.delay:
             await asyncio.sleep(self.delay)
         return self.result
 
 
 def _bridge(gateway, timeout=5.0):
-    return CityBridge(gateway, operations=frozenset({"fleet.status", "fleet.other"}), timeout=timeout)
+    return CityBridge(
+        gateway, operations=frozenset({"fleet.status", "fleet.other"}), timeout=timeout
+    )
 
 
 @pytest.mark.spec("AXIL-CLIENT-R022.3")
@@ -37,7 +45,9 @@ def test_bridge_refuses_unlisted_ops_and_maps_gateway_results(qapp):
     gateway = _Gateway(result={"status": "ok"})
     bridge = _bridge(gateway)
 
-    assert json.loads(bridge.invoke("secret.op", "{}")) == {"error": {"code": "REFUSED"}}
+    assert json.loads(bridge.invoke("secret.op", "{}")) == {
+        "error": {"code": "REFUSED"}
+    }
     assert gateway.calls == []
 
     assert json.loads(bridge.invoke("fleet.status", '{"a": 1}')) == {"status": "ok"}
@@ -45,13 +55,20 @@ def test_bridge_refuses_unlisted_ops_and_maps_gateway_results(qapp):
     assert gateway.calls[0]["payload"] == {"a": 1}
 
     # listed by the page but absent from the registry
-    assert json.loads(bridge.invoke("fleet.other", "{}"))["error"]["code"] == "UNAVAILABLE"
+    assert (
+        json.loads(bridge.invoke("fleet.other", "{}"))["error"]["code"] == "UNAVAILABLE"
+    )
 
     gateway.result = {"error": "x", "code": "CLIENT_UNAVAILABLE"}
-    assert json.loads(bridge.invoke("fleet.status", "{}"))["error"]["code"] == "UNAVAILABLE"
+    assert (
+        json.loads(bridge.invoke("fleet.status", "{}"))["error"]["code"]
+        == "UNAVAILABLE"
+    )
 
     gateway.result = {"error": "denied", "code": "PLAN_EXPIRED"}
-    assert json.loads(bridge.invoke("fleet.status", "{}")) == {"error": {"code": "REFUSED", "detail": "PLAN_EXPIRED"}}
+    assert json.loads(bridge.invoke("fleet.status", "{}")) == {
+        "error": {"code": "REFUSED", "detail": "PLAN_EXPIRED"}
+    }
 
     slow = _bridge(_Gateway(result={}, delay=0.5), timeout=0.05)
     assert json.loads(slow.invoke("fleet.status", "{}"))["error"]["code"] == "TIMEOUT"

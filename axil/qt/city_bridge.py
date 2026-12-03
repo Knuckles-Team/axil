@@ -15,7 +15,13 @@ from axil.services.gateway_client import GatewayClient
 
 OPS_PATH_PREFIX = "/api/v1/ops/"
 TIMEOUT_SECONDS = 5.0
-DEFAULT_OPERATIONS_FILE = Path(__file__).resolve().parent.parent / "web" / "city" / "source" / "operations.json"
+DEFAULT_OPERATIONS_FILE = (
+    Path(__file__).resolve().parent.parent
+    / "web"
+    / "city"
+    / "source"
+    / "operations.json"
+)
 
 
 def _error(code: str, detail: str | None = None) -> str:
@@ -66,7 +72,9 @@ class CityBridge(QObject):
     ) -> None:
         super().__init__(parent)
         self._gateway = gateway
-        self._operations = operations if operations is not None else load_listed_operations()
+        self._operations = (
+            operations if operations is not None else load_listed_operations()
+        )
         self._timeout = timeout
         self._loop: _LoopThread | None = None
 

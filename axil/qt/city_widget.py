@@ -95,8 +95,17 @@ class CityWidget(QWidget):
     def host_script_source(self) -> str:
         """Return the source injected into the page before it runs."""
         kit = QUrl.fromLocalFile(str(self._root / "kit") + "/").toString()
-        caps = json.dumps({"heartbeat": self._signed_in, "edits": self._signed_in, "dispatch": self._signed_in})
-        return _qwebchannel_source() + _HOST_SCRIPT % {"kit": json.dumps(kit), "caps": caps}
+        caps = json.dumps(
+            {
+                "heartbeat": self._signed_in,
+                "edits": self._signed_in,
+                "dispatch": self._signed_in,
+            }
+        )
+        return _qwebchannel_source() + _HOST_SCRIPT % {
+            "kit": json.dumps(kit),
+            "caps": caps,
+        }
 
     def ensure_loaded(self) -> None:
         """Load the embed once; show a notice if it was not vendored."""
@@ -140,7 +149,9 @@ class CityWidget(QWidget):
             return
         if not self._confirm_dialog(summary):
             return
-        reply = json.loads(self.bridge.invoke(op, json.dumps({"plan_ref": plan_ref, "execute": True})))
+        reply = json.loads(
+            self.bridge.invoke(op, json.dumps({"plan_ref": plan_ref, "execute": True}))
+        )
         error = reply.get("error") if isinstance(reply, dict) else None
         if error and error.get("detail") == "PLAN_EXPIRED":
             self._notify(PLAN_EXPIRED_TEXT)
