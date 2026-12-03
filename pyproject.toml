@@ -72,6 +72,13 @@ axil-package = "axil.services.packaging_cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["axil"]
+artifacts = ["axil/web/city/**"]
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"
+
+[tool.axil.city]
+version = "0.1.1"
 
 [tool.ruff]
 line-length = 120

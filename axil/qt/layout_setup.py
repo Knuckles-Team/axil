@@ -50,6 +50,7 @@ _COCKPIT_NAV_BUTTONS = (
     ("btn_federated", "🌐 Federated Search", 16),
     ("btn_voice", "🎙️ Voice Dictation", 17),
     ("btn_run", "📋 Run Surface", 18),
+    ("btn_city", "🏙️ Arbora City", 19),
 )
 
 # Views that stay None until first visit (lazy panels 3..17 plus run 18).
@@ -70,6 +71,7 @@ _LAZY_PANEL_ATTRS = (
     "federated_panel",
     "voice_panel",
     "run_panel",
+    "city_panel",
 )
 
 
@@ -154,10 +156,10 @@ def setup_central_pane(window):
     # View 2: Copilot Chat
     window._setup_copilot_chat()
 
-    # Views 3-18: lazy-loaded panel placeholders
+    # Views 3-19: lazy-loaded panel placeholders
     for attr_name in _LAZY_PANEL_ATTRS:
         setattr(window, attr_name, None)
-    for _ in range(16):
+    for _ in range(17):
         window.centralStackWidget.addWidget(QWidget())
 
     window.centralSplitter.addWidget(window.centralStackWidget)

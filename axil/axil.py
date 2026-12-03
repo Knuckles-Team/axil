@@ -117,6 +117,7 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         ),
         17: ("voice_panel", "axil.qt.voice_panel", "VoicePanel"),
         18: ("run_panel", "axil.qt.run_view", "RunViewPanel"),
+        19: ("city_panel", "axil.qt.city_widget", "CityWidget"),
     }
 
     # index -> sidebar button attribute name, for the active-view styling
@@ -141,6 +142,7 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         16: "btn_federated",
         17: "btn_voice",
         18: "btn_run",
+        19: "btn_city",
     }
 
     def __init__(self, parent=None):
@@ -204,6 +206,9 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
             panel = panel_cls(self.worker)
         setattr(self, attr_name, panel)
         self._swap_placeholder(index, panel)
+        ensure_loaded = getattr(panel, "ensure_loaded", None)
+        if callable(ensure_loaded):
+            ensure_loaded()
 
     def _style_sidebar_buttons(self, active_index: int) -> None:
         """Clear styling on the active view's sidebar button; transparent
