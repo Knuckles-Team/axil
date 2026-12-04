@@ -22,11 +22,11 @@ classifiers = [
 ]
 keywords = ["genius", "axil", "desktop", "qt", "agent", "mcp"]
 dependencies = [
-    "PySide6>=6.12.0",
+    "PySide6>=6.12.0,<6.12.1",  # 6.12.1 needs libva-drm, absent from the CI runner
     "arbora>=0.1.2",
-    "platformdirs>=4.3.0",
+    "platformdirs>=4.14.9",
     "winshell>=0.6; sys_platform == 'win32'",
-    "pywin32>=311; sys_platform == 'win32'"
+    "pywin32>=312; sys_platform == 'win32'"
 ]
 
 [[project.authors]]
@@ -34,33 +34,33 @@ name = "Repository Maintainers"
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.17.1",
-    "pytest>=9.1.1",
+    "ruff>=0.17.6",
+    "pytest>=9.2.0",
     "pytest-qt>=4.5.0",
     "pytest-timeout>=2.4.0",
-    "pytest-asyncio>=1.4.0",
-    "mypy>=2.4.0",
+    "pytest-asyncio>=1.5.0",
+    "mypy>=2.4.1",
     "black>=26.10.1",
-    "types-requests>=2.33.0.20261006",
-    "types-docker>=7.2.0.20261006",
+    "types-requests>=2.33.0.20261030",
+    "types-docker>=7.2.0.20261122",
 ]
 test = [
-    "ruff>=0.17.1",
+    "ruff>=0.17.6",
     "black>=26.10.1",
-    "mypy>=2.4.0",
-    "types-requests>=2.33.0.20261006",
-    "types-docker>=7.2.0.20261006",
-    "pytest>=9.1.1",
+    "mypy>=2.4.1",
+    "types-requests>=2.33.0.20261030",
+    "types-docker>=7.2.0.20261122",
+    "pytest>=9.2.0",
     "pytest-qt>=4.5.0",
     "pytest-timeout>=2.4.0",
-    "pytest-asyncio>=1.4.0",
+    "pytest-asyncio>=1.5.0",
     "keepachangelog>=2.0.0",
-    "universal-skills[code-enhancer]>=1.3.11",
+    "universal-skills[code-enhancer]>=1.5.0",
 ]
 types = [
-    "mypy>=2.4.0",
-    "types-requests>=2.33.0.20261006",
-    "types-docker>=7.2.0.20261006",
+    "mypy>=2.4.1",
+    "types-requests>=2.33.0.20261030",
+    "types-docker>=7.2.0.20261122",
 ]
 
 [project.urls]

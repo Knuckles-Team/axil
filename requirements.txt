@@ -121,7 +121,6 @@ httpx==0.28.1
     #   agent-connector-sdk
     #   arbora
     #   epistemic-graph
-    #   medulla
     #   pydantic-ai-harness
     #   scion-sdk
 httpx2==2.16.0
@@ -170,12 +169,8 @@ mcp-types==2.3.0
     #   scion-sdk
 mdurl==0.1.2
     # via markdown-it-py
-medulla==3.1.0
-    # via axil (pyproject.toml)
 msgpack==1.2.4
-    # via
-    #   epistemic-graph
-    #   medulla
+    # via epistemic-graph
 multidict==7.2.1
     # via
     #   aiohttp
@@ -194,7 +189,7 @@ packaging==26.3
     # via fastmcp-slim
 pathable==0.6.0
     # via jsonschema-path
-platformdirs==4.14.4
+platformdirs==4.14.9
     # via
     #   axil (pyproject.toml)
     #   agent-utilities
@@ -222,7 +217,6 @@ pydantic==2.14.2
     #   genai-prices
     #   mcp
     #   mcp-types
-    #   medulla
     #   openapi-pydantic
     #   pydantic-ai-slim
     #   pydantic-graph
@@ -257,9 +251,7 @@ pyjwt==2.15.1
     #   arbora
     #   mcp
 pyoxigraph==0.5.13
-    # via
-    #   epistemic-graph
-    #   medulla
+    # via epistemic-graph
 pyperclip==1.11.0
     # via fastmcp-slim
 pyside6==6.12.0
