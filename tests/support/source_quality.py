@@ -298,7 +298,7 @@ NESTED_ENV = "AXIL_SOURCE_QUALITY_NESTED"
 def scorer_dir() -> Path:
     import universal_skills
 
-    return Path(universal_skills.__file__).parent / "core" / "code-enhancer" / "scripts"
+    return Path(universal_skills.__file__).parent / "skills" / "code-enhancer" / "scripts"
 
 
 def run_domain(domain: str, repo: Path = ROOT) -> dict:
