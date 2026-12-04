@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.3] - 2026-12-03
+
+### Added
+- **Arbora City view in the cockpit**: the cockpit hosts the Arbora City view through the served Arbora boundary.
+
+### Changed
+- The run harness cockpit (AXIL-CLIENT-R019) and the finance cockpit gateway contract (AXIL-CLIENT-R014) keep their bound tests; the city view, the state-machine census test and the entry probe were formatted and type-checked.
+- External dependency floors are lifted to the latest releases.
+
 ## [5.2.2] - 2026-11-25
 
 ### Added
