@@ -43,6 +43,7 @@ from axil.services.gateway_extraction_facade import ExtractionFacade
 from axil.services.gateway_fleet_facade import FleetFacade
 from axil.services.gateway_graph_facade import GraphFacade
 from axil.services.gateway_market_facade import MarketFacade
+from axil.services.gateway_world_facade import WorldFacade
 from axil.services.gateway_observation import ObservabilityRoutes
 from axil.services.gateway_routes import GatewayRoutes
 from axil.services.gateway_run_facade import RunFacade
@@ -132,6 +133,7 @@ class GatewayClient:
         self.graph = GraphFacade(self)
         self.voice = VoiceFacade(self)
         self.market = MarketFacade(self)
+        self.world = WorldFacade(self)
         self.run = RunFacade(self)
 
     def __getattr__(self, name: str) -> Any:

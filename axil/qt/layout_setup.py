@@ -51,6 +51,7 @@ _COCKPIT_NAV_BUTTONS = (
     ("btn_voice", "🎙️ Voice Dictation", 17),
     ("btn_run", "📋 Run Surface", 18),
     ("btn_city", "🏙️ Arbora City", 19),
+    ("btn_world", "🌍 Earth", 20),
 )
 
 # Views that stay None until first visit (lazy panels 3..17 plus run 18).
@@ -72,6 +73,7 @@ _LAZY_PANEL_ATTRS = (
     "voice_panel",
     "run_panel",
     "city_panel",
+    "world_panel",
 )
 
 

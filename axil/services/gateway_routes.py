@@ -24,6 +24,15 @@ import httpx
 DEFAULT_GATEWAY_URL = "http://localhost:8000"
 
 
+class WorldQueryRefused(RuntimeError):
+    """A served ``world.*`` refusal: the served code and reason, unchanged."""
+
+    def __init__(self, code: str, reason: str) -> None:
+        super().__init__(f"world query refused: {code}: {reason}")
+        self.code = code
+        self.reason = reason
+
+
 class GatewayHttp:
     """Pooled HTTP transport shared by every gateway route family."""
 
@@ -104,6 +113,24 @@ class GatewayRoutes(GatewayHttp):
         return self._as_dict(
             await self._post("/api/fleet/approvals/grant", {"approval_id": approval_id})
         )
+
+    async def world_query(self, operation: str, params: dict[str, Any]) -> dict[str, Any]:
+        # spec: AXIL-CLIENT-R023.1
+        """One served ``world.*`` operation through the ops endpoint.
+
+        The endpoint answers the shared envelope (``{"ok": true, "result":
+        {"value": <envelope>}}`` or ``{"ok": false, "error": {...}}``); a
+        served refusal raises :class:`WorldQueryRefused` with the served code
+        and reason unchanged. The facades own the graceful-offline contract.
+        """
+        body = self._as_dict(await self._post(f"/api/v1/ops/{operation}", params))
+        if body.get("ok") is not True:
+            error = self._as_dict(body.get("error"))
+            details = self._as_dict(error.get("details"))
+            reason = details.get("reason") or error.get("message") or "the served family refused this query"
+            raise WorldQueryRefused(str(error.get("code") or "REFUSED"), str(reason))
+        result = self._as_dict(body.get("result"))
+        return self._as_dict(result.get("value"))
 
     async def stream(
         self,
