@@ -97,6 +97,25 @@ NEARBY_ENVELOPE = {
     "truncated": False,
 }
 
+_HONEST_STATES = [
+    (
+        {"refused": True, "code": "NOT_FOUND", "reason": "unknown entity"},
+        "unknown entity",
+    ),
+    (
+        {
+            "version": 1,
+            "center": {"latitude": 0.0, "longitude": 0.0},
+            "radius_km": 50,
+            "items": [],
+            "total": 0,
+            "truncated": False,
+        },
+        "no facts",
+    ),
+    ({"offline": True, "error_type": "ConnectError"}, "Gateway offline"),
+]
+
 
 @pytest.mark.spec("AXIL-CLIENT-R023.2")
 def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
@@ -133,26 +152,8 @@ def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
 
     # A refusal shows the served reason; an empty answer says so; an offline
     # gateway says so. None of them invents a row.
-    honest = [
-        (
-            {"refused": True, "code": "NOT_FOUND", "reason": "unknown entity"},
-            "unknown entity",
-        ),
-        (
-            {
-                "version": 1,
-                "center": {"latitude": 0.0, "longitude": 0.0},
-                "radius_km": 50,
-                "items": [],
-                "total": 0,
-                "truncated": False,
-            },
-            "no facts",
-        ),
-        ({"offline": True, "error_type": "ConnectError"}, "Gateway offline"),
-    ]
     panel.mode.setCurrentText("nearby")
-    for result, expected in honest:
+    for result, expected in _HONEST_STATES:
         gateway.world.result = result
         panel.run_query()
         assert expected in panel.status_lbl.text()
