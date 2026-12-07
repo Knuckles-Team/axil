@@ -100,6 +100,8 @@ class WorldPanel(QWidget):
     def _rebuild_fields(self, mode: str) -> None:
         while self.fields.count():
             item = self.fields.takeAt(0)
+            if item is None:
+                continue
             widget = item.widget()
             if widget is not None:
                 widget.deleteLater()
@@ -157,7 +159,9 @@ class WorldPanel(QWidget):
     def _on_answer(self, data: object) -> None:
         self.run_btn.setEnabled(True)
         if not isinstance(data, dict):
-            self.status_lbl.setText("(the served family answered an unreadable envelope)")
+            self.status_lbl.setText(
+                "(the served family answered an unreadable envelope)"
+            )
             return
         if data.get("offline") is True:
             self.status_lbl.setText(
@@ -180,9 +184,7 @@ class WorldPanel(QWidget):
         items = data.get("items") or data.get("fixes") or []
         self._show_items(items)
         if not items:
-            self.status_lbl.setText(
-                "The platform reports no facts for this query."
-            )
+            self.status_lbl.setText("The platform reports no facts for this query.")
 
     def _show_items(self, items: list) -> None:
         self.table.setColumnCount(len(_ITEM_COLUMNS))

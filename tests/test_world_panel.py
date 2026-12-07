@@ -9,10 +9,12 @@ does off the UI thread.
 from __future__ import annotations
 
 import asyncio
+from typing import cast
 
 import pytest
 
 from axil.qt.world_panel import MODE_FIELDS, WorldPanel
+from axil.services.gateway_client import GatewayClient
 
 
 class _RecordingWorker:
@@ -70,6 +72,13 @@ class _Gateway:
         self.world = _WorldFacade(result)
 
 
+def _cell_text(panel: WorldPanel, row: int, column: int) -> str:
+    """The served cell's text; the test fails loudly if a cell is missing."""
+    item = panel.table.item(row, column)
+    assert item is not None
+    return item.text()
+
+
 NEARBY_ENVELOPE = {
     "version": 1,
     "center": {"latitude": 52.52, "longitude": 13.405},
@@ -93,16 +102,18 @@ NEARBY_ENVELOPE = {
 def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
     worker = _RecordingWorker()
     gateway = _Gateway(NEARBY_ENVELOPE)
-    panel = WorldPanel(worker, gateway=gateway)
+    panel = WorldPanel(worker, gateway=cast(GatewayClient, gateway))
 
     # The mode combo names the six queries; switching rebuilds the fields.
-    assert list(MODE_FIELDS) == [panel.mode.itemText(i) for i in range(panel.mode.count())]
+    assert list(MODE_FIELDS) == [
+        panel.mode.itemText(i) for i in range(panel.mode.count())
+    ]
     panel.mode.setCurrentText("nearby")
     panel.run_query()
     assert gateway.world.calls == ["nearby"]
     assert panel.table.rowCount() == 1
-    assert panel.table.item(0, 0).text() == "fix:one"
-    assert panel.table.item(0, 4).text() == "observed"
+    assert _cell_text(panel, 0, 0) == "fix:one"
+    assert _cell_text(panel, 0, 4) == "observed"
     assert "1 served facts" in panel.status_lbl.text()
 
     # The census renders as class rows.
@@ -116,8 +127,8 @@ def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
     panel.run_query()
     assert gateway.world.calls[-1] == "rollup"
     assert panel.table.rowCount() == 1
-    assert panel.table.item(0, 0).text() == "Fix"
-    assert panel.table.item(0, 2).text() == "observed: 2"
+    assert _cell_text(panel, 0, 0) == "Fix"
+    assert _cell_text(panel, 0, 2) == "observed: 2"
     assert "20 classes" in panel.status_lbl.text()
 
     # A refusal shows the served reason; an empty answer says so; an offline

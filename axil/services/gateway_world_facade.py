@@ -30,6 +30,8 @@ class WorldFacade:
 
     async def _query(self, operation: str, params: dict[str, Any]) -> dict[str, Any]:
         try:
+            # The client carries the SDK routes in its private _sdk slot; every
+            # facade reaches it the same way until a public accessor lands.
             return await self._client._sdk.world_query(operation, params)
         except WorldQueryRefused as e:
             return {"refused": True, "code": e.code, "reason": e.reason}
@@ -47,7 +49,13 @@ class WorldFacade:
         """Facts inside a closed WGS84 box (ARBORA-WORLD-R002)."""
         return await self._query(
             "world.bbox",
-            {"west": west, "south": south, "east": east, "north": north, "limit": limit},
+            {
+                "west": west,
+                "south": south,
+                "east": east,
+                "north": north,
+                "limit": limit,
+            },
         )
 
     async def fetch_nearby(

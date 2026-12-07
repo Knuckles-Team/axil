@@ -114,7 +114,9 @@ class GatewayRoutes(GatewayHttp):
             await self._post("/api/fleet/approvals/grant", {"approval_id": approval_id})
         )
 
-    async def world_query(self, operation: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def world_query(
+        self, operation: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
         # spec: AXIL-CLIENT-R023.1
         """One served ``world.*`` operation through the ops endpoint.
 
@@ -127,7 +129,11 @@ class GatewayRoutes(GatewayHttp):
         if body.get("ok") is not True:
             error = self._as_dict(body.get("error"))
             details = self._as_dict(error.get("details"))
-            reason = details.get("reason") or error.get("message") or "the served family refused this query"
+            reason = (
+                details.get("reason")
+                or error.get("message")
+                or "the served family refused this query"
+            )
             raise WorldQueryRefused(str(error.get("code") or "REFUSED"), str(reason))
         result = self._as_dict(body.get("result"))
         return self._as_dict(result.get("value"))
