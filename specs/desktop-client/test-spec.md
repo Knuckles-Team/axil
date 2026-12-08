@@ -155,3 +155,6 @@ R005.3 retains the prior generic R005 obligation and its LANDED state with no te
 | AXIL-CLIENT-R022.2 | tests/test_city_view.py::test_city_widget_injects_the_host_and_loads_lazily | planned; the owning change adds the test file | `CityWidget` loads the embed in a web view. |
 | AXIL-CLIENT-R022.3 | tests/test_city_bridge.py::test_bridge_refuses_unlisted_ops_and_maps_gateway_results | planned; the owning change adds the test file | `CityBridge` forwards only listed operations to the gateway. |
 | AXIL-CLIENT-R022.4 | tests/test_city_view.py::test_confirm_sends_execute_and_cancel_sends_nothing | planned; the owning change adds the test file | City writes confirm in a native dialog. |
+| AXIL-CLIENT-R023.1 | tests/test_world_facade.py::test_the_facade_swallows_transport_and_passes_refusals_through | The facade reaches its operation id, passes a served refusal through with its own code and reason, and swallows a transport error into a typed offline result. |
+| AXIL-CLIENT-R023.2 | tests/test_world_panel.py::test_the_panel_renders_the_envelope_and_its_honest_states | The panel renders the served envelope as rows; offline, refusal and empty answers are honest status lines. |
+| AXIL-CLIENT-R023 | tests/test_world_panel.py (rollup) | The rollup holds when both children hold. |

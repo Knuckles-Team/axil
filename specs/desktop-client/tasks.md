@@ -85,6 +85,9 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [ ] T079 AXIL-CLIENT-R022.2 implement and prove: `CityWidget` loads the embed in a web view
 - [ ] T080 AXIL-CLIENT-R022.3 implement and prove: `CityBridge` forwards only listed operations to the gateway
 - [ ] T081 AXIL-CLIENT-R022.4 implement and prove: City writes confirm in a native dialog
+- [ ] T082 AXIL-CLIENT-R023.1 implement and prove: the gateway world facade over `GatewayRoutes.world_query`
+- [ ] T083 AXIL-CLIENT-R023.2 implement and prove: `WorldPanel` renders the envelope and its honest states
+- [ ] T084 AXIL-CLIENT-R023 implement and prove: the world panel rollup
 
 ## Earlier task notes
 

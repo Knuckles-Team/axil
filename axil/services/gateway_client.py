@@ -48,6 +48,7 @@ from axil.services.gateway_routes import GatewayRoutes
 from axil.services.gateway_run_facade import RunFacade
 from axil.services.gateway_usage_facade import UsageFacade
 from axil.services.gateway_voice_facade import VoiceFacade
+from axil.services.gateway_world_facade import WorldFacade
 from axil.services.operation_registry import OperationRegistry, OperationRegistryError
 
 logger = logging.getLogger("axil.gateway")
@@ -132,6 +133,7 @@ class GatewayClient:
         self.graph = GraphFacade(self)
         self.voice = VoiceFacade(self)
         self.market = MarketFacade(self)
+        self.world = WorldFacade(self)
         self.run = RunFacade(self)
 
     def __getattr__(self, name: str) -> Any:
