@@ -93,7 +93,7 @@ fastmcp==4.1.6
     #   scion-sdk
 fastmcp-slim==4.1.6
     # via fastmcp
-filelock==4.2.8
+filelock==4.3.0
     # via arbora
 frozenlist==1.8.0
     # via
