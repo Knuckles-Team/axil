@@ -7,16 +7,16 @@ import textwrap
 import threading
 
 import pytest
-from PySide6.QtCore import QThread
+from PySide6.QtCore import QRunnable, QThread, QThreadPool
 
+from axil.qt import service_dashboard_worker
 from axil.qt.service_dashboard import ServiceDashboardPanel
-from axil.services.backend_adapter import backend
 
 
 @pytest.mark.spec("AXIL-CLIENT-R001.3")
-def test_dashboard_is_nonblocking_cancellable_and_ignores_late_results(
-    qtbot, monkeypatch
-):
+def test_dashboard_is_nonblocking_cancellable_and_ignores_late_results(qtbot):
+    # The panel reads its own snapshot source, so a dashboard left alive by
+    # another test can never enter this one or hold its events.
     entered = threading.Event()
     cancelled = threading.Event()
     threads = []
@@ -29,24 +29,65 @@ def test_dashboard_is_nonblocking_cancellable_and_ignores_late_results(
         finally:
             cancelled.set()
 
-    monkeypatch.setattr(backend, "service_dashboard_snapshot", snapshot)
-    panel = ServiceDashboardPanel()
+    panel = ServiceDashboardPanel(snapshot=snapshot)
     qtbot.addWidget(panel)
     qtbot.waitUntil(entered.is_set)
     worker = panel._fetch_worker
     assert threads[0] != panel.thread()
     panel._refresh_data()
     assert panel._fetch_worker is worker
-    panel.close()
-    qtbot.waitUntil(cancelled.is_set)
-    qtbot.waitUntil(lambda: panel._fetch_worker is None)
+    with qtbot.waitSignal(worker.finished):
+        panel.close()
+    assert cancelled.is_set()
+    assert panel._fetch_worker is None
     panel._on_snapshot_ready({"layout": {"groups": []}, "data": {}})
     assert not panel._cards
     assert panel.stats_label.text() == "Loading..."
 
 
 @pytest.mark.spec("AXIL-CLIENT-R001.3")
-def test_dashboard_renders_then_clears_on_refusal_and_can_retry(qtbot, monkeypatch):
+def test_close_takes_back_a_fetch_still_waiting_for_a_thread(qtbot, monkeypatch):
+    # One pool thread, held by other work: the panel's fetch stays queued.
+    pool = QThreadPool()
+    pool.setMaxThreadCount(1)
+    holding = threading.Event()
+    release = threading.Event()
+
+    class _Hold(QRunnable):
+        def run(self):
+            holding.set()
+            release.wait()
+
+    class _Pool:
+        @staticmethod
+        def globalInstance():
+            return pool
+
+    monkeypatch.setattr(service_dashboard_worker, "QThreadPool", _Pool)
+    pool.start(_Hold())
+    try:
+        qtbot.waitUntil(holding.is_set)
+        calls = []
+
+        async def snapshot():
+            calls.append(1)
+            return {"layout": {"groups": []}, "data": {}}
+
+        panel = ServiceDashboardPanel(snapshot=snapshot)
+        qtbot.addWidget(panel)
+        worker = panel._fetch_worker
+        with qtbot.waitSignal(worker.finished):
+            panel.close()
+        assert panel._fetch_worker is None
+        assert worker._done.is_set()
+    finally:
+        release.set()
+        pool.waitForDone()
+    assert calls == []  # the queued fetch never ran
+
+
+@pytest.mark.spec("AXIL-CLIENT-R001.3")
+def test_dashboard_renders_then_clears_on_refusal_and_can_retry(qtbot):
     responses = [
         {
             "layout": {
@@ -73,8 +114,7 @@ def test_dashboard_renders_then_clears_on_refusal_and_can_retry(qtbot, monkeypat
             raise result
         return result
 
-    monkeypatch.setattr(backend, "service_dashboard_snapshot", snapshot)
-    panel = ServiceDashboardPanel()
+    panel = ServiceDashboardPanel(snapshot=snapshot)
     qtbot.addWidget(panel)
     try:
         qtbot.waitUntil(lambda: panel._fetch_worker is None)
