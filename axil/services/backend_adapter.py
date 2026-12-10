@@ -87,8 +87,9 @@ class BackendAdapter:
 
         Axil is a client of arbora: the request is sent to the served
         ``/stream`` operation through the gateway client, never executed
-        in-process. Raises when arbora is unreachable or produced no output
-        so the caller can apply its specialist-response fallback.
+        in-process. Raises when arbora is unreachable or produced no output;
+        callers report that failure to the operator and never fabricate a
+        success result in its place.
         """
         result = await self._gateway().stream_copilot_query(query, progress_cb)
         text = result.get("result", "") if isinstance(result, dict) else ""

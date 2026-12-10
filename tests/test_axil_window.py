@@ -145,6 +145,48 @@ def test_agent_control_panel_falls_back_to_task_query_when_no_capabilities(qapp)
     panel.close()
 
 
+@pytest.mark.unit
+@pytest.mark.concept("GBOT-6.1")
+@pytest.mark.spec("AXIL-CLIENT-R011.1")
+def test_run_specialist_reports_the_failure_when_the_workflow_raises(
+    qapp, qtbot, monkeypatch
+):
+    """A failed specialist workflow reaches the operator as a failure.
+
+    The card must never fabricate a success result when the served
+    workflow raises: the exception travels through the worker error
+    path and the card emits `execution_failed` naming the real failure
+    (AXIL-CLIENT-R011.1, research D-6).
+    """
+    worker = AgentBridgeWorker()
+    panel = AgentControlPanel(
+        {"name": "Data Explorer", "skills": ["scrape_web"]}, worker
+    )
+    panel.inputs["scrape_web"].setText("example catalog")
+
+    failures: list[tuple[str, str]] = []
+    finishes: list[tuple[str, dict]] = []
+    panel.execution_failed.connect(lambda name, trace: failures.append((name, trace)))
+    panel.execution_finished.connect(lambda name, res: finishes.append((name, res)))
+
+    async def offline_workflow(query, progress_cb=None):
+        raise RuntimeError("arbora produced no workflow output")
+
+    monkeypatch.setattr(
+        "axil.services.backend_adapter.backend.run_agent_workflow", offline_workflow
+    )
+
+    panel.run_specialist()
+    qtbot.waitUntil(lambda: bool(failures), timeout=5000)
+
+    assert not finishes, "a failed run must not emit a finished result"
+    name, trace = failures[0]
+    assert name == "Data Explorer"
+    assert "RuntimeError" in trace, "the card must report the real failure"
+    assert "executed successfully" not in trace
+    panel.close()
+
+
 # Index -> (panel attribute name, sidebar button attribute name), mirroring
 # switch_view's dispatch table so this characterization test can walk every
 # lazily-loaded view without hand-listing panel classes twice.

@@ -53,6 +53,7 @@ consumer implementation and states its own desktop-specific requirements here.
 | AXIL-CLIENT-R009 | The voice-dictation panel renders no-device, recorder-failure, backend-unavailable and generic-error states distinctly. | Per-state unit tests |
 | AXIL-CLIENT-R010 | A tray daemon keeps the cockpit resident; closing the window minimizes to tray while the tray is active. | Tray action + close-event tests |
 | AXIL-CLIENT-R011 | The specialist deck is discovered and rendered dynamically from declared skills/capabilities. | Discovery + control-card field tests |
+| AXIL-CLIENT-R011.1 | A failed specialist workflow is reported as a failure; the card never fabricates a success. | Off-thread failure-signal test |
 | AXIL-CLIENT-R012.1 | A typed packaging manifest model and validator refuse an incomplete manifest (missing target, missing field, or version mismatch), with no build tool invoked. | `tests/test_packaging_manifest.py` |
 | AXIL-CLIENT-R012.2 | The client packages as a pip install, a bundled executable, a Windows installer and a Linux desktop entry. | Packaging build + launch check |
 
@@ -63,6 +64,8 @@ consumer implementation and states its own desktop-specific requirements here.
 - Given an unreachable gateway, every affected panel (specialist deck, health check,
   copilot chat, fleet supervisor, voice dictation, graph/ask-data/metrics/federated-search
   panels) shows a clear offline/error state and the rest of the cockpit remains usable.
+- Given a specialist workflow fails, the control card reports the failure and no panel
+  shows a fabricated success for it.
 - Given an unknown or mismatched Arbora operation, the client makes no network request and
   surfaces a clear unavailable result.
 - Given a pending `ActionPolicy` approval in the Fleet Supervisor, granting it sends the
@@ -132,7 +135,7 @@ An operator reviews pending approvals and decides each one.
 
 - **FR-001**: Every data access goes through the shared gateway client. Rows: `AXIL-CLIENT-R001.1`, `AXIL-CLIENT-R002.2`.
 - **FR-002**: Every governed action is decided by Arbora, never by the desktop. Rows: `AXIL-CLIENT-R006`.
-- **FR-003**: Failures resolve to a typed result and never freeze the window. Rows: `AXIL-CLIENT-R004.1`, `AXIL-CLIENT-R005.3`.
+- **FR-003**: Failures resolve to a typed result and never freeze the window. Rows: `AXIL-CLIENT-R004.1`, `AXIL-CLIENT-R005.3`, `AXIL-CLIENT-R011.1`.
 - **FR-004**: The world panel reads the planet only through the gateway facade, and every failure is a typed honest state. Rows: `AXIL-CLIENT-R023`, `AXIL-CLIENT-R023.1`, `AXIL-CLIENT-R023.2`.
 
 ## Success Criteria

@@ -49,7 +49,7 @@
 - D-3: A dependency needs a real shared input. The two import scans R020.14 and R020.29 have none, so neither depends on the other.
 - D-4: Clauses follow the code, and a row that says planned for built code keeps its text.
 - D-5: R003, spec.md and plan.md now state the code: a local-host rule for plaintext and the default verifying TLS context. They no longer claim a verified credential.
-- D-6: `run_specialist` in `axil/qt/widget_mapper.py:203-215` returns a fabricated success result when `run_agent_workflow` raises. This conflicts with the no-false-success rule of R005.3. R011 keeps its text, and the bound test for R011 must expose the fabricated success.
+- D-6: `run_specialist` in `axil/qt/widget_mapper.py` returned a fabricated success result when `run_agent_workflow` raised, conflicting with the no-false-success rule of R005.3. Resolution: delivered as `AXIL-CLIENT-R011.1`; the card accepts the worker `progress_cb` keyword, reports the workflow failure through the worker error path, and the bound test proves it.
 - D-7: `WorldPanel` builds its own `GatewayClient` only when no gateway is passed (`axil/qt/world_panel.py:60`). The window passes the shared one (`axil/axil.py:205`), so R023.2 holds.
 - D-8: `CityBridge.invoke` emits the single-word codes REFUSED, UNAVAILABLE and TIMEOUT (`axil/qt/city_bridge.py:90-110`). They fail the underscore rule, so R022.3 lists CLIENT_UNAVAILABLE, the gateway result the bridge maps, as its Refuses code.
 
