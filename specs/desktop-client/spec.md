@@ -44,7 +44,7 @@ consumer implementation and states its own desktop-specific requirements here.
 | AXIL-CLIENT-R001 | Every panel and the main window reach Arbora only through the shared gateway client facade and the single `BackendAdapter` seam. | Source-tree import-scan test |
 | AXIL-CLIENT-R002.1 | A typed registry-entry model and validator refuse a malformed or duplicate registry entry. | `tests/test_operation_registry.py` |
 | AXIL-CLIENT-R002.2 | `/op`-equivalent and specialist invocations validate against the installed generated operation registry before any network call. | Unit tests on unknown/mismatched operations |
-| AXIL-CLIENT-R003 | The caller's verified credential reaches Arbora only over TLS for non-loopback hosts; every response is bounded. | Endpoint-validation and bounded-body tests |
+| AXIL-CLIENT-R003 | The client sends plaintext only to local hosts unless the caller opts in, and every response is bounded. | Endpoint-validation and bounded-body tests |
 | AXIL-CLIENT-R004 | All network/reasoning work dispatches off the Qt UI thread through typed signals. | Worker signal-contract tests |
 | AXIL-CLIENT-R005 | Every facade failure mode resolves to a typed error/offline result, never an uncaught exception or false success. | Timeout/disconnect/exception unit tests |
 | AXIL-CLIENT-R006 | No code path authorizes a governed action locally; every approval decision is forwarded to Arbora's server-side endpoint. | Approval-forwarding contract test |
