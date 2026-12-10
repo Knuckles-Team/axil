@@ -124,3 +124,35 @@ async def test_the_route_unwraps_the_envelope_and_raises_the_served_refusal() ->
         )
     assert refused.value.code == "INVALID_ARGUMENT"
     assert "antimeridian" in refused.value.reason
+
+
+@pytest.mark.asyncio
+@pytest.mark.spec("AXIL-CLIENT-R023.3")
+async def test_an_arbora_without_the_world_family_refuses_unknown_op() -> None:
+    def not_served(request: httpx.Request) -> httpx.Response:
+        # Arbora answers an operation it does not serve with 404 and its envelope.
+        return httpx.Response(
+            404,
+            json={
+                "ok": False,
+                "error": {"code": "UNKNOWN_OP", "message": "unknown operation"},
+            },
+        )
+
+    routes = GatewayRoutes(
+        "http://localhost:8000", transport=httpx.MockTransport(not_served)
+    )
+    with pytest.raises(WorldQueryRefused) as refused:
+        await routes.world_query("world.layers.rollup", {})
+    assert refused.value.code == "UNKNOWN_OP"
+    assert refused.value.reason == "this arbora does not serve the world queries"
+
+    def bad_gateway(request: httpx.Request) -> httpx.Response:
+        # A proxy failure carries no envelope: it stays a transport error.
+        return httpx.Response(502, text="bad gateway")
+
+    routes = GatewayRoutes(
+        "http://localhost:8000", transport=httpx.MockTransport(bad_gateway)
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        await routes.world_query("world.layers.rollup", {})
