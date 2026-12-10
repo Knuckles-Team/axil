@@ -1,5 +1,7 @@
 # AXIL-CLIENT — Desktop Arbora operation client
 
+Part: geniusbot — Axil
+
 **Owner:** axil
 
 **Delivery:** specified; implementation and acceptance require separate evidence.
