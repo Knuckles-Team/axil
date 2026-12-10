@@ -143,3 +143,4 @@ An operator reviews pending approvals and decides each one.
 
 - Arbora serves the operations that the installed registry lists.
 - The run-read operations of the Arbora spec exist before the run panel rows are built.
+- A-1: arbora serves the six `world.*` operations the world panel calls (`ARBORA-WORLD-R001`..`R008`). Status: open. They exist only in arbora pull request #1239, which has not landed; until it lands every world query refuses `UNKNOWN_OP` and the panel says this arbora does not serve the world queries (`AXIL-CLIENT-R023.3`). Feature work on the panel waits for #1239.

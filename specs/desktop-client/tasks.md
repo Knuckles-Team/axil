@@ -87,6 +87,7 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [ ] T081 AXIL-CLIENT-R022.4 implement and prove: City writes confirm in a native dialog
 - [ ] T082 AXIL-CLIENT-R023.1 implement and prove: the gateway world facade over `GatewayRoutes.world_query`
 - [ ] T083 AXIL-CLIENT-R023.2 implement and prove: `WorldPanel` renders the envelope and its honest states
+- [ ] T085 AXIL-CLIENT-R023.3 implement and prove: an UNKNOWN_OP answer is a named refusal, not an outage
 - [ ] T084 AXIL-CLIENT-R023 implement and prove: the world panel rollup
 
 ## Earlier task notes

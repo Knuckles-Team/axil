@@ -64,6 +64,18 @@ class GatewayHttp:
         return response.json()
 
     @staticmethod
+    def _envelope(response: httpx.Response) -> dict[str, Any]:
+        """The shared envelope of an ops answer, or the transport error."""
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and isinstance(body.get("ok"), bool):
+            return body
+        response.raise_for_status()
+        return body if isinstance(body, dict) else {}
+
+    @staticmethod
     def _as_dict(body: Any) -> dict[str, Any]:
         return body if isinstance(body, dict) else {}
 
@@ -125,7 +137,12 @@ class GatewayRoutes(GatewayHttp):
         served refusal raises :class:`WorldQueryRefused` with the served code
         and reason unchanged. The facades own the graceful-offline contract.
         """
-        body = self._as_dict(await self._post(f"/api/v1/ops/{operation}", params))
+        # spec: AXIL-CLIENT-R023.3
+        # Arbora answers a refusal as an envelope with a non-2xx status (an
+        # operation it does not serve is 404 UNKNOWN_OP): read the envelope
+        # first, and treat only a non-envelope error as a transport failure.
+        response = await self._http.post(f"/api/v1/ops/{operation}", json=params)
+        body = self._envelope(response)
         if body.get("ok") is not True:
             error = self._as_dict(body.get("error"))
             details = self._as_dict(error.get("details"))
@@ -134,7 +151,10 @@ class GatewayRoutes(GatewayHttp):
                 or error.get("message")
                 or "the served family refused this query"
             )
-            raise WorldQueryRefused(str(error.get("code") or "REFUSED"), str(reason))
+            code = str(error.get("code") or "REFUSED")
+            if code == "UNKNOWN_OP":
+                reason = "this arbora does not serve the world queries"
+            raise WorldQueryRefused(code, str(reason))
         result = self._as_dict(body.get("result"))
         return self._as_dict(result.get("value"))
 
