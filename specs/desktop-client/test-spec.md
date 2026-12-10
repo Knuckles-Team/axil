@@ -120,7 +120,7 @@ A mocked widget value alone must not count as served evidence.
 
 ## Served dashboard acceptance
 
-R001.1 retains the original adapter-seam obligation and source scan. R001.2 binds tests/test_service_dashboard_transport.py: exact public routes, headers, widget projection, redirects, status errors, malformed payloads and transport closure on cancellation. R001.3 binds tests/test_service_dashboard_async.py. It checks worker-thread dispatch, single concurrent refresh, refusal clearing, successful retry and cleanup/late-result safety. R016.2 also binds test_canonical_shared_guardrails_preserve_client_boundary. These are controlled fixtures, not a live-server or release receipt.
+R001.1 retains the original adapter-seam obligation and source scan. R001.2 binds tests/test_service_dashboard_transport.py: exact public routes, headers, widget projection, redirects, status errors, malformed payloads and transport closure on cancellation. R001.3 binds tests/test_service_dashboard_async.py. It checks worker-thread dispatch, single concurrent refresh, refusal clearing, successful retry and cleanup/late-result safety. R016.2 also binds test_canonical_shared_guardrails_preserve_client_boundary. These are controlled fixtures, not a live-server or release receipt. A fetch still queued for a pool thread when the panel closes is taken back and finishes at once; the dashboard tests inject the panel's snapshot source and synchronise on the worker's `finished` signal, never on the shared backend adapter or a wall-clock wait.
 
 ## Qt lifetime acceptance
 
@@ -159,3 +159,11 @@ R005.3 retains the prior generic R005 obligation and its LANDED state with no te
 | AXIL-CLIENT-R023.2 | tests/test_world_panel.py::test_the_panel_renders_the_envelope_and_its_honest_states | The panel renders the served envelope as rows; offline, refusal and empty answers are honest status lines. |
 | AXIL-CLIENT-R023.3 | tests/test_world_facade.py::test_an_arbora_without_the_world_family_refuses_unknown_op | A 404 `UNKNOWN_OP` envelope raises the named refusal; a non-envelope 502 raises the transport error. |
 | AXIL-CLIENT-R023 | tests/test_world_panel.py (rollup) | The rollup holds when both children hold. |
+
+## Failure modes
+
+The matrix covers the rows a change adds or edits. A cell names the covering row or gives the reason it does not apply.
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `AXIL-CLIENT-R001.3` | `AXIL-CLIENT-R001.3` (a refusal clears the cards) | `AXIL-CLIENT-R001.2` (an unreachable gateway is a fetch error) | `AXIL-CLIENT-R001.3` (refresh while busy, close while queued or running, a late reply) | `AXIL-CLIENT-R001.3` (a refusal clears stale cards) | `AXIL-CLIENT-R001.3` (a retry after a refusal recovers) | `AXIL-CLIENT-R001.3` (cleanup at quit is bounded) | n/a: the panel reads through the client boundary only | n/a: no stored state |

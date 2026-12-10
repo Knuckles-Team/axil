@@ -15,6 +15,7 @@ fetch worker in :mod:`axil.qt.service_dashboard_worker`.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from PySide6.QtCore import Qt, QTimer
@@ -47,9 +48,17 @@ class ServiceDashboardPanel(QWidget):
     No configuration or widget aggregation runs in the desktop process.
     """
 
-    def __init__(self, worker: Any = None, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        worker: Any = None,
+        parent: QWidget | None = None,
+        *,
+        snapshot: Callable[[], Coroutine[Any, Any, dict]] | None = None,
+    ) -> None:
         super().__init__(parent)
         self.worker = worker
+        # The snapshot source; None reads the shared backend adapter at fetch time.
+        self._snapshot = snapshot
         self._cards: dict[str, ServiceCard] = {}
         self._fetch_worker: _FetchWorker | None = None
         self._refresh_timer: QTimer | None = None
@@ -166,7 +175,7 @@ class ServiceDashboardPanel(QWidget):
         if self._closed or self._fetch_worker is not None:
             return
 
-        self._fetch_worker = _FetchWorker()
+        self._fetch_worker = _FetchWorker(self._snapshot)
         self._fetch_worker.data_ready.connect(self._on_snapshot_ready)
         self._fetch_worker.finished.connect(self._on_fetch_finished)
         self._fetch_worker.error.connect(self._on_fetch_error)
