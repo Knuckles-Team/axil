@@ -55,19 +55,29 @@ async def test_the_facade_swallows_transport_and_passes_refusals_through() -> No
     assert result == envelope
     assert _routes(client).calls == [("world.layers.rollup", {})]
 
-    await client.world.fetch_nearby(52.5, 13.4, 50.0)
+    nearby = await client.world.fetch_nearby(52.5, 13.4, 50.0)
     operation, params = _routes(client).calls[-1]
     assert operation == "world.nearby"
     assert params["radius_km"] == 50.0
+    assert nearby == envelope
 
-    await client.world.fetch_track("D-ABCD")
+    track = await client.world.fetch_track("D-ABCD")
     assert _routes(client).calls[-1] == ("world.track", {"asset": "D-ABCD"})
+    assert track == envelope
 
-    await client.world.fetch_timeline("2024-12-06T00:00:00Z", "2024-12-07T00:00:00Z")
+    timeline = await client.world.fetch_timeline(
+        "2024-12-06T00:00:00Z", "2024-12-07T00:00:00Z"
+    )
     assert _routes(client).calls[-1][0] == "world.timeline"
+    assert timeline == envelope
 
-    await client.world.fetch_bbox(13.0, 52.0, 14.0, 53.0)
+    bbox = await client.world.fetch_bbox(13.0, 52.0, 14.0, 53.0)
     assert _routes(client).calls[-1][0] == "world.bbox"
+    assert bbox == envelope
+
+    resolve = await client.world.resolve_entity("node-42")
+    assert _routes(client).calls[-1] == ("world.entity.resolve", {"entity": "node-42"})
+    assert resolve == envelope
 
     # A served refusal arrives with its own code and reason, unchanged.
     _routes(client).behavior = WorldQueryRefused("NOT_FOUND", "unknown entity")
@@ -79,6 +89,34 @@ async def test_the_facade_swallows_transport_and_passes_refusals_through() -> No
     offline = await client.world.fetch_bbox(13.0, 52.0, 14.0, 53.0)
     assert offline["offline"] is True
     assert offline["error_type"] == "ConnectionError"
+
+
+@pytest.mark.asyncio
+@pytest.mark.spec("AXIL-CLIENT-R023.1")
+async def test_every_facade_method_carries_both_typed_markers() -> None:
+    """The outcome holds per method: each of the six resolves a served
+    refusal and a transport break as a typed marker, never an exception."""
+    calls = {
+        "fetch_rollup": (),
+        "fetch_nearby": (52.5, 13.4, 50.0),
+        "fetch_track": ("D-ABCD",),
+        "fetch_timeline": ("2024-12-06T00:00:00Z", "2024-12-07T00:00:00Z"),
+        "fetch_bbox": (13.0, 52.0, 14.0, 53.0),
+        "resolve_entity": ("node-42",),
+    }
+    client = _client({"version": 1})
+    for name, args in calls.items():
+        _routes(client).behavior = WorldQueryRefused("NOT_FOUND", "unknown entity")
+        assert await getattr(client.world, name)(*args) == {
+            "refused": True,
+            "code": "NOT_FOUND",
+            "reason": "unknown entity",
+        }
+        _routes(client).behavior = ConnectionError("no route to host")
+        assert await getattr(client.world, name)(*args) == {
+            "offline": True,
+            "error_type": "ConnectionError",
+        }
 
 
 @pytest.mark.asyncio
