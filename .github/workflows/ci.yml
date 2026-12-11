@@ -71,8 +71,9 @@ jobs:
         fi
 
   # The design-token drift check (AXIL-CLIENT-R013.1): the generated Qt
-  # palette must match the vendored @arbora/design-tokens payload. The
-  # generator is stdlib-only, so the job needs no install step.
+  # palette must match the published @knuckles-team/arbora-design-tokens
+  # payload. The generator downloads the pinned tarball and verifies its
+  # integrity, and is stdlib-only, so the job needs no install step.
   design-tokens:
     name: design tokens
     permissions:

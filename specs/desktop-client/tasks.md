@@ -89,7 +89,7 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [ ] T083 AXIL-CLIENT-R023.2 implement and prove: `WorldPanel` renders the envelope and its honest states
 - [ ] T085 AXIL-CLIENT-R023.3 implement and prove: an UNKNOWN_OP answer is a named refusal, not an outage
 - [ ] T084 AXIL-CLIENT-R023 implement and prove: the world panel rollup
-- [x] T086 AXIL-CLIENT-R013.1 implement and prove: the token source is the design-token package (vendor the payload, derive the role palette, bind the test and the CI drift check)
+- [x] T086 AXIL-CLIENT-R013.1 implement and prove: the token source is the published design-token package (pin the payload by version and sha512 integrity, download and verify it, derive the role palette, bind the test and the CI drift check)
 
 ## Earlier task notes
 
