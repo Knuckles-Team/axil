@@ -70,10 +70,26 @@ jobs:
           printf '%s' "$PROHIBITED_IDENTITY_CATALOG" > "$HOME/.config/arbora/governance/prohibited-identities.json"
         fi
 
+  # The design-token drift check (AXIL-CLIENT-R013.1): the generated Qt
+  # palette must match the vendored @arbora/design-tokens payload. The
+  # generator is stdlib-only, so the job needs no install step.
+  design-tokens:
+    name: design tokens
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The generated palette matches the design-token package
+        run: python3 design-system/gen_qss.py --check
+
   ci-required:
     name: CI required
     if: always()
-    needs: [gates, full]
+    needs: [gates, full, design-tokens]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
