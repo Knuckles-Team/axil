@@ -12,6 +12,7 @@
 "scripts" = "Repository validation and maintenance commands."
 "specs" = "Canonical requirements, plans, tasks, test contracts and generated status."
 "tests" = "Automated regression and acceptance tests."
+"vendor" = "Pinned copies of ecosystem packages consumed by tracked generators."
 
 [files]
 "AGENTS.md" = "Repository contributor instructions."

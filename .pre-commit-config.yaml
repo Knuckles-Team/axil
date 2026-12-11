@@ -106,6 +106,12 @@ repos:
       pass_filenames: false
       always_run: true
       stages: [pre-push]
+    - id: design-tokens-drift
+      name: design tokens — generated palette matches the package
+      entry: python3 design-system/gen_qss.py --check
+      language: system
+      pass_filenames: false
+      files: '(^|/)(design-system/|vendor/design-tokens/|axil/qt/colors\.py)$'
   - repo: https://github.com/nbQA-dev/nbQA
     rev: d31b7eae1767c43460afb3ba130e0a6602933abe # 1.9.1
     hooks:

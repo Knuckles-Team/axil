@@ -1,14 +1,73 @@
 #!/usr/bin/env python3
-"""Generate the Qt palette and cockpit stylesheet from tracked design tokens."""
+"""Generate the Qt palette and cockpit stylesheet from the design-token package.
+
+The canonical source is the @arbora/design-tokens package, vendored under
+``vendor/design-tokens/`` until the package is published (AXIL-CLIENT-R013.1).
+This script maps the package's dark-theme colour values onto the desktop role
+names the stylesheet uses (the desktop subset: color, typography), derives
+the two declared button shades from the brand primary, and reads the UI text
+size from the typography group.
+
+Two generated artifacts come out of it:
+
+- ``design-system/tokens.json`` — the desktop role palette and text size,
+  rewritten from the package payload by ``--sync``.
+- ``axil/qt/colors.py`` — the role constants and the QSS stylesheet, written
+  by a default run from ``design-system/tokens.json``.
+
+``--check`` verifies both artifacts against the generator and fails naming
+each stale file.
+
+Usage:
+  python3 design-system/gen_qss.py          write axil/qt/colors.py
+  python3 design-system/gen_qss.py --sync  rewrite design-system/tokens.json
+  python3 design-system/gen_qss.py --check fail when either artifact is stale
+"""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+PAYLOAD_PATH = ROOT / "vendor" / "design-tokens" / "tokens.json"
 TOKENS_PATH = Path(__file__).with_name("tokens.json")
 OUTPUT_PATH = ROOT / "axil" / "qt" / "colors.py"
+
+# The desktop role palette: each role reads one package token's dark-theme
+# value. The order is the order of the generated constants.
+ROLE_TOKENS: dict[str, tuple[str, str]] = {
+    "BG_PRIMARY": ("color", "background"),
+    "BG_SECONDARY": ("color", "card"),
+    "ACCENT_PRIMARY": ("color", "primary"),
+    "ACCENT_SUCCESS": ("color", "status-success"),
+    "TEXT_MAIN": ("color", "foreground"),
+    "TEXT_MUTED": ("color", "muted-foreground"),
+    "BORDER_COLOR": ("color", "border"),
+    "EDGE_EXPIRED": ("color", "input"),
+    "BUTTON_TEXT": ("color", "primary-foreground"),
+}
+
+# The two button shades are declared derivations of the brand primary: each
+# channel scales by the factor and rounds to the nearest integer.
+BUTTON_SHADES: dict[str, float] = {"BUTTON_HOVER": 0.9, "BUTTON_PRESSED": 0.8}
+
+# The role order of the generated constants: the eight base roles, the two
+# declared button shades, then the button text.
+ROLE_ORDER: list[str] = [
+    "BG_PRIMARY",
+    "BG_SECONDARY",
+    "ACCENT_PRIMARY",
+    "ACCENT_SUCCESS",
+    "TEXT_MAIN",
+    "TEXT_MUTED",
+    "BORDER_COLOR",
+    "EDGE_EXPIRED",
+    "BUTTON_HOVER",
+    "BUTTON_PRESSED",
+    "BUTTON_TEXT",
+]
 
 QSS_TEMPLATE = """QMainWindow {{
     background-color: @BG_PRIMARY@;
@@ -17,7 +76,7 @@ QSS_TEMPLATE = """QMainWindow {{
 QWidget {{
     color: @TEXT_MAIN@;
     font-family: "Outfit", "Inter", "Segoe UI", sans-serif;
-    font-size: 13px;
+    font-size: {FONT_SIZE}px;
 }}
 
 /* Side Panel styling */
@@ -140,6 +199,66 @@ QScrollBar::handle:vertical:hover {{
 """
 
 
+def load_payload(path: Path = PAYLOAD_PATH) -> dict[str, Any]:
+    """Read and validate the vendored design-token package payload."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ValueError("the design-token payload must be a token object")
+    for group in ("color", "typography"):
+        if not isinstance(document.get(group), dict) or not document[group]:
+            raise ValueError(f"the design-token payload has no {group} group")
+    return document
+
+
+def dark_value(payload: dict[str, Any], group: str, name: str) -> str:
+    """One token's dark-theme value (its light value when no override exists)."""
+    token = payload[group].get(name)
+    if not isinstance(token, dict):
+        raise ValueError(f"the design-token payload has no {group}.{name} token")
+    value = token.get("$value")
+    if not isinstance(value, str):
+        raise ValueError(f"token {group}.{name} has no literal value")
+    override = token.get("$extensions", {}).get("dark", value)
+    if not isinstance(override, str):
+        raise ValueError(f"token {group}.{name} has a non-string dark override")
+    return override.lower()
+
+
+def shade(color: str, factor: float) -> str:
+    """One declared derivation: each channel scales and rounds to the nearest."""
+    channels = (int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16))
+    scaled = [min(255, max(0, round(channel * factor))) for channel in channels]
+    return "#{:02x}{:02x}{:02x}".format(*scaled)
+
+
+def rem_to_px(value: str) -> int:
+    """Convert one rem dimension to a whole px number (1rem = 16px)."""
+    if not value.endswith("rem"):
+        raise ValueError(
+            f"dimension {value} is not rem; the desktop subset consumes rem only"
+        )
+    return round(float(value[: -len("rem")]) * 16)
+
+
+def sync_document(payload: dict[str, Any]) -> dict[str, Any]:
+    """The desktop token document derived from the package payload."""
+    colors = {
+        role: dark_value(payload, group, name)
+        for role, (group, name) in ROLE_TOKENS.items()
+    }
+    primary = colors["ACCENT_PRIMARY"]
+    for role, factor in BUTTON_SHADES.items():
+        colors[role] = shade(primary, factor)
+    ordered = {role: colors[role] for role in ROLE_ORDER}
+    font_size = rem_to_px(dark_value(payload, "typography", "text-ui"))
+    return {"colors": ordered, "typography": {"font_size_px": font_size}}
+
+
+def render_document(document: dict[str, Any]) -> str:
+    """The deterministic JSON text of one token document."""
+    return json.dumps(document, indent=2) + "\n"
+
+
 def load_colors(path: Path = TOKENS_PATH) -> dict[str, str]:
     """Read and validate the named color tokens."""
     document = json.loads(path.read_text(encoding="utf-8"))
@@ -154,44 +273,79 @@ def load_colors(path: Path = TOKENS_PATH) -> dict[str, str]:
     return colors
 
 
-def render(colors: dict[str, str] | None = None) -> str:
+def load_font_size(path: Path = TOKENS_PATH) -> int:
+    """Read and validate the UI text size in px."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    typography = document.get("typography")
+    font_size = typography.get("font_size_px") if isinstance(typography, dict) else None
+    if not isinstance(font_size, int):
+        raise ValueError("tokens.json must carry a typography.font_size_px integer")
+    return font_size
+
+
+def render(colors: dict[str, str] | None = None, font_size: int | None = None) -> str:
     """Render the deterministic Python module consumed by Qt panels."""
-    colors = load_colors() if colors is None else colors
+    if colors is None:
+        colors = load_colors()
+    if font_size is None:
+        font_size = load_font_size()
     qss = QSS_TEMPLATE
     for name in colors:
         qss = qss.replace(f"@{name}@", "{" + name + "}")
     if "@" in qss:
         raise ValueError("stylesheet references an undefined design token")
     constants = "\n".join(f'{name} = "{value}"' for name, value in colors.items())
+    constants += f"\nFONT_SIZE = {font_size}"
     return (
         "# AUTO-GENERATED by design-system/gen_qss.py from design-system/tokens.json.\n"
         "# Do not edit by hand: run `python3 design-system/gen_qss.py`.\n"
-        "# Sleek Space Dark Mode Palette and CSS Stylesheets\n"
-        "# Core HSL/Hex Tokens\n"
+        "# Arbora desktop dark palette: the role colours are the @arbora/design-tokens\n"
+        "# package's dark-theme values; the button shades are declared per-channel\n"
+        "# derivations of the brand primary; the text size is the package's UI type size.\n"
         f"{constants}\n\n"
         "# Premium QSS Stylesheet\n"
         'DARK_COCKPIT_STYLE = f"""\n'
-        f"{qss}"
+        f"{qss}\n"
         '"""\n'
     )
 
 
 def main() -> int:
-    """Write the generated module, or check that it is current."""
+    """Write the generated artifacts, or check that they are current."""
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--check", action="store_true", help="fail when colors.py is stale"
+        "--check", action="store_true", help="fail when a generated file is stale"
+    )
+    parser.add_argument(
+        "--sync",
+        action="store_true",
+        help="rewrite design-system/tokens.json from the package payload",
     )
     args = parser.parse_args()
+    payload = load_payload()
+    if args.sync:
+        TOKENS_PATH.write_text(
+            render_document(sync_document(payload)), encoding="utf-8"
+        )
+        print(f"synced {TOKENS_PATH}")
+        return 0
+    stale: list[Path] = []
     expected = render()
     current = OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.exists() else None
+    if current != expected:
+        stale.append(OUTPUT_PATH)
+    expected_tokens = render_document(sync_document(payload))
+    current_tokens = (
+        TOKENS_PATH.read_text(encoding="utf-8") if TOKENS_PATH.exists() else None
+    )
+    if current_tokens != expected_tokens:
+        stale.append(TOKENS_PATH)
     if args.check:
-        if current != expected:
-            print(f"stale generated file: {OUTPUT_PATH}")
-            return 1
-        return 0
+        for path in stale:
+            print(f"stale generated file: {path}")
+        return 1 if stale else 0
     OUTPUT_PATH.write_text(expected, encoding="utf-8")
     return 0
 

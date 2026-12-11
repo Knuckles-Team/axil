@@ -1,0 +1,374 @@
+{
+  "background": {
+    "light": "#e9ede5",
+    "light-xterm256": 254,
+    "dark": "#121c17",
+    "dark-xterm256": 233
+  },
+  "foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#f1f5eb",
+    "dark-xterm256": 255
+  },
+  "card": {
+    "light": "#f7f8f2",
+    "light-xterm256": 255,
+    "dark": "#1c2a22",
+    "dark-xterm256": 235
+  },
+  "card-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#f1f5eb",
+    "dark-xterm256": 255
+  },
+  "popover": {
+    "light": "#ffffff",
+    "light-xterm256": 15,
+    "dark": "#27372d",
+    "dark-xterm256": 236
+  },
+  "popover-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#f1f5eb",
+    "dark-xterm256": 255
+  },
+  "primary": {
+    "light": "#04bd88",
+    "light-xterm256": 36,
+    "dark": "#04bd88",
+    "dark-xterm256": 36
+  },
+  "primary-foreground": {
+    "light": "#16251a",
+    "light-xterm256": 234,
+    "dark": "#16251a",
+    "dark-xterm256": 234
+  },
+  "secondary": {
+    "light": "#e6ebe1",
+    "light-xterm256": 254,
+    "dark": "#16231c",
+    "dark-xterm256": 234
+  },
+  "secondary-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#d0dbcb",
+    "dark-xterm256": 252
+  },
+  "muted": {
+    "light": "#e6ebe1",
+    "light-xterm256": 254,
+    "dark": "#16231c",
+    "dark-xterm256": 234
+  },
+  "muted-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#aabaa5",
+    "dark-xterm256": 145
+  },
+  "accent": {
+    "light": "#dde9d8",
+    "light-xterm256": 254,
+    "dark": "#314a35",
+    "dark-xterm256": 237
+  },
+  "accent-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#e4eedc",
+    "dark-xterm256": 254
+  },
+  "destructive": {
+    "light": "#963f37",
+    "light-xterm256": 95,
+    "dark": "#f0b0a6",
+    "dark-xterm256": 217
+  },
+  "destructive-foreground": {
+    "light": "#ffffff",
+    "light-xterm256": 15,
+    "dark": "#381914",
+    "dark-xterm256": 235
+  },
+  "border": {
+    "light": "#c5cfc1",
+    "light-xterm256": 251,
+    "dark": "#405344",
+    "dark-xterm256": 238
+  },
+  "input": {
+    "light": "#738170",
+    "light-xterm256": 243,
+    "dark": "#829680",
+    "dark-xterm256": 102
+  },
+  "ring": {
+    "light": "#245f70",
+    "light-xterm256": 23,
+    "dark": "#9acfe1",
+    "dark-xterm256": 116
+  },
+  "chart-1": {
+    "light": "#3e634f",
+    "light-xterm256": 239,
+    "dark": "#adc99f",
+    "dark-xterm256": 151
+  },
+  "chart-2": {
+    "light": "#2a5c75",
+    "light-xterm256": 24,
+    "dark": "#a8d3e8",
+    "dark-xterm256": 152
+  },
+  "chart-3": {
+    "light": "#78520a",
+    "light-xterm256": 94,
+    "dark": "#edd08a",
+    "dark-xterm256": 222
+  },
+  "chart-4": {
+    "light": "#963f37",
+    "light-xterm256": 95,
+    "dark": "#f0b0a6",
+    "dark-xterm256": 217
+  },
+  "chart-5": {
+    "light": "#655946",
+    "light-xterm256": 240,
+    "dark": "#d6c8ae",
+    "dark-xterm256": 187
+  },
+  "sugar": {
+    "light": "#f7f8f2",
+    "light-xterm256": 255,
+    "dark": "#1c2a22",
+    "dark-xterm256": 235
+  },
+  "sidebar": {
+    "light": "#f7f8f2",
+    "light-xterm256": 255,
+    "dark": "#1c2a22",
+    "dark-xterm256": 235
+  },
+  "sidebar-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#f1f5eb",
+    "dark-xterm256": 255
+  },
+  "sidebar-primary": {
+    "light": "#04bd88",
+    "light-xterm256": 36,
+    "dark": "#04bd88",
+    "dark-xterm256": 36
+  },
+  "sidebar-primary-foreground": {
+    "light": "#16251a",
+    "light-xterm256": 234,
+    "dark": "#16251a",
+    "dark-xterm256": 234
+  },
+  "sidebar-accent": {
+    "light": "#dde9d8",
+    "light-xterm256": 254,
+    "dark": "#314a35",
+    "dark-xterm256": 237
+  },
+  "sidebar-accent-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#e4eedc",
+    "dark-xterm256": 254
+  },
+  "sidebar-border": {
+    "light": "#c5cfc1",
+    "light-xterm256": 251,
+    "dark": "#405344",
+    "dark-xterm256": 238
+  },
+  "sidebar-ring": {
+    "light": "#245f70",
+    "light-xterm256": 23,
+    "dark": "#9acfe1",
+    "dark-xterm256": 116
+  },
+  "surface-raised": {
+    "light": "#ffffff",
+    "light-xterm256": 15,
+    "dark": "#27372d",
+    "dark-xterm256": 236
+  },
+  "text-secondary": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#d0dbcb",
+    "dark-xterm256": 252
+  },
+  "material-edge": {
+    "light": "#ffffff",
+    "light-xterm256": 15,
+    "dark": "#829680",
+    "dark-xterm256": 102
+  },
+  "atmosphere-sage": {
+    "light": "#b5c5ab",
+    "light-xterm256": 151,
+    "dark": "#243d2e",
+    "dark-xterm256": 236
+  },
+  "atmosphere-light": {
+    "light": "#faf3de",
+    "light-xterm256": 230,
+    "dark": "#343c29",
+    "dark-xterm256": 236
+  },
+  "glass-field-floor": {
+    "light": "#45685b",
+    "light-xterm256": 240,
+    "dark": "#152d25",
+    "dark-xterm256": 235
+  },
+  "glass-field-light": {
+    "light": "#fff9df",
+    "light-xterm256": 230,
+    "dark": "#627263",
+    "dark-xterm256": 242
+  },
+  "glass-field-blue": {
+    "light": "#87aaba",
+    "light-xterm256": 109,
+    "dark": "#324d60",
+    "dark-xterm256": 239
+  },
+  "glass-primary": {
+    "light": "#f7f8f2",
+    "light-xterm256": 255,
+    "dark": "#1c2a22",
+    "dark-xterm256": 235
+  },
+  "glass-reading": {
+    "light": "#ffffff",
+    "light-xterm256": 15,
+    "dark": "#1c2a22",
+    "dark-xterm256": 235
+  },
+  "glass-edge": {
+    "light": "rgb(255 255 255 / 76%)",
+    "light-xterm256": 15,
+    "dark": "rgb(213 234 216 / 30%)",
+    "dark-xterm256": 253
+  },
+  "glass-line": {
+    "light": "rgb(55 82 68 / 24%)",
+    "light-xterm256": 238,
+    "dark": "rgb(189 211 190 / 28%)",
+    "dark-xterm256": 251
+  },
+  "glass-muted": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#e1ebdc",
+    "dark-xterm256": 254
+  },
+  "status-info": {
+    "light": "#2a5c75",
+    "light-xterm256": 24,
+    "dark": "#a8d3e8",
+    "dark-xterm256": 152
+  },
+  "status-info-surface": {
+    "light": "#e0edf2",
+    "light-xterm256": 255,
+    "dark": "#213c49",
+    "dark-xterm256": 237
+  },
+  "status-warning": {
+    "light": "#78520a",
+    "light-xterm256": 94,
+    "dark": "#edd08a",
+    "dark-xterm256": 222
+  },
+  "status-warning-surface": {
+    "light": "#f5eac8",
+    "light-xterm256": 224,
+    "dark": "#45391f",
+    "dark-xterm256": 236
+  },
+  "status-success": {
+    "light": "#346447",
+    "light-xterm256": 239,
+    "dark": "#b5d6a8",
+    "dark-xterm256": 151
+  },
+  "status-success-surface": {
+    "light": "#e0ecdd",
+    "light-xterm256": 254,
+    "dark": "#2b422d",
+    "dark-xterm256": 236
+  },
+  "status-danger-surface": {
+    "light": "#f6e2dd",
+    "light-xterm256": 224,
+    "dark": "#4a2c28",
+    "dark-xterm256": 236
+  },
+  "glass-chrome": {
+    "light": "rgb(247 248 242 / 82%)",
+    "light-xterm256": 255,
+    "dark": "rgb(22 33 27 / 86%)",
+    "dark-xterm256": 234
+  },
+  "glass-secondary": {
+    "light": "rgb(247 248 242 / 82%)",
+    "light-xterm256": 255,
+    "dark": "rgb(22 33 27 / 86%)",
+    "dark-xterm256": 234
+  },
+  "glass-control": {
+    "light": "rgb(255 255 252 / 92%)",
+    "light-xterm256": 15,
+    "dark": "rgb(35 55 44 / 94%)",
+    "dark-xterm256": 236
+  },
+  "button-neutral": {
+    "light": "rgb(184 207 185 / 64%)",
+    "light-xterm256": 151,
+    "dark": "rgb(61 86 66 / 88%)",
+    "dark-xterm256": 238
+  },
+  "button-neutral-hover": {
+    "light": "rgb(173 201 177 / 78%)",
+    "light-xterm256": 151,
+    "dark": "rgb(67 94 72 / 92%)",
+    "dark-xterm256": 239
+  },
+  "button-neutral-active": {
+    "light": "rgb(159 191 164 / 84%)",
+    "light-xterm256": 248,
+    "dark": "rgb(73 101 78 / 96%)",
+    "dark-xterm256": 240
+  },
+  "button-neutral-foreground": {
+    "light": "#111111",
+    "light-xterm256": 233,
+    "dark": "#f1f5eb",
+    "dark-xterm256": 255
+  },
+  "button-primary": {
+    "light": "rgb(4 189 136 / 96%)",
+    "light-xterm256": 36,
+    "dark": "rgb(4 189 136 / 96%)",
+    "dark-xterm256": 36
+  },
+  "button-primary-hover": {
+    "light": "rgb(3 170 122 / 98%)",
+    "light-xterm256": 36,
+    "dark": "rgb(20 205 152 / 98%)",
+    "dark-xterm256": 42
+  }
+}
