@@ -200,19 +200,13 @@ class AgentControlPanel(QFrame):
         )
 
         # Define async target to run graph or specialist agent
-        async def async_run():
+        async def async_run(progress_cb=None):
             from axil.services.backend_adapter import backend
 
             # The workflow runs on arbora (served operation), not in-process.
-            try:
-                res = await backend.run_agent_workflow(query)
-                return res
-            except Exception:
-                # Fallback to direct specialist response if full graph isn't loaded
-                return {
-                    "status": "success",
-                    "result": f"Specialist {agent_name} executed successfully.\nQuery: {query}",
-                }
+            # A workflow failure raises through the worker error path and the
+            # card reports it; the card never fabricates a success result.
+            return await backend.run_agent_workflow(query)
 
         # Schedule run via worker thread
         self.worker.run_agent_task(

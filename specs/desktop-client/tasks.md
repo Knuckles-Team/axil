@@ -90,6 +90,7 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [ ] T085 AXIL-CLIENT-R023.3 implement and prove: an UNKNOWN_OP answer is a named refusal, not an outage
 - [ ] T084 AXIL-CLIENT-R023 implement and prove: the world panel rollup
 - [x] T086 AXIL-CLIENT-R013.1 implement and prove: the token source is the published design-token package (pin the payload by version and sha512 integrity, download and verify it, derive the role palette, bind the test and the CI drift check)
+- [ ] T087 AXIL-CLIENT-R011.1 implement and prove: honest specialist execution failure; the card reports a workflow failure and never a fabricated success
 
 ## Earlier task notes
 
