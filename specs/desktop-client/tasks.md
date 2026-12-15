@@ -118,3 +118,10 @@ Notes from the previous task list, kept as context. The lines above are authorit
 - R016.2 migrates the six required checks to immutable canonical owners. R016.1 retains docs-hook acceptance.
 - Define R005.1 and R005.2 for the client behavior already implemented in #42 and bind its regressions.
 - Retain generic facade, live-gateway, Qt and release qualification gaps; do not infer those passes from the scoped graph tests.
+- [ ] T088 AXIL-CLIENT-R024.1 implement and prove: the session bundles and starts the planes in the host process
+- [ ] T089 AXIL-CLIENT-R024.2 implement and prove: push-to-talk with live partials
+- [ ] T090 AXIL-CLIENT-R024.3 implement and prove: the companion shows where it will act
+- [ ] T091 AXIL-CLIENT-R024.4 implement and prove: the onboarding doctor and the model choice
+- [ ] T092 AXIL-CLIENT-R024.5 implement and prove: pause on user input and the hard stop, proven in the host process
+- [ ] T093 AXIL-CLIENT-R024.6 implement and prove: the confirmation dialog asks only the flagged commands
+- [ ] T094 AXIL-CLIENT-R024 implement and prove: the voice and screen session rollup

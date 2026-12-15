@@ -1,5 +1,10 @@
 # AXIL-CLIENT — Research
 
+## Sources
+
+- The reference behaviour for the computer-use session rows is the MIT-licensed open-source macOS app freefall: https://github.com/walidboulanouar/freefall — its README, docs and timing sources were read in full; this file cites it here only, and no row names it. The rows take from it: push-to-talk voice with partial transcripts, an on-screen view of the frame stream, dry-run / background / drive modes, escape-twice hard stop, pause on user input, app exclusion, and any model vendor or a local model behind a served routing choice.
+- The owner requirement (lane task, 2026-12-14): near real time is hard — capture, the plan-act loop and input injection run on the user's machine in the axil host process with systems-manager; no server hop per action. The budgets this family's bench proves (user input to pause p95 100 ms, hard stop p95 250 ms) are the client-side segments of the budgets the reference publishes (A-6).
+
 ## Grounding
 
 - Entry point: `axil/axil.py:279` (`main`) starts the desktop client and builds the `Axil` window at `axil/axil.py:64`.
@@ -11,6 +16,8 @@
 - Store: none; the client keeps no durable state, and the registry and packaging models are validated in memory (`AXIL-CLIENT-R002`, `AXIL-CLIENT-R012`).
 - Existing rows: `AXIL-CLIENT-R001` to `AXIL-CLIENT-R023`.
 - Cross-repo rows: `ARBORA-WORLD-R001` to `ARBORA-WORLD-R008`, named in `contracts/world-envelope.md:1`, checked against the spec id index.
+- New rows: `AXIL-CLIENT-R024` and children `.1` to `.6` (this family) — the desktop voice and screen session experience; the systems-manager local-control connector serves the capture and injection planes and its own research.md names `AXIL-CLIENT-R024.1` and `AXIL-CLIENT-R024.5` as this family's callers, the meristem run loop streams the plan-act events and the arbora door serves admission, confirmation and model routing (those sibling rows are filed on this lane's branches and named on both sides).
+- Caller: the companion panel entry (planned `axil/qt/computer_use_panel.py`) over the session facade (planned `axil/services/computer_use_session.py`); the window wiring follows the `Axil` construction at `axil/axil.py:64` and the dictation pattern at `axil/qt/voice_panel.py:85` (`VoicePanel`) and `axil/qt/voice_panel.py:156` (`_start_recording`), which `AXIL-CLIENT-R009` owns.
 
 ## Assumptions
 
@@ -19,6 +26,8 @@
 - A-3: The Arbora world rows are not in the cross-repo index. Status: decided D-2. Decision: the seam contract keeps the provider IDs and no row here depends on them.
 - A-4: Row dependencies must form no cycle. Status: decided D-3. Decision: R020.14 and R020.29 are independent import scans, so both carry `Depends: none.`.
 - A-5: Several rows still say planned for code that exists. Status: decided D-4. Decision: the clauses follow the code and the status words stay unchanged, because status is computed.
+- A-6: The client-side budgets in `AXIL-CLIENT-R024.5` (user input to pause p95 100 ms, hard stop p95 250 ms) are proposals derived from the reference's published measurements, not measurements of this ecosystem. Status: decided D-9. Decision: file the proposed numbers as bench thresholds now, marked pending owner review; the owner may adjust them by row edit, and the bench fails the gate above the filed number.
+- A-7: The client is OS-neutral: permission names and frame geometry differ per OS, but the panel and the session facade speak the planes' OS-neutral contract with macOS as the first adapter. Status: decided D-10. Decision: one companion panel and one session facade over the plane contract; per-OS client forks are rejected.
 
 ## Gap sweep
 
@@ -52,12 +61,17 @@
 - D-6: `run_specialist` in `axil/qt/widget_mapper.py` returned a fabricated success result when `run_agent_workflow` raised, conflicting with the no-false-success rule of R005.3. Resolution: delivered as `AXIL-CLIENT-R011.1`; the card accepts the worker `progress_cb` keyword, reports the workflow failure through the worker error path, and the bound test proves it.
 - D-7: `WorldPanel` builds its own `GatewayClient` only when no gateway is passed (`axil/qt/world_panel.py:60`). The window passes the shared one (`axil/axil.py:205`), so R023.2 holds.
 - D-8: `CityBridge.invoke` emits the single-word codes REFUSED, UNAVAILABLE and TIMEOUT (`axil/qt/city_bridge.py:90-110`). They fail the underscore rule, so R022.3 lists CLIENT_UNAVAILABLE, the gateway result the bridge maps, as its Refuses code.
+- D-9: The client-side budgets are proposals filed as bench thresholds. Decision: file p95 100 ms (user input to pause) and p95 250 ms (hard stop) now in `AXIL-CLIENT-R024.5`, marked pending owner review; the rejected alternative (waiting for measurements) leaves the gate unprovable and the requirement best-effort, which the owner forbade.
+- D-10: The session runs the bundled planes in the host process. Decision: library import and in-process calls with no server hop per action, proven by the socket-guard test of `AXIL-CLIENT-R024.1`; the rejected alternative (a local plane server) adds the hop the near-real-time requirement forbids.
+- D-11: One companion panel module and one session facade. Decision: planned `axil/qt/computer_use_panel.py` plus `axil/services/computer_use_session.py`, both behind the existing seams; the rejected alternative (extending the dictation voice panel in place) would mix a capture-device session with a computer-use session and blur the honest states `AXIL-CLIENT-R009` owns.
 
 ## Alternatives
 
 - Add a stub row for the Arbora world operations. Rejected: the owning repository defines its own rows.
 - Rewrite the stale line numbers in every row. Rejected: the brief limits row edits to readiness findings.
 - Count one-word codes as refusal codes. Rejected: the gate needs an underscore in each code.
+- A second desktop control loop with its own capture and injection. Rejected: the planes are the systems-manager connector's and run in the host process; the client owns the experience only, and a second loop would be a second control plane.
+- Confirmation dialogs for every command. Rejected: admission is per session, not per action; only the commands the risk decision flags need the confirmation round trip.
 
 ## Review
 

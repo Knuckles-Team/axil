@@ -137,6 +137,7 @@ An operator reviews pending approvals and decides each one.
 - **FR-002**: Every governed action is decided by Arbora, never by the desktop. Rows: `AXIL-CLIENT-R006`.
 - **FR-003**: Failures resolve to a typed result and never freeze the window. Rows: `AXIL-CLIENT-R004.1`, `AXIL-CLIENT-R005.3`, `AXIL-CLIENT-R011.1`.
 - **FR-004**: The world panel reads the planet only through the gateway facade, and every failure is a typed honest state. Rows: `AXIL-CLIENT-R023`, `AXIL-CLIENT-R023.1`, `AXIL-CLIENT-R023.2`.
+- **FR-005**: The computer-use session runs the bundled planes in the host process with no server hop per action, pauses on user input, halts on the escape double tap, and asks the confirmation dialog only for the risk-flagged commands. Rows: `AXIL-CLIENT-R024`, `AXIL-CLIENT-R024.1`, `AXIL-CLIENT-R024.2`, `AXIL-CLIENT-R024.3`, `AXIL-CLIENT-R024.4`, `AXIL-CLIENT-R024.5`, `AXIL-CLIENT-R024.6`.
 
 ## Success Criteria
 
