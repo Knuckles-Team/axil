@@ -41,6 +41,7 @@ from axil.services.gateway_envelope import (
 )
 from axil.services.gateway_extraction_facade import ExtractionFacade
 from axil.services.gateway_fleet_facade import FleetFacade
+from axil.services.gateway_gallery_facade import GalleryFacade
 from axil.services.gateway_graph_facade import GraphFacade
 from axil.services.gateway_market_facade import MarketFacade
 from axil.services.gateway_observation import ObservabilityRoutes
@@ -135,6 +136,7 @@ class GatewayClient:
         self.market = MarketFacade(self)
         self.world = WorldFacade(self)
         self.run = RunFacade(self)
+        self.gallery = GalleryFacade(self)
 
     def __getattr__(self, name: str) -> Any:
         """Serve the legacy flat API from the namespaced facades."""

@@ -58,6 +58,7 @@ _COCKPIT_NAV_BUTTONS = (
     ("btn_run", "📋 Run Surface", 18),
     ("btn_city", "🏙️ Arbora City", 19),
     ("btn_world", "🌍 Earth", 20),
+    ("btn_gallery", "🖼️ Embedding Gallery", 21),
 )
 
 # Views that stay None until first visit (lazy panels 3..17 plus run 18).
@@ -80,6 +81,7 @@ _LAZY_PANEL_ATTRS = (
     "run_panel",
     "city_panel",
     "world_panel",
+    "gallery_panel",
 )
 
 
@@ -164,10 +166,11 @@ def setup_central_pane(window):
     # View 2: Copilot Chat
     window._setup_copilot_chat()
 
-    # Views 3-19: lazy-loaded panel placeholders
+    # Views 3-21: lazy-loaded panel placeholders (one per _PANEL_SPECS
+    # entry, so every lazily-loaded view has a stack slot to swap into).
     for attr_name in _LAZY_PANEL_ATTRS:
         setattr(window, attr_name, None)
-    for _ in range(17):
+    for _ in range(19):
         window.centralStackWidget.addWidget(QWidget())
 
     window.centralSplitter.addWidget(window.centralStackWidget)

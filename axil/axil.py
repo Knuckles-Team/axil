@@ -119,6 +119,11 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         18: ("run_panel", "axil.qt.run_view", "RunViewPanel"),
         19: ("city_panel", "axil.qt.city_widget", "CityWidget"),
         20: ("world_panel", "axil.qt.world_panel", "WorldPanel"),
+        21: (
+            "gallery_panel",
+            "axil.qt.embedding_gallery_panel",
+            "EmbeddingGalleryPanel",
+        ),
     }
 
     # index -> sidebar button attribute name, for the active-view styling
@@ -145,6 +150,7 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         18: "btn_run",
         19: "btn_city",
         20: "btn_world",
+        21: "btn_gallery",
     }
 
     def __init__(self, parent=None):

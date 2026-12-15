@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Embedding gallery panel (AXIL-CLIENT-R025)**: `EmbeddingGalleryPanel` (sidebar index 21, `axil/qt/embedding_gallery_panel.py`) renders served memory entries laid out by their embeddings on a tidy grid: one cell per item, identical embeddings consecutive, bounded zoom, hover detail and open on click. The read goes through the new `GatewayClient` gallery facade (`axil/services/gateway_gallery_facade.py`, the served `memory.list` operation) and the pure grid-snap assignment (`axil/utils/grid_snap.py`, the arbora-city grid-snap contract, unpublished upstream so carried here until the package publishes): entries without a finite embedding are counted unplaced and never given an invented vector, and unavailable, refused, malformed and empty answers render honest status lines.
+
 ## [5.2.3] - 2026-12-03
 
 ### Added
