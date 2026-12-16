@@ -269,6 +269,46 @@ def test_switch_view_lazily_loads_every_panel_and_styles_sidebar(qapp):
     bot.close()
 
 
+@pytest.mark.spec("AXIL-CLIENT-R024")
+@pytest.mark.unit
+@pytest.mark.concept("GBOT-6.0")
+def test_window_regions_respond_to_the_width(qapp):
+    """R024: the cockpit window keeps its three regions at every width.
+
+    Below 1024 px the telemetry drawer yields and the rail and the stack
+    fill the window; at and above 1024 px all three regions show. No region
+    is squeezed below its minimum width and the regions never overflow the
+    window. Runs under the offscreen QPA platform (tests/conftest.py).
+    """
+    bot = Axil()
+    bot.show()
+    for _ in range(5):
+        qapp.processEvents()
+    for width, height, drawer_visible in (
+        (360, 640, False),  # phone
+        (1024, 768, True),  # 4:3 tablet
+        (2560, 1440, True),  # widescreen
+    ):
+        bot.resize(width, height)
+        for _ in range(5):
+            qapp.processEvents()
+        assert bot.width() == width
+        assert bot.detail_drawer.isVisible() is drawer_visible, width
+        # The navigation rail always stays: it is the only navigation.
+        assert bot.sidebar.isVisible(), width
+        assert bot.sidebar.width() >= 180, width
+        # The content stack keeps a usable width at every size.
+        assert bot.centralStackWidget.width() >= 150, width
+        # The regions fit the window: no overflow, nothing collapsed.
+        total = (
+            bot.sidebar.width()
+            + bot.centralStackWidget.width()
+            + bot.detail_drawer.width()
+        )
+        assert total <= width, width
+    bot.close()
+
+
 @pytest.mark.spec("AXIL-CLIENT-R010.1")
 @pytest.mark.unit
 @pytest.mark.concept("GBOT-6.6")

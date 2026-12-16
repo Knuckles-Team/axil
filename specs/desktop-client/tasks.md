@@ -92,7 +92,7 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [x] T086 AXIL-CLIENT-R013.1 implement and prove: the token source is the published design-token package (pin the payload by version and sha512 integrity, download and verify it, derive the role palette, bind the test and the CI drift check)
 - [ ] T087 AXIL-CLIENT-R011.1 implement and prove: honest specialist execution failure; the card reports a workflow failure and never a fabricated success
 - [x] T088 AXIL-CLIENT-R013.2 implement and prove: the UI layer paints only generated roles (extend the generator with the four package-value roles and the two declared status hovers, strip every raw colour literal from the panel sources, bind the guard test)
-- [ ] T089 AXIL-CLIENT-R024 implement and prove: the cockpit window responds to its width (the drawer yields below 1024 px, the regions always fit the window, the offscreen test proves 360x640, 1024x768 and 2560x1440)
+- [x] T089 AXIL-CLIENT-R024 implement and prove: the cockpit window responds to its width (the drawer yields below 1024 px, the regions always fit the window, the offscreen test proves 360x640, 1024x768 and 2560x1440)
 
 ## Earlier task notes
 

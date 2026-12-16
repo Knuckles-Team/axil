@@ -164,6 +164,20 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         # Asynchronously load specialists from Knowledge Graph after application startup
         QTimer.singleShot(100, self.async_load_specialists)
 
+    # spec: AXIL-CLIENT-R024
+    def resizeEvent(self, event):
+        """Keep the three cockpit regions fitted to the window width."""
+        super().resizeEvent(event)
+        self._apply_region_visibility()
+
+    def _apply_region_visibility(self):
+        """The telemetry drawer yields below 1024 px so the navigation rail
+        and the content stack fill the window; at and above 1024 px all three
+        regions show. No region is ever squeezed below its minimum width."""
+        drawer = getattr(self, "detail_drawer", None)
+        if drawer is not None:
+            drawer.setVisible(self.width() >= 1024)
+
     def initialize_user_interface(self):
         """
         CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
@@ -171,6 +185,12 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         Refactored to orchestrate sub-components.
         """
         self.setWindowTitle("Axil")
+        # spec: AXIL-CLIENT-R024 — the window's floor is the phone width.
+        # Without an explicit floor the splitter's content hints (the rail,
+        # the stack page and the drawer each contributing their minimum
+        # size hint) clamp the window far above a phone width, and a
+        # 360 px window becomes unreachable.
+        self.setMinimumWidth(360)
         self.resize(1200, 800)
         self.setStyleSheet(DARK_COCKPIT_STYLE)
 
@@ -180,6 +200,8 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         setup_central_pane(self)
         setup_detail_drawer(self)
         setup_console_wrapper(self)
+        # spec: AXIL-CLIENT-R024 — the opening geometry follows the rule.
+        self._apply_region_visibility()
 
     def _swap_placeholder(self, index: int, new_widget: QWidget):
         placeholder = self.centralStackWidget.widget(index)

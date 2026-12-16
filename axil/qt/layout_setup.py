@@ -180,7 +180,10 @@ def setup_detail_drawer(window):
     window.detail_drawer.setStyleSheet(
         f"background-color: {BG_SECONDARY}; border-left: 1px solid {BORDER_COLOR};"
     )
-    window.detail_drawer.setMinimumWidth(320)
+    # spec: AXIL-CLIENT-R024 — no structural minimum: the drawer's share comes
+    # from the splitter distribution (capped at 400 px below), and it yields
+    # entirely below 1024 px. A minimum here would raise the window's minimum
+    # width above a phone width and make 360 px unreachable.
     window.detail_drawer.setMaximumWidth(400)
 
     drawer_layout = QVBoxLayout(window.detail_drawer)
