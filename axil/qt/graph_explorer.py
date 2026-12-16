@@ -15,7 +15,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BG_SECONDARY, BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    BORDER_COLOR,
+    BUTTON_TEXT,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 
 
 class GraphExplorerPanel(QWidget):
@@ -36,7 +47,7 @@ class GraphExplorerPanel(QWidget):
         # Header Title
         title_lbl = QLabel("🌌 Epistemic Graph Explorer")
         title_lbl.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title_lbl)
 
@@ -44,7 +55,7 @@ class GraphExplorerPanel(QWidget):
             "Execute read-only Cypher queries and traverse relationship node entities inside the unified Knowledge Graph."
         )
         subtitle_lbl.setStyleSheet(
-            "color: #8A8A93; font-size: 12px; margin-bottom: 10px;"
+            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
         )
         layout.addWidget(subtitle_lbl)
 
@@ -65,14 +76,14 @@ class GraphExplorerPanel(QWidget):
             "MATCH (n:Agent)-[r:EXECUTES]->(t:Task) RETURN n.name, r.timestamp, t.name LIMIT 10"
         )
         self.query_input.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px;"
         )
         self.query_input.returnPressed.connect(self.run_query)
         input_row.addWidget(self.query_input)
 
         self.btn_run = QPushButton("Run Query")
         self.btn_run.setStyleSheet(
-            "background-color: #7C4DFF; color: white; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
+            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
         )
         self.btn_run.clicked.connect(self.run_query)
         input_row.addWidget(self.btn_run)
@@ -86,8 +97,8 @@ class GraphExplorerPanel(QWidget):
         )
         self.results_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.results_table.setStyleSheet(
-            f"QTableWidget {{ background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: #E4E4E7; }}"
-            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: #8A8A93; font-weight: bold; border: none; padding: 8px; }}"
+            f"QTableWidget {{ background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: {TEXT_MAIN}; }}"
+            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: {TEXT_MUTED}; font-weight: bold; border: none; padding: 8px; }}"
         )
         self.results_table.setRowCount(0)
         top_layout.addWidget(self.results_table)
@@ -105,7 +116,7 @@ class GraphExplorerPanel(QWidget):
         self.graph_viewport = QTextEdit()
         self.graph_viewport.setReadOnly(True)
         self.graph_viewport.setStyleSheet(
-            "background-color: #0b0b0d; font-family: monospace; font-size: 12px; padding: 15px; border-radius: 6px; border: 1px solid #1E1E22;"
+            f"background-color: {BG_PRIMARY}; font-family: monospace; font-size: 12px; padding: 15px; border-radius: 6px; border: 1px solid {BORDER_COLOR};"
         )
         self.display_default_topology()
         bottom_layout.addWidget(self.graph_viewport)
@@ -135,7 +146,9 @@ class GraphExplorerPanel(QWidget):
             "         └──────── [ MONITORING ] ──────────> ( LogfireObservability:Telemetry )\n\n"
             "============================================================================="
         )
-        self.graph_viewport.setHtml(f"<pre style='color: #00E676;'>{mock_graph}</pre>")
+        self.graph_viewport.setHtml(
+            f"<pre style='color: {ACCENT_SUCCESS};'>{mock_graph}</pre>"
+        )
 
     def run_query(self):
         """Run the entered Cypher query on the worker and render its rows or typed error (GBOT-6.0)."""
@@ -213,14 +226,14 @@ class GraphExplorerPanel(QWidget):
 
             visual_text = "\n".join(graph_lines)
             self.graph_viewport.setHtml(
-                f"<pre style='color: #00E5FF;'>{visual_text}</pre>"
+                f"<pre style='color: {ACCENT_INFO};'>{visual_text}</pre>"
             )
 
         def on_fail(err):
             self.btn_run.setEnabled(True)
             self.btn_run.setText("Run Query")
             self.graph_viewport.setHtml(
-                f"<pre style='color: #FF1744;'>Traversal failed:\n{err}</pre>"
+                f"<pre style='color: {ACCENT_DANGER};'>Traversal failed:\n{err}</pre>"
             )
 
         self.worker.run_agent_task(query_runner, on_finished=on_done, on_error=on_fail)

@@ -21,7 +21,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BG_SECONDARY, BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    BORDER_COLOR,
+    TEXT_MUTED,
+)
 from axil.qt.output_wrapper import OutputWrapper
 from axil.qt.terminal_widget import TerminalWidget
 
@@ -101,7 +107,7 @@ def setup_sidebar(window):
     # Sidebar Title
     title_label = _label(
         "Axil",
-        "font-size: 18px; font-weight: bold; color: #7C4DFF; padding-left: 10px; margin-bottom: 10px;",
+        f"font-size: 18px; font-weight: bold; color: {ACCENT_PRIMARY}; padding-left: 10px; margin-bottom: 10px;",
     )
     sidebar_layout.addWidget(title_label)
 
@@ -110,7 +116,7 @@ def setup_sidebar(window):
     # Cockpit Controls Header
     cockpit_header = _label(
         "🎛️ COCKPIT CONTROLS",
-        "font-size: 10px; font-weight: bold; color: #8A8A93; padding-left: 10px; margin-top: 15px; margin-bottom: 5px;",
+        f"font-size: 10px; font-weight: bold; color: {TEXT_MUTED}; padding-left: 10px; margin-top: 15px; margin-bottom: 5px;",
     )
     sidebar_layout.addWidget(cockpit_header)
 
@@ -121,7 +127,7 @@ def setup_sidebar(window):
     # Sidebar footer status
     window.lbl_status = QLabel("System Ready")
     window.lbl_status.setStyleSheet(
-        "color: #8A8A93; font-size: 11px; padding-left: 10px;"
+        f"color: {TEXT_MUTED}; font-size: 11px; padding-left: 10px;"
     )
     sidebar_layout.addWidget(window.lbl_status)
     window.centralSplitter.addWidget(window.sidebar)
@@ -182,7 +188,8 @@ def setup_detail_drawer(window):
     drawer_layout.setSpacing(12)
 
     drawer_title = _label(
-        "🔮 TELEMETRY & LOGS", "font-size: 14px; font-weight: bold; color: #7C4DFF;"
+        "🔮 TELEMETRY & LOGS",
+        f"font-size: 14px; font-weight: bold; color: {ACCENT_PRIMARY};",
     )
     drawer_layout.addWidget(drawer_title)
 
@@ -190,7 +197,7 @@ def setup_detail_drawer(window):
     window.telemetry_log = QTextEdit()
     window.telemetry_log.setReadOnly(True)
     window.telemetry_log.setStyleSheet(
-        "background-color: #121214; border-radius: 6px; font-family: monospace; font-size: 11px;"
+        f"background-color: {BG_PRIMARY}; border-radius: 6px; font-family: monospace; font-size: 11px;"
     )
     drawer_layout.addWidget(window.telemetry_log)
 
@@ -198,7 +205,7 @@ def setup_detail_drawer(window):
     window.graph_display = QLabel("No active execution diagram.")
     window.graph_display.setWordWrap(True)
     window.graph_display.setStyleSheet(
-        f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px;"
+        f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px;"
     )
     drawer_layout.addWidget(window.graph_display)
 
@@ -215,7 +222,7 @@ def setup_console_wrapper(window):
     window.console.setReadOnly(True)
     window.console.setMaximumHeight(150)
     window.console.setStyleSheet(
-        "background-color: #0b0b0d; color: #8A8A93; border: none; font-family: monospace; font-size: 11px;"
+        f"background-color: {BG_PRIMARY}; color: {TEXT_MUTED}; border: none; font-family: monospace; font-size: 11px;"
     )
 
     window.stdout_wrapper = OutputWrapper(window, True)

@@ -59,7 +59,9 @@ class AgentControlPanel(QFrame):
         # Header: Name & Type Badge
         header_layout = QHBoxLayout()
         name_label = QLabel(agent_data.get("name", "Specialist Agent"))
-        name_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #7C4DFF;")
+        name_label.setStyleSheet(
+            f"font-size: 16px; font-weight: bold; color: {ACCENT_PRIMARY};"
+        )
         header_layout.addWidget(name_label)
 
         type_badge = QLabel(agent_data.get("type", "specialist").upper())
@@ -139,7 +141,7 @@ class AgentControlPanel(QFrame):
         cap_layout.setSpacing(4)
 
         label = QLabel(cap.replace("_", " ").title())
-        label.setStyleSheet("font-size: 11px; color: #A9B2C3;")
+        label.setStyleSheet(f"font-size: 11px; color: {TEXT_MUTED};")
         cap_layout.addWidget(label)
 
         line_edit = QLineEdit()
@@ -170,7 +172,7 @@ class AgentControlPanel(QFrame):
         cap_layout = QVBoxLayout()
         cap_layout.setSpacing(4)
         label = QLabel("Dynamic Task Query")
-        label.setStyleSheet("font-size: 11px; color: #A9B2C3;")
+        label.setStyleSheet(f"font-size: 11px; color: {TEXT_MUTED};")
         cap_layout.addWidget(label)
 
         line_edit = QLineEdit()

@@ -32,7 +32,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    ACCENT_WARNING,
+    BG_PRIMARY,
+    BORDER_COLOR,
+    BUTTON_TEXT,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.services.gateway_client import GatewayClient
 
 
@@ -52,7 +63,7 @@ class DataQueryPanel(QWidget):
 
         title = QLabel("🔎 Ask Data")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -61,7 +72,7 @@ class DataQueryPanel(QWidget):
             "generates an auditable read-only query (UQL/Cypher/SQL/SPARQL), runs "
             "it, and synthesizes an answer with citations (backend KG-2.305/2.308)."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
@@ -70,7 +81,7 @@ class DataQueryPanel(QWidget):
         self.mode = QComboBox()
         self.mode.addItems(["Ask Data (multi-step)", "NL → Query (single-shot)"])
         self.mode.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
         )
         input_row.addWidget(self.mode)
 
@@ -79,7 +90,7 @@ class DataQueryPanel(QWidget):
             "e.g. Which agents executed the most tasks this week?"
         )
         self.question_input.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px; padding: 10px; font-size: 12px;"
         )
         self.question_input.returnPressed.connect(self.run_query)
@@ -87,14 +98,14 @@ class DataQueryPanel(QWidget):
 
         self.btn_ask = QPushButton("Ask")
         self.btn_ask.setStyleSheet(
-            "background-color: #7C4DFF; color: white; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
+            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
         )
         self.btn_ask.clicked.connect(self.run_query)
         input_row.addWidget(self.btn_ask)
         layout.addLayout(input_row)
 
         self.status_lbl = QLabel("Ready.")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         layout.addWidget(self.status_lbl)
 
         # --- Results splitter (answer/query above, rows below) ----------- #
@@ -104,17 +115,17 @@ class DataQueryPanel(QWidget):
         self.answer_view = QTextEdit()
         self.answer_view.setReadOnly(True)
         self.answer_view.setStyleSheet(
-            "background-color: #0b0b0d; border: 1px solid #1E1E22; border-radius: 6px; padding: 12px; font-size: 12px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 12px; font-size: 12px;"
         )
         self.answer_view.setHtml(
-            "<span style='color:#8A8A93;'>The synthesized answer, the generated "
+            f"<span style='color:{TEXT_MUTED};'>The synthesized answer, the generated "
             "query, and citations will appear here.</span>"
         )
         splitter.addWidget(self.answer_view)
 
         self.rows_table = QTableWidget(0, 0)
         self.rows_table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
         )
         self.rows_table.verticalHeader().setVisible(False)
         splitter.addWidget(self.rows_table)
@@ -143,7 +154,7 @@ class DataQueryPanel(QWidget):
         self.btn_ask.setEnabled(True)
         self.status_lbl.setText("❌ Query failed.")
         self.answer_view.setHtml(
-            f"<span style='color:#FF1744;'>Query failed:<br>{message}</span>"
+            f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>{message}</span>"
         )
 
     @staticmethod
@@ -152,16 +163,16 @@ class DataQueryPanel(QWidget):
         query = data.get("query") or data.get("generated_query") or ""
         citations = data.get("citations") or []
 
-        html = [f"<div style='color:#E4E4E7;'>{answer}</div>"]
+        html = [f"<div style='color:{TEXT_MAIN};'>{answer}</div>"]
         if query:
             html.append(
-                "<br><b style='color:#00E5FF;'>Generated query</b>"
-                f"<pre style='color:#00E676; white-space:pre-wrap;'>{query}</pre>"
+                f"<br><b style='color:{ACCENT_INFO};'>Generated query</b>"
+                f"<pre style='color:{ACCENT_SUCCESS}; white-space:pre-wrap;'>{query}</pre>"
             )
         if citations:
             cites = "<br>".join(f"• {c}" for c in citations)
             html.append(
-                f"<br><b style='color:#FFAB40;'>Citations</b><br><span style='color:#8A8A93;'>{cites}</span>"
+                f"<br><b style='color:{ACCENT_WARNING};'>Citations</b><br><span style='color:{TEXT_MUTED};'>{cites}</span>"
             )
         return "".join(html)
 

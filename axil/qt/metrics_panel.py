@@ -31,7 +31,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    BG_PRIMARY,
+    BORDER_COLOR,
+    BUTTON_TEXT,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.services.gateway_client import GatewayClient
 
 
@@ -39,15 +47,15 @@ def _metric_card(title: str) -> QWidget:
     """A compact KPI card exposing its value label as child ``value``."""
     card = QWidget()
     card.setStyleSheet(
-        f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 8px;"
+        f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 8px;"
     )
     lay = QVBoxLayout(card)
     lay.setContentsMargins(14, 10, 14, 10)
     val = QLabel("—")
     val.setObjectName("value")
-    val.setStyleSheet("font-size: 22px; font-weight: bold; color: #00E5FF;")
+    val.setStyleSheet(f"font-size: 22px; font-weight: bold; color: {ACCENT_INFO};")
     cap = QLabel(title)
-    cap.setStyleSheet("color: #8A8A93; font-size: 11px;")
+    cap.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 11px;")
     lay.addWidget(val)
     lay.addWidget(cap)
     return card
@@ -71,7 +79,7 @@ class MetricsPanel(QWidget):
 
         title = QLabel("📊 Engine Metrics & Status")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -79,14 +87,14 @@ class MetricsPanel(QWidget):
             "Live engine observability: query the metrics with PromQL and watch "
             "the shared content-addressed KV-cache occupancy (backend KG-2.310)."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
         # --- KV-cache KPI cards ------------------------------------------ #
         header_row = QHBoxLayout()
         self.status_lbl = QLabel("Loading KV-cache stats…")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
         self.btn_refresh = QPushButton("🔄 Refresh Stats")
@@ -110,14 +118,16 @@ class MetricsPanel(QWidget):
 
         # --- PromQL query row -------------------------------------------- #
         promql_lbl = QLabel("PromQL query")
-        promql_lbl.setStyleSheet("font-size: 14px; font-weight: bold; color: #F5F5F7;")
+        promql_lbl.setStyleSheet(
+            f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};"
+        )
         layout.addWidget(promql_lbl)
 
         input_row = QHBoxLayout()
         self.promql_input = QLineEdit()
         self.promql_input.setPlaceholderText("e.g. rate(graph_queries_total[5m])")
         self.promql_input.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px;"
         )
         self.promql_input.returnPressed.connect(self.run_promql)
@@ -125,7 +135,7 @@ class MetricsPanel(QWidget):
 
         self.btn_run = QPushButton("Run")
         self.btn_run.setStyleSheet(
-            "background-color: #7C4DFF; color: white; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
+            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
         )
         self.btn_run.clicked.connect(self.run_promql)
         input_row.addWidget(self.btn_run)
@@ -136,7 +146,7 @@ class MetricsPanel(QWidget):
         self.result_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)  # type: ignore[attr-defined]
         self.result_table.verticalHeader().setVisible(False)
         self.result_table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
         )
         layout.addWidget(self.result_table, 1)
 

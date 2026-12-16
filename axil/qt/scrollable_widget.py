@@ -4,13 +4,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from axil.qt.colors import BG_PRIMARY, TEXT_MAIN
+
 
 class ScrollLabel(QScrollArea):
     """Scrollable label widget using PySide6."""
 
     def __init__(self, *args, **kwargs):
         QScrollArea.__init__(self, *args, **kwargs)
-        self.setStyleSheet("background-color: #211f1f;")
+        self.setStyleSheet(f"background-color: {BG_PRIMARY};")
 
         self.scroll_bar = self.verticalScrollBar()
         self.setWidgetResizable(True)
@@ -22,7 +24,7 @@ class ScrollLabel(QScrollArea):
 
         self.label = QLabel(content)
         self.label.setFont(QFont("Monospace", 10))
-        self.label.setStyleSheet("background-color: #211f1f; color: white;")
+        self.label.setStyleSheet(f"background-color: {BG_PRIMARY}; color: {TEXT_MAIN};")
         self.label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.label.setWordWrap(True)
 
@@ -32,7 +34,7 @@ class ScrollLabel(QScrollArea):
     def setFont(self, font="Monospace"):
         self.label.setFont(QFont(font, 10))
 
-    def setFontColor(self, background_color="#211f1f", color="white"):
+    def setFontColor(self, background_color=BG_PRIMARY, color=TEXT_MAIN):
         self.label.setStyleSheet(
             f"background-color: {background_color}; color: {color};"
         )

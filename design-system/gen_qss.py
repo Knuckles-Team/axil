@@ -7,7 +7,8 @@ downloads the pinned tarball from the npm registry, verifies it against the
 sha512 integrity pinned in ``design-system/arbora-design-tokens.lock.json``,
 and maps the package's dark-theme colour values onto the desktop role names
 the stylesheet uses (the desktop subset: color, typography). It derives the
-two declared button shades from the brand primary and reads the UI text size
+two declared button shades from the brand primary and the two declared
+status hovers from their status roles, and reads the UI text size
 from the typography group.
 
 Two generated artifacts come out of it:
@@ -50,6 +51,10 @@ ROLE_TOKENS: dict[str, tuple[str, str]] = {
     "BG_SECONDARY": ("color", "card"),
     "ACCENT_PRIMARY": ("color", "primary"),
     "ACCENT_SUCCESS": ("color", "status-success"),
+    "ACCENT_INFO": ("color", "status-info"),
+    "ACCENT_WARNING": ("color", "status-warning"),
+    "ACCENT_DANGER": ("color", "destructive"),
+    "DANGER_TEXT": ("color", "destructive-foreground"),
     "TEXT_MAIN": ("color", "foreground"),
     "TEXT_MUTED": ("color", "muted-foreground"),
     "BORDER_COLOR": ("color", "border"),
@@ -61,13 +66,26 @@ ROLE_TOKENS: dict[str, tuple[str, str]] = {
 # channel scales by the factor and rounds to the nearest integer.
 BUTTON_SHADES: dict[str, float] = {"BUTTON_HOVER": 0.9, "BUTTON_PRESSED": 0.8}
 
-# The role order of the generated constants: the eight base roles, the two
-# declared button shades, then the button text.
+# The two status hovers are declared derivations of their status role: each
+# channel scales by the factor and rounds to the nearest integer.
+STATUS_SHADES: dict[str, tuple[str, float]] = {
+    "ACCENT_SUCCESS_HOVER": ("ACCENT_SUCCESS", 0.85),
+    "ACCENT_DANGER_HOVER": ("ACCENT_DANGER", 0.8),
+}
+
+# The role order of the generated constants: the base roles, the two declared
+# button shades, the two declared status hovers, then the button text.
 ROLE_ORDER: list[str] = [
     "BG_PRIMARY",
     "BG_SECONDARY",
     "ACCENT_PRIMARY",
     "ACCENT_SUCCESS",
+    "ACCENT_SUCCESS_HOVER",
+    "ACCENT_INFO",
+    "ACCENT_WARNING",
+    "ACCENT_DANGER",
+    "ACCENT_DANGER_HOVER",
+    "DANGER_TEXT",
     "TEXT_MAIN",
     "TEXT_MUTED",
     "BORDER_COLOR",
@@ -289,6 +307,8 @@ def sync_document(payload: dict[str, Any]) -> dict[str, Any]:
     primary = colors["ACCENT_PRIMARY"]
     for role, factor in BUTTON_SHADES.items():
         colors[role] = shade(primary, factor)
+    for role, (base, factor) in STATUS_SHADES.items():
+        colors[role] = shade(colors[base], factor)
     ordered = {role: colors[role] for role in ROLE_ORDER}
     font_size = rem_to_px(dark_value(payload, "typography", "text-ui"))
     return {"colors": ordered, "typography": {"font_size_px": font_size}}

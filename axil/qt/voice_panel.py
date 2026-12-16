@@ -47,7 +47,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import ACCENT_PRIMARY, BG_PRIMARY, BORDER_COLOR, TEXT_MUTED
 from axil.services.gateway_client import GatewayClient
 
 #: QMediaRecorder.Error -> a status message distinct from every other honest
@@ -105,7 +105,7 @@ class VoicePanel(QWidget):
 
         title = QLabel("🎙️ Voice Dictation")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -114,13 +114,13 @@ class VoicePanel(QWidget):
             "sidecar the web dictation control uses. Speech synthesis / playback is not "
             "implemented here -- no backend route exists for it yet."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
         row = QHBoxLayout()
         self.status_lbl = QLabel("Checking microphone…")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         row.addWidget(self.status_lbl, 1)
         self.btn_record = QPushButton("🎙️ Start Recording")
         self.btn_record.clicked.connect(self._toggle_recording)
@@ -133,7 +133,7 @@ class VoicePanel(QWidget):
             "Transcript appears here after you stop recording…"
         )
         self.transcript_box.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px; padding: 10px;"
         )
         layout.addWidget(self.transcript_box, 1)

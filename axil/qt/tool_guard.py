@@ -11,12 +11,18 @@ from PySide6.QtWidgets import (
 )
 
 from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_DANGER_HOVER,
     ACCENT_PRIMARY,
     ACCENT_SUCCESS,
+    ACCENT_SUCCESS_HOVER,
+    ACCENT_WARNING,
     BG_PRIMARY,
     BG_SECONDARY,
     BORDER_COLOR,
+    DANGER_TEXT,
     TEXT_MAIN,
+    TEXT_MUTED,
 )
 
 
@@ -54,7 +60,9 @@ class ToolGuardDialog(QDialog):
 
         # Header Title
         title_label = QLabel("🛡️ Secure Tool Execution Guard")
-        title_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #7C4DFF;")
+        title_label.setStyleSheet(
+            f"font-size: 16px; font-weight: bold; color: {ACCENT_PRIMARY};"
+        )
         layout.addWidget(title_label)
 
         # Description
@@ -81,7 +89,7 @@ class ToolGuardDialog(QDialog):
                 border-radius: 6px;
                 font-family: "Cascadia Code", "Fira Code", monospace;
                 font-size: 12px;
-                color: #A9B2C3;
+                color: {TEXT_MUTED};
             }}
         """)
         layout.addWidget(self.args_viewer)
@@ -90,7 +98,7 @@ class ToolGuardDialog(QDialog):
         self.warning_label = QLabel(
             "⚠️ Verify that parameters are safe before approving."
         )
-        self.warning_label.setStyleSheet("color: #FFD740; font-size: 11px;")
+        self.warning_label.setStyleSheet(f"color: {ACCENT_WARNING}; font-size: 11px;")
         layout.addWidget(self.warning_label)
 
         # Horizontal layout for approval buttons
@@ -99,18 +107,18 @@ class ToolGuardDialog(QDialog):
 
         # Reject button (Red)
         self.btn_reject = QPushButton("Reject Run")
-        self.btn_reject.setStyleSheet("""
-            QPushButton {
-                background-color: #FF5252;
-                color: white;
+        self.btn_reject.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {ACCENT_DANGER};
+                color: {DANGER_TEXT};
                 font-weight: bold;
                 border: none;
                 border-radius: 6px;
                 padding: 10px 20px;
-            }
-            QPushButton:hover {
-                background-color: #D32F2F;
-            }
+            }}
+            QPushButton:hover {{
+                background-color: {ACCENT_DANGER_HOVER};
+            }}
         """)
         self.btn_reject.clicked.connect(self.reject)
         button_layout.addWidget(self.btn_reject)
@@ -127,7 +135,7 @@ class ToolGuardDialog(QDialog):
                 padding: 10px 20px;
             }}
             QPushButton:hover {{
-                background-color: #00C853;
+                background-color: {ACCENT_SUCCESS_HOVER};
             }}
         """)
         self.btn_approve.clicked.connect(self.accept)

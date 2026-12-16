@@ -25,6 +25,10 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    TEXT_MUTED,
+)
 from axil.qt.finance_charts import (
     COLOR_BG_PRIMARY,
     COLOR_BG_SECONDARY,
@@ -48,13 +52,15 @@ def setup_controls_column(panel, main_layout) -> None:
 
     # Section Header
     lbl_header = QLabel("📈 Visual Trading Dashboard")
-    lbl_header.setStyleSheet("font-size: 16px; font-weight: bold; color: #7C4DFF;")
+    lbl_header.setStyleSheet(
+        f"font-size: 16px; font-weight: bold; color: {ACCENT_PRIMARY};"
+    )
     left_layout.addWidget(lbl_header)
 
     # Parameters Box
     lbl_param_header = QLabel("🎛️ Strategy Parameters")
     lbl_param_header.setStyleSheet(
-        "font-size: 11px; font-weight: bold; color: #8A8A93; margin-top: 5px;"
+        f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 5px;"
     )
     left_layout.addWidget(lbl_param_header)
 
@@ -88,7 +94,7 @@ def setup_controls_column(panel, main_layout) -> None:
     # Interactive Indicator Overlays Checkboxes
     lbl_overlays = QLabel("🛡️ Visual Overlay Checks")
     lbl_overlays.setStyleSheet(
-        "font-size: 11px; font-weight: bold; color: #8A8A93; margin-top: 5px;"
+        f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 5px;"
     )
     left_layout.addWidget(lbl_overlays)
 
@@ -121,7 +127,7 @@ def setup_controls_column(panel, main_layout) -> None:
     # Positions/Balances Grid Table
     lbl_position_header = QLabel("💼 Active Positions (Served)")
     lbl_position_header.setStyleSheet(
-        "font-size: 11px; font-weight: bold; color: #8A8A93; margin-top: 10px;"
+        f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 10px;"
     )
     left_layout.addWidget(lbl_position_header)
 
@@ -140,7 +146,7 @@ def setup_controls_column(panel, main_layout) -> None:
     # Panel Log Scroll Box
     lbl_news_header = QLabel("📰 Market Log")
     lbl_news_header.setStyleSheet(
-        "font-size: 11px; font-weight: bold; color: #8A8A93; margin-top: 10px;"
+        f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 10px;"
     )
     left_layout.addWidget(lbl_news_header)
 
