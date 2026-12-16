@@ -24,7 +24,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    BG_PRIMARY,
+    BORDER_COLOR,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.services.gateway_client import GatewayClient
 
 
@@ -46,7 +52,7 @@ class FleetCockpitPanel(QWidget):
 
         title = QLabel("🛰️ Fleet Supervisor")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -54,13 +60,13 @@ class FleetCockpitPanel(QWidget):
             "Worker placement topology and the ActionPolicy approval inbox — "
             "grant or hold every autonomous mutating action (OS-5.24)."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
         header_row = QHBoxLayout()
         self.status_lbl = QLabel("Loading fleet state…")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
         self.btn_refresh = QPushButton("🔄 Refresh")
@@ -70,7 +76,9 @@ class FleetCockpitPanel(QWidget):
 
         # --- Topology ---------------------------------------------------- #
         topo_lbl = QLabel("Topology")
-        topo_lbl.setStyleSheet("font-size: 14px; font-weight: bold; color: #F5F5F7;")
+        topo_lbl.setStyleSheet(
+            f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};"
+        )
         layout.addWidget(topo_lbl)
         self.topo_table = QTableWidget(0, 2)
         self.topo_table.setHorizontalHeaderLabels(["Key", "Value"])
@@ -79,13 +87,15 @@ class FleetCockpitPanel(QWidget):
         )
         self.topo_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.topo_table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
         )
         layout.addWidget(self.topo_table)
 
         # --- Approval inbox ---------------------------------------------- #
         appr_lbl = QLabel("Pending approvals")
-        appr_lbl.setStyleSheet("font-size: 14px; font-weight: bold; color: #F5F5F7;")
+        appr_lbl.setStyleSheet(
+            f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};"
+        )
         layout.addWidget(appr_lbl)
         self.appr_table = QTableWidget(0, 4)
         self.appr_table.setHorizontalHeaderLabels(
@@ -94,7 +104,7 @@ class FleetCockpitPanel(QWidget):
         self.appr_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.appr_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.appr_table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
         )
         layout.addWidget(self.appr_table)
 

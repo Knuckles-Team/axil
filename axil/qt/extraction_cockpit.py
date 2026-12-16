@@ -25,6 +25,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.qt.force_graph import ForceGraphWidget
 
 
@@ -57,7 +65,9 @@ class ExtractionCockpitPanel(QWidget):
         layout.setSpacing(12)
 
         title = QLabel("🧬 Knowledge Graph Extraction")
-        title.setStyleSheet("font-size: 20px; font-weight: bold; color: #7C4DFF;")
+        title.setStyleSheet(
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY};"
+        )
         layout.addWidget(title)
 
         # input row
@@ -80,7 +90,7 @@ class ExtractionCockpitPanel(QWidget):
         layout.addLayout(url_row)
 
         self.status_lbl = QLabel("idle")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         layout.addWidget(self.status_lbl)
 
         # graph + edge card
@@ -93,7 +103,7 @@ class ExtractionCockpitPanel(QWidget):
         self.card.setReadOnly(True)
         self.card.setMaximumWidth(320)
         self.card.setHtml(
-            "<p style='color:#8A8A93;'>Hover or click an edge to see its fact.</p>"
+            f"<p style='color:{TEXT_MUTED};'>Hover or click an edge to see its fact.</p>"
         )
         splitter.addWidget(self.card)
         splitter.setSizes([700, 320])
@@ -172,28 +182,28 @@ class ExtractionCockpitPanel(QWidget):
     def show_fact_card(self, fact: dict):
         """Render the clicked edge's fact as a card."""
         tags = " ".join(
-            f"<span style='color:#00E5FF;'>#{t}</span>"
+            f"<span style='color:{ACCENT_INFO};'>#{t}</span>"
             for t in (fact.get("tags") or [])
         )
         dup = (
-            "<span style='color:#FF1744;'>[duplicate]</span>"
+            f"<span style='color:{ACCENT_DANGER};'>[duplicate]</span>"
             if fact.get("is_duplicate")
             else ""
         )
         html = (
-            f"<h3 style='color:#E4E4E7;'>{_esc(fact.get('title') or '')}</h3>"
+            f"<h3 style='color:{TEXT_MAIN};'>{_esc(fact.get('title') or '')}</h3>"
             f"<p style='font-family:monospace;'>"
-            f"<span style='color:#42A5F5;'>{_esc(fact.get('subject', ''))}</span> → "
-            f"<span style='color:#AB47BC;'>{_esc(fact.get('predicate', ''))}</span> → "
-            f"<span style='color:#66BB6A;'>{_esc(fact.get('object', ''))}</span></p>"
-            f"<p style='color:#B0B0B8;'>{_esc(fact.get('description', ''))}</p>"
+            f"<span style='color:{ACCENT_INFO};'>{_esc(fact.get('subject', ''))}</span> → "
+            f"<span style='color:{ACCENT_PRIMARY};'>{_esc(fact.get('predicate', ''))}</span> → "
+            f"<span style='color:{ACCENT_SUCCESS};'>{_esc(fact.get('object', ''))}</span></p>"
+            f"<p style='color:{TEXT_MUTED};'>{_esc(fact.get('description', ''))}</p>"
             f"<p>conf {fact.get('confidence', '–')}% {dup}</p>"
             f"<p>{tags}</p>"
         )
         if fact.get("evidence_span"):
-            html += f"<blockquote style='color:#8A8A93;'>“{_esc(fact['evidence_span'])}”</blockquote>"
+            html += f"<blockquote style='color:{TEXT_MUTED};'>“{_esc(fact['evidence_span'])}”</blockquote>"
         if fact.get("source_file"):
-            html += f"<p style='color:#8A8A93;'>📄 {_esc(fact['source_file'])}</p>"
+            html += f"<p style='color:{TEXT_MUTED};'>📄 {_esc(fact['source_file'])}</p>"
         self.card.setHtml(html)
 
     def export_jsonl(self):
@@ -206,7 +216,7 @@ class ExtractionCockpitPanel(QWidget):
 
         def on_done(text):
             self.card.setHtml(
-                f"<pre style='color:#E4E4E7; font-size:10px;'>{_esc((text or '').strip())}</pre>"
+                f"<pre style='color:{TEXT_MAIN}; font-size:10px;'>{_esc((text or '').strip())}</pre>"
             )
 
         self.worker.run_agent_task(runner, on_finished=on_done, on_error=self._on_error)

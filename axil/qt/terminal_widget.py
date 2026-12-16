@@ -1,4 +1,5 @@
 import fcntl
+import json
 import os
 import pty
 import select
@@ -8,6 +9,34 @@ import termios
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineWidgets import QWebEngineView
+
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    ACCENT_WARNING,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    FONT_SIZE,
+    TEXT_MAIN,
+)
+
+# The xterm.js theme reads the generated design-token roles: the embedded
+# terminal paints the one published theme.
+XTERM_THEME = {
+    "background": BG_PRIMARY,
+    "foreground": TEXT_MAIN,
+    "cursor": ACCENT_PRIMARY,
+    "black": BG_SECONDARY,
+    "red": ACCENT_DANGER,
+    "green": ACCENT_SUCCESS,
+    "yellow": ACCENT_WARNING,
+    "blue": ACCENT_INFO,
+    "magenta": ACCENT_PRIMARY,
+    "cyan": ACCENT_INFO,
+    "white": TEXT_MAIN,
+}
 
 
 class TerminalBridge(QObject):
@@ -92,7 +121,7 @@ class TerminalWidget(QWebEngineView):
             padding: 0;
             width: 100%;
             height: 100%;
-            background-color: #121214;
+            background-color: __TERMINAL_BG__;
             overflow: hidden;
         }
         #terminal {
@@ -106,21 +135,9 @@ class TerminalWidget(QWebEngineView):
     <script>
         var term = new Terminal({
             cursorBlink: true,
-            theme: {
-                background: '#121214',
-                foreground: '#F5F5F7',
-                cursor: '#7C4DFF',
-                black: '#1E1E24',
-                red: '#FF5252',
-                green: '#00E676',
-                yellow: '#FFD740',
-                blue: '#448AFF',
-                magenta: '#7C4DFF',
-                cyan: '#00E5FF',
-                white: '#FFFFFF'
-            },
+            theme: __XTERM_THEME__,
             fontFamily: '"Cascadia Code", "Fira Code", "Courier New", monospace',
-            fontSize: 14
+            fontSize: __FONT_SIZE__
         });
         var fitAddon = new FitAddon.FitAddon();
         term.loadAddon(fitAddon);
@@ -152,6 +169,11 @@ class TerminalWidget(QWebEngineView):
 </body>
 </html>
 """
+        self.html_content = (
+            self.html_content.replace("__XTERM_THEME__", json.dumps(XTERM_THEME))
+            .replace("__TERMINAL_BG__", BG_PRIMARY)
+            .replace("__FONT_SIZE__", str(FONT_SIZE))
+        )
         self.setHtml(self.html_content)
 
     def start_shell(self, cmd=None, args=None):

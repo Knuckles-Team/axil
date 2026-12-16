@@ -15,7 +15,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BG_SECONDARY, BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    BORDER_COLOR,
+    BUTTON_TEXT,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 
 
 class SecurityPolicyPanel(QWidget):
@@ -36,7 +47,7 @@ class SecurityPolicyPanel(QWidget):
         # Header Title
         title_lbl = QLabel("🛡️ Zero-Trust Security Policies")
         title_lbl.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title_lbl)
 
@@ -44,7 +55,7 @@ class SecurityPolicyPanel(QWidget):
             "Configure granular security policies, prompt injection scanners, and ToolGuard permissions for every specialist agent."
         )
         subtitle_lbl.setStyleSheet(
-            "color: #8A8A93; font-size: 12px; margin-bottom: 15px;"
+            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 15px;"
         )
         layout.addWidget(subtitle_lbl)
 
@@ -53,7 +64,7 @@ class SecurityPolicyPanel(QWidget):
         slider_layout.setSpacing(6)
 
         lbl_header = QLabel("Global Guardrails Strictness Level:")
-        lbl_header.setStyleSheet("font-weight: bold; color: #E4E4E7;")
+        lbl_header.setStyleSheet(f"font-weight: bold; color: {TEXT_MAIN};")
         slider_layout.addWidget(lbl_header)
 
         self.strictness_slider = QSlider(Qt.Horizontal)
@@ -63,8 +74,8 @@ class SecurityPolicyPanel(QWidget):
         self.strictness_slider.setTickPosition(QSlider.TicksBelow)
         self.strictness_slider.setTickInterval(1)
         self.strictness_slider.setStyleSheet(
-            "QSlider::groove:horizontal { height: 6px; background: #27272a; border-radius: 3px; }"
-            "QSlider::handle:horizontal { background: #7C4DFF; width: 16px; margin: -5px 0; border-radius: 8px; }"
+            f"QSlider::groove:horizontal {{ height: 6px; background: {BG_SECONDARY}; border-radius: 3px; }}"
+            f"QSlider::handle:horizontal {{ background: {ACCENT_PRIMARY}; width: 16px; margin: -5px 0; border-radius: 8px; }}"
         )
         self.strictness_slider.valueChanged.connect(self.on_strictness_changed)
         slider_layout.addWidget(self.strictness_slider)
@@ -72,7 +83,7 @@ class SecurityPolicyPanel(QWidget):
         # Slider ticks labels
         ticks_layout = QHBoxLayout()
         lbl_perm = QLabel("🔓 Permissive\n(Auto-run & warn)")
-        lbl_perm.setStyleSheet("color: #8A8A93; font-size: 10px;")
+        lbl_perm.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px;")
         ticks_layout.addWidget(lbl_perm)
 
         ticks_layout.addStretch()
@@ -80,7 +91,7 @@ class SecurityPolicyPanel(QWidget):
         self.lbl_mode = QLabel("🛡️ Standard\n(Confirm dangerous)")
         self.lbl_mode.setAlignment(Qt.AlignCenter)
         self.lbl_mode.setStyleSheet(
-            "color: #00E5FF; font-size: 10px; font-weight: bold;"
+            f"color: {ACCENT_INFO}; font-size: 10px; font-weight: bold;"
         )
         ticks_layout.addWidget(self.lbl_mode)
 
@@ -88,7 +99,7 @@ class SecurityPolicyPanel(QWidget):
 
         lbl_zero = QLabel("🔒 Zero-Trust\n(Confirm all)")
         lbl_zero.setAlignment(Qt.AlignRight)
-        lbl_zero.setStyleSheet("color: #8A8A93; font-size: 10px;")
+        lbl_zero.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px;")
         ticks_layout.addWidget(lbl_zero)
 
         slider_layout.addLayout(ticks_layout)
@@ -111,8 +122,8 @@ class SecurityPolicyPanel(QWidget):
         self.matrix_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.matrix_table.verticalHeader().setVisible(False)
         self.matrix_table.setStyleSheet(
-            f"QTableWidget {{ background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: #E4E4E7; }}"
-            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: #8A8A93; font-weight: bold; border: none; padding: 10px; }}"
+            f"QTableWidget {{ background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: {TEXT_MAIN}; }}"
+            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: {TEXT_MUTED}; font-weight: bold; border: none; padding: 10px; }}"
         )
         layout.addWidget(self.matrix_table)
 
@@ -121,7 +132,7 @@ class SecurityPolicyPanel(QWidget):
         # Save Button
         self.btn_save = QPushButton("Save & Apply Policies")
         self.btn_save.setStyleSheet(
-            "background-color: #7C4DFF; color: white; font-weight: bold; padding: 12px; border-radius: 6px; font-size: 13px;"
+            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 12px; border-radius: 6px; font-size: 13px;"
         )
         self.btn_save.clicked.connect(self.save_policies)
         layout.addWidget(self.btn_save)
@@ -159,8 +170,8 @@ class SecurityPolicyPanel(QWidget):
         cb = QCheckBox()
         cb.setChecked(checked)
         cb.setStyleSheet(
-            "QCheckBox::indicator { width: 16px; height: 16px; border: 1px solid #3f3f46; border-radius: 4px; background: #121214; }"
-            "QCheckBox::indicator:checked { background: #7C4DFF; border: 1px solid #7C4DFF; image: url(img/check.png); }"
+            f"QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid {BORDER_COLOR}; border-radius: 4px; background: {BG_PRIMARY}; }}"
+            f"QCheckBox::indicator:checked {{ background: {ACCENT_PRIMARY}; border: 1px solid {ACCENT_PRIMARY}; image: url(img/check.png); }}"
         )
         cell_layout.addWidget(cb)
 
@@ -170,17 +181,17 @@ class SecurityPolicyPanel(QWidget):
         if val == 0:
             self.lbl_mode.setText("🔓 Permissive\n(Auto-run & warn)")
             self.lbl_mode.setStyleSheet(
-                "color: #00E676; font-size: 10px; font-weight: bold;"
+                f"color: {ACCENT_SUCCESS}; font-size: 10px; font-weight: bold;"
             )
         elif val == 1:
             self.lbl_mode.setText("🛡️ Standard\n(Confirm dangerous)")
             self.lbl_mode.setStyleSheet(
-                "color: #00E5FF; font-size: 10px; font-weight: bold;"
+                f"color: {ACCENT_INFO}; font-size: 10px; font-weight: bold;"
             )
         else:
             self.lbl_mode.setText("🔒 Zero-Trust\n(Confirm all)")
             self.lbl_mode.setStyleSheet(
-                "color: #FF1744; font-size: 10px; font-weight: bold;"
+                f"color: {ACCENT_DANGER}; font-size: 10px; font-weight: bold;"
             )
 
     def save_policies(self):

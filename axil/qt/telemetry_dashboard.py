@@ -13,7 +13,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BG_SECONDARY, BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    ACCENT_WARNING,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    BORDER_COLOR,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 
 
 class TelemetryDashboardPanel(QWidget):
@@ -39,7 +49,7 @@ class TelemetryDashboardPanel(QWidget):
         # Header Title
         title_lbl = QLabel("📈 Live Telemetry & Logfire Observability")
         title_lbl.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title_lbl)
 
@@ -47,7 +57,7 @@ class TelemetryDashboardPanel(QWidget):
             "Real-time monitoring of meristem performance, latency metrics, and nested OpenTelemetry spans."
         )
         subtitle_lbl.setStyleSheet(
-            "color: #8A8A93; font-size: 12px; margin-bottom: 10px;"
+            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
         )
         layout.addWidget(subtitle_lbl)
 
@@ -56,22 +66,22 @@ class TelemetryDashboardPanel(QWidget):
         metrics_layout.setSpacing(12)
 
         self.card_status = self.create_metric_card(
-            "LOGFIRE METRICS ENGINE", "CONNECTED", "#00E676"
+            "LOGFIRE METRICS ENGINE", "CONNECTED", ACCENT_SUCCESS
         )
         metrics_layout.addWidget(self.card_status)
 
         self.card_success = self.create_metric_card(
-            "SWARM SUCCESS RATE", "98.7%", "#7C4DFF"
+            "SWARM SUCCESS RATE", "98.7%", ACCENT_PRIMARY
         )
         metrics_layout.addWidget(self.card_success)
 
         self.card_latency = self.create_metric_card(
-            "AVERAGE RUN TIME", "240 ms", "#00E5FF"
+            "AVERAGE RUN TIME", "240 ms", ACCENT_INFO
         )
         metrics_layout.addWidget(self.card_latency)
 
         self.card_spans = self.create_metric_card(
-            "ACTIVE RUN SPANS", "1,248", "#FFAB40"
+            "ACTIVE RUN SPANS", "1,248", ACCENT_WARNING
         )
         metrics_layout.addWidget(self.card_spans)
 
@@ -93,8 +103,8 @@ class TelemetryDashboardPanel(QWidget):
         self.trace_tree.setColumnCount(2)
         self.trace_tree.setHeaderLabels(["Trace Node / Function Span", "Duration"])
         self.trace_tree.setStyleSheet(
-            f"QTreeWidget {{ background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: #E4E4E7; }}"
-            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: #8A8A93; font-weight: bold; border: none; padding: 6px; }}"
+            f"QTreeWidget {{ background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: {TEXT_MAIN}; }}"
+            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: {TEXT_MUTED}; font-weight: bold; border: none; padding: 6px; }}"
         )
         self.trace_tree.itemClicked.connect(self.on_trace_selected)
         left_layout.addWidget(self.trace_tree)
@@ -112,7 +122,7 @@ class TelemetryDashboardPanel(QWidget):
         self.latency_profile = QTextEdit()
         self.latency_profile.setReadOnly(True)
         self.latency_profile.setStyleSheet(
-            "background-color: #0b0b0d; border-radius: 6px; border: 1px solid #1E1E22; font-family: monospace; font-size: 11px; padding: 10px;"
+            f"background-color: {BG_PRIMARY}; border-radius: 6px; border: 1px solid {BORDER_COLOR}; font-family: monospace; font-size: 11px; padding: 10px;"
         )
         self.display_latency_profile()
         right_layout.addWidget(self.latency_profile)
@@ -121,7 +131,7 @@ class TelemetryDashboardPanel(QWidget):
         self.span_details = QTextEdit()
         self.span_details.setReadOnly(True)
         self.span_details.setStyleSheet(
-            "background-color: #0b0b0d; border-radius: 6px; border: 1px solid #1E1E22; font-family: monospace; font-size: 11px; padding: 10px;"
+            f"background-color: {BG_PRIMARY}; border-radius: 6px; border: 1px solid {BORDER_COLOR}; font-family: monospace; font-size: 11px; padding: 10px;"
         )
         self.span_details.setPlaceholderText(
             "Select a trace node on the left to view metadata properties."
@@ -144,7 +154,9 @@ class TelemetryDashboardPanel(QWidget):
         card_layout.setSpacing(4)
 
         title_lbl = QLabel(title)
-        title_lbl.setStyleSheet("font-size: 9px; font-weight: bold; color: #8A8A93;")
+        title_lbl.setStyleSheet(
+            f"font-size: 9px; font-weight: bold; color: {TEXT_MUTED};"
+        )
         card_layout.addWidget(title_lbl)
 
         val_lbl = QLabel(val)
@@ -229,7 +241,7 @@ class TelemetryDashboardPanel(QWidget):
             "  [1.0s - 3.0s ]  █ 2 runs"
         )
         self.latency_profile.setHtml(
-            f"<pre style='color: #00E5FF; line-height: 1.4;'>{histogram}</pre>"
+            f"<pre style='color: {ACCENT_INFO}; line-height: 1.4;'>{histogram}</pre>"
         )
 
     def on_trace_selected(self, item, column):
@@ -253,7 +265,7 @@ class TelemetryDashboardPanel(QWidget):
                 detail_text.append(f"{k.capitalize().replace('_', ' '):15} : {v}")
 
         self.span_details.setHtml(
-            f"<pre style='color: #00E676; line-height: 1.4;'>{chr(10).join(detail_text)}</pre>"
+            f"<pre style='color: {ACCENT_SUCCESS}; line-height: 1.4;'>{chr(10).join(detail_text)}</pre>"
         )
 
     def simulate_streamed_metrics(self):

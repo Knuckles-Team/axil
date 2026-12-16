@@ -25,7 +25,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    BG_PRIMARY,
+    BORDER_COLOR,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.services.gateway_client import GatewayClient
 
 _DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -43,11 +49,11 @@ def _fmt_num(n) -> str:
     return f"{n / 1000:.1f}k" if n >= 1000 else str(n)
 
 
-def _metric_card(title: str, value: str, color: str = "#7C4DFF") -> QWidget:
+def _metric_card(title: str, value: str, color: str = ACCENT_PRIMARY) -> QWidget:
     """A compact KPI card (mirrors telemetry_dashboard.create_metric_card)."""
     card = QWidget()
     card.setStyleSheet(
-        f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+        f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
         "border-radius: 8px;"
     )
     lay = QVBoxLayout(card)
@@ -56,7 +62,7 @@ def _metric_card(title: str, value: str, color: str = "#7C4DFF") -> QWidget:
     val.setObjectName("value")
     val.setStyleSheet(f"font-size: 22px; font-weight: bold; color: {color};")
     cap = QLabel(title)
-    cap.setStyleSheet("color: #8A8A93; font-size: 11px;")
+    cap.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 11px;")
     lay.addWidget(val)
     lay.addWidget(cap)
     return card
@@ -80,7 +86,7 @@ class UsageCockpitPanel(QWidget):
 
         title = QLabel("💰 Usage & Cost")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -88,13 +94,13 @@ class UsageCockpitPanel(QWidget):
             "Token usage, cost, and tool/skill/database-call metrics across every "
             "agent and our own runtime — assimilated agentsview."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
         header_row = QHBoxLayout()
         self.status_lbl = QLabel("Loading usage…")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
         self.btn_refresh = QPushButton("🔄 Refresh")
@@ -133,7 +139,7 @@ class UsageCockpitPanel(QWidget):
         layout.addWidget(self._section("Activity (day × hour)"))
         self.heatmap = QLabel("")
         self.heatmap.setStyleSheet(
-            "font-family: monospace; color: #B8B8C0; font-size: 12px;"
+            f"font-family: monospace; color: {TEXT_MUTED}; font-size: 12px;"
         )
         layout.addWidget(self.heatmap)
 
@@ -146,13 +152,13 @@ class UsageCockpitPanel(QWidget):
 
         # --- Langfuse traces (shown only when enabled) ------------------- #
         self.traces_lbl = QLabel("")
-        self.traces_lbl.setStyleSheet("color: #8A8A93; font-size: 11px;")
+        self.traces_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 11px;")
         self.traces_lbl.setWordWrap(True)
         layout.addWidget(self.traces_lbl)
 
     def _section(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet("font-size: 14px; font-weight: bold; color: #F5F5F7;")
+        lbl.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};")
         return lbl
 
     def _make_table(self, headers: list[str]) -> QTableWidget:
@@ -160,7 +166,7 @@ class UsageCockpitPanel(QWidget):
         table.setHorizontalHeaderLabels(headers)
         table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)  # type: ignore[attr-defined]  # PySide6 QHeaderView.Stretch enum (incomplete stubs)
         table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px;"
         )
         table.verticalHeader().setVisible(False)

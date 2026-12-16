@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import BG_PRIMARY, BORDER_COLOR
 from axil.services.gateway_client import GatewayClient
 from axil.utils.agent_bridge import AgentBridgeWorker
 
@@ -55,7 +55,7 @@ class CopilotChatMixin:
         self.chat_log = QTextEdit()
         self.chat_log.setReadOnly(True)
         self.chat_log.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px;"
         )
         chat_layout.addWidget(self.chat_log)
 

@@ -27,6 +27,13 @@ FIXTURE_PAYLOAD: dict = {
         "card": {"$value": "#ffffff", "$extensions": {"dark": "#202020"}},
         "primary": {"$value": "#0000ff", "$extensions": {"dark": "#00ff00"}},
         "status-success": {"$value": "#00ff00", "$extensions": {"dark": "#0000ff"}},
+        "status-info": {"$value": "#00ffff", "$extensions": {"dark": "#00ffff"}},
+        "status-warning": {"$value": "#ffff00", "$extensions": {"dark": "#ffff00"}},
+        "destructive": {"$value": "#ff0000", "$extensions": {"dark": "#ff0000"}},
+        "destructive-foreground": {
+            "$value": "#ffffff",
+            "$extensions": {"dark": "#220000"},
+        },
         "foreground": {"$value": "#000000", "$extensions": {"dark": "#ffffff"}},
         "muted-foreground": {"$value": "#111111", "$extensions": {"dark": "#eeeeee"}},
         "border": {"$value": "#cccccc", "$extensions": {"dark": "#333333"}},
@@ -146,6 +153,45 @@ def test_tokens_match_the_design_token_package(tmp_path: Path) -> None:
     # The text size is the package's UI type size in px (1rem = 16px).
     assert document["typography"]["font_size_px"] == 14
     assert payload["typography"]["text-ui"]["$value"] == "0.875rem"
+
+
+@pytest.mark.spec("AXIL-CLIENT-R013.2")
+def test_extended_roles_and_status_hovers_match_the_package_derivations(
+    tmp_path: Path,
+) -> None:
+    """The four extended roles read package tokens and the status hovers are
+    the declared derivations of their status roles (AXIL-CLIENT-R013.2)."""
+    module = _generator()
+    tarball = tmp_path / "arbora-design-tokens-0.1.0.tgz"
+    blob = _write_fixture_tarball(tarball)
+    lock = tmp_path / "arbora-design-tokens.lock.json"
+    _write_fixture_lock(lock, tarball, blob)
+
+    payload = module.fetch_payload(lock)
+    colors = module.sync_document(payload)["colors"]
+
+    # The four extended roles read their package tokens' dark values.
+    assert (
+        colors["ACCENT_INFO"] == payload["color"]["status-info"]["$extensions"]["dark"]
+    )
+    assert (
+        colors["ACCENT_WARNING"]
+        == payload["color"]["status-warning"]["$extensions"]["dark"]
+    )
+    assert (
+        colors["ACCENT_DANGER"]
+        == payload["color"]["destructive"]["$extensions"]["dark"]
+    )
+    assert (
+        colors["DANGER_TEXT"]
+        == payload["color"]["destructive-foreground"]["$extensions"]["dark"]
+    )
+
+    # The status hovers are the declared derivations of their status roles.
+    assert colors["ACCENT_SUCCESS_HOVER"] == module.shade(
+        colors["ACCENT_SUCCESS"], 0.85
+    )
+    assert colors["ACCENT_DANGER_HOVER"] == module.shade(colors["ACCENT_DANGER"], 0.8)
 
 
 @pytest.mark.spec("AXIL-CLIENT-R013.1")

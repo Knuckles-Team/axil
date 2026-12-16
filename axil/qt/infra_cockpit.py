@@ -14,7 +14,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BG_SECONDARY, BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_DANGER,
+    ACCENT_INFO,
+    ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    BG_PRIMARY,
+    BG_SECONDARY,
+    BORDER_COLOR,
+    DANGER_TEXT,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 
 
 class InfrastructureCockpitPanel(QWidget):
@@ -63,7 +74,7 @@ class InfrastructureCockpitPanel(QWidget):
         # Header Title
         title_lbl = QLabel("🏥 Host Infrastructure Cockpit")
         title_lbl.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title_lbl)
 
@@ -71,7 +82,7 @@ class InfrastructureCockpitPanel(QWidget):
             "Manage Docker containers, view host system statistics, and audit active network connection tunnels."
         )
         subtitle_lbl.setStyleSheet(
-            "color: #8A8A93; font-size: 12px; margin-bottom: 10px;"
+            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
         )
         layout.addWidget(subtitle_lbl)
 
@@ -80,13 +91,13 @@ class InfrastructureCockpitPanel(QWidget):
         stats_layout.setSpacing(12)
 
         stats_layout.addWidget(
-            self.create_stat_card("CPU UTILIZATION", "14.2%  (8 Cores)", "#00E676")
+            self.create_stat_card("CPU UTILIZATION", "14.2%  (8 Cores)", ACCENT_SUCCESS)
         )
         stats_layout.addWidget(
-            self.create_stat_card("MEMORY ALLOCATION", "6.2 GB / 16 GB", "#00E5FF")
+            self.create_stat_card("MEMORY ALLOCATION", "6.2 GB / 16 GB", ACCENT_INFO)
         )
         stats_layout.addWidget(
-            self.create_stat_card("SSH TUNNELS MAP", "2 Active Tunnels", "#7C4DFF")
+            self.create_stat_card("SSH TUNNELS MAP", "2 Active Tunnels", ACCENT_PRIMARY)
         )
 
         layout.addLayout(stats_layout)
@@ -119,8 +130,8 @@ class InfrastructureCockpitPanel(QWidget):
         )
         self.container_table.verticalHeader().setVisible(False)
         self.container_table.setStyleSheet(
-            f"QTableWidget {{ background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: #E4E4E7; }}"
-            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: #8A8A93; font-weight: bold; border: none; padding: 10px; }}"
+            f"QTableWidget {{ background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; color: {TEXT_MAIN}; }}"
+            f"QHeaderView::section {{ background-color: {BG_SECONDARY}; color: {TEXT_MUTED}; font-weight: bold; border: none; padding: 10px; }}"
         )
 
         docker_layout.addWidget(self.container_table)
@@ -140,7 +151,7 @@ class InfrastructureCockpitPanel(QWidget):
             "🌐 Secure SSH proxy tunnel configured   <=======> DNS service staged"
         )
         self.network_details.setStyleSheet(
-            "background-color: #0b0b0d; font-family: monospace; font-size: 11px; padding: 15px; border-radius: 6px; border: 1px solid #1E1E22; color: #8A8A93;"
+            f"background-color: {BG_PRIMARY}; font-family: monospace; font-size: 11px; padding: 15px; border-radius: 6px; border: 1px solid {BORDER_COLOR}; color: {TEXT_MUTED};"
         )
         net_layout.addWidget(self.network_details)
         splitter.addWidget(net_widget)
@@ -159,7 +170,9 @@ class InfrastructureCockpitPanel(QWidget):
         card_layout.setSpacing(2)
 
         title_lbl = QLabel(title)
-        title_lbl.setStyleSheet("font-size: 9px; font-weight: bold; color: #8A8A93;")
+        title_lbl.setStyleSheet(
+            f"font-size: 9px; font-weight: bold; color: {TEXT_MUTED};"
+        )
         card_layout.addWidget(title_lbl)
 
         val_lbl = QLabel(val)
@@ -224,13 +237,13 @@ class InfrastructureCockpitPanel(QWidget):
         if status == "RUNNING":
             btn.setText("■ Stop")
             btn.setStyleSheet(
-                "background-color: #FF1744; color: white; font-weight: bold; border-radius: 4px; padding: 4px 8px;"
+                f"background-color: {ACCENT_DANGER}; color: {DANGER_TEXT}; font-weight: bold; border-radius: 4px; padding: 4px 8px;"
             )
             btn.clicked.connect(lambda: self.toggle_container(row, name, "STOP"))
         else:
             btn.setText("▶ Start")
             btn.setStyleSheet(
-                "background-color: #00E676; color: white; font-weight: bold; border-radius: 4px; padding: 4px 8px;"
+                f"background-color: {ACCENT_SUCCESS}; color: {BG_PRIMARY}; font-weight: bold; border-radius: 4px; padding: 4px 8px;"
             )
             btn.clicked.connect(lambda: self.toggle_container(row, name, "START"))
 

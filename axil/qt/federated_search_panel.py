@@ -24,7 +24,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from axil.qt.colors import BORDER_COLOR
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    BG_PRIMARY,
+    BORDER_COLOR,
+    BUTTON_TEXT,
+    TEXT_MUTED,
+)
 from axil.services.gateway_client import GatewayClient
 
 
@@ -44,7 +50,7 @@ class FederatedSearchPanel(QWidget):
 
         title = QLabel("🌐 Federated Search")
         title.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title)
 
@@ -53,7 +59,7 @@ class FederatedSearchPanel(QWidget):
             "rank the merged results (backend KG-2.310). Scope with an optional "
             "comma-separated list of reference ids."
         )
-        subtitle.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
 
@@ -64,7 +70,7 @@ class FederatedSearchPanel(QWidget):
             "e.g. payments service reliability incidents"
         )
         self.query_input.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px; padding: 10px; font-size: 12px;"
         )
         self.query_input.returnPressed.connect(self.run_search)
@@ -75,13 +81,13 @@ class FederatedSearchPanel(QWidget):
         self.top_k.setValue(10)
         self.top_k.setToolTip("Max results (top_k)")
         self.top_k.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
         )
         input_row.addWidget(self.top_k)
 
         self.btn_search = QPushButton("Search")
         self.btn_search.setStyleSheet(
-            "background-color: #7C4DFF; color: white; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
+            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
         )
         self.btn_search.clicked.connect(self.run_search)
         input_row.addWidget(self.btn_search)
@@ -92,13 +98,13 @@ class FederatedSearchPanel(QWidget):
             "Optional: comma-separated external graph reference ids (empty ⇒ all)"
         )
         self.refs_input.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; "
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
             "border-radius: 6px; padding: 8px; font-size: 11px;"
         )
         layout.addWidget(self.refs_input)
 
         self.status_lbl = QLabel("Ready.")
-        self.status_lbl.setStyleSheet("color: #8A8A93; font-size: 12px;")
+        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         layout.addWidget(self.status_lbl)
 
         # --- Results table ----------------------------------------------- #
@@ -107,7 +113,7 @@ class FederatedSearchPanel(QWidget):
         self.results_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)  # type: ignore[attr-defined]
         self.results_table.verticalHeader().setVisible(False)
         self.results_table.setStyleSheet(
-            f"background-color: #121214; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
+            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
         )
         layout.addWidget(self.results_table, 1)
 

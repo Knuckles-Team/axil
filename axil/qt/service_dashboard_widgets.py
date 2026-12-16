@@ -11,7 +11,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from axil.qt.colors import (
+    ACCENT_DANGER,
     ACCENT_PRIMARY,
+    ACCENT_SUCCESS,
+    ACCENT_WARNING,
     BG_SECONDARY,
     BORDER_COLOR,
     TEXT_MAIN,
@@ -21,10 +24,10 @@ from axil.qt.colors import (
 # ── Status Colors ───────────────────────────────────────────────────
 
 _STATUS_COLORS = {
-    "ok": "#00E676",
-    "warning": "#FFD600",
-    "error": "#FF5252",
-    "unknown": "#8A8A93",
+    "ok": ACCENT_SUCCESS,
+    "warning": ACCENT_WARNING,
+    "error": ACCENT_DANGER,
+    "unknown": TEXT_MUTED,
 }
 
 _STATUS_ICONS = {
@@ -103,7 +106,7 @@ class ServiceCard(QFrame):
 
         # Error label (hidden by default)
         self.error_label = QLabel("")
-        self.error_label.setStyleSheet("font-size: 11px; color: #FF5252;")
+        self.error_label.setStyleSheet(f"font-size: 11px; color: {ACCENT_DANGER};")
         self.error_label.setWordWrap(True)
         self.error_label.hide()
         layout.addWidget(self.error_label)

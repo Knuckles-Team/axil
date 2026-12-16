@@ -30,6 +30,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from axil.qt.colors import (
+    ACCENT_PRIMARY,
+    TEXT_MAIN,
+    TEXT_MUTED,
+)
 from axil.qt.force_graph import ForceGraphWidget
 
 # Base query re-issued at each scrubber instant; the backend translates UQL.
@@ -112,7 +117,7 @@ class TemporalGraphPanel(QWidget):
 
         title_lbl = QLabel("🕰️ Temporal Graph Scrubber")
         title_lbl.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: #7C4DFF; margin-bottom: 5px;"
+            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
         layout.addWidget(title_lbl)
 
@@ -121,7 +126,7 @@ class TemporalGraphPanel(QWidget):
             "edges expired by then are greyed and dashed."
         )
         subtitle_lbl.setStyleSheet(
-            "color: #8A8A93; font-size: 12px; margin-bottom: 10px;"
+            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
         )
         layout.addWidget(subtitle_lbl)
 
@@ -142,7 +147,7 @@ class TemporalGraphPanel(QWidget):
 
         self.ts_label = QLabel(f"AS OF {slider_to_iso(_SLIDER_MAX)}")
         self.ts_label.setStyleSheet(
-            "color: #F5F5F7; font-family: monospace; font-size: 12px;"
+            f"color: {TEXT_MAIN}; font-family: monospace; font-size: 12px;"
         )
         layout.addWidget(self.ts_label)
 
