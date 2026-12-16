@@ -120,3 +120,6 @@ Notes from the previous task list, kept as context. The lines above are authorit
 - R016.2 migrates the six required checks to immutable canonical owners. R016.1 retains docs-hook acceptance.
 - Define R005.1 and R005.2 for the client behavior already implemented in #42 and bind its regressions.
 - Retain generic facade, live-gateway, Qt and release qualification gaps; do not infer those passes from the scoped graph tests.
+- [ ] T090 [US1] AXIL-CLIENT-R025.1 Deliver the gallery served read: GalleryFacade and its projection in axil/services/gateway_gallery_facade.py plus the client.gallery attribute, bound to tests/test_gallery_facade.py::test_the_facade_projects_entries_and_folds_refusals_into_its_markers.
+- [ ] T091 [US1] AXIL-CLIENT-R025.2 Deliver the grid-snap contract implementation: GridSnapItem, GridSnapPlacement, GridSnapError and assign_grid_snap in axil/utils/grid_snap.py, bound to tests/test_grid_snap.py::test_assignment_is_a_deterministic_bijection_with_consecutive_twins_and_typed_refusals.
+- [ ] T092 [US1] AXIL-CLIENT-R025.3 Deliver the gallery panel and its wiring: EmbeddingGalleryPanel in axil/qt/embedding_gallery_panel.py with zoom, hover detail and open on click, and the entry-21 wiring in axil/axil.py and axil/qt/layout_setup.py, bound to tests/test_embedding_gallery_panel.py::test_the_panel_renders_the_grid_and_its_honest_states.
