@@ -39,6 +39,7 @@ updating status. The ecosystem's [speckit-specify skill](https://github.com/Knuc
 and [Arbora development skill](https://github.com/Knuckles-Team/arbora/tree/main/arbora/skills/arbora-development)
 describe the same workflow.
 
+- [AXIL-VIDEO — Repo onboarding video](repo-onboarding-video/spec.md)
 - [`AXIL-CLIENT`](desktop-client/spec.md) — Desktop Arbora operation client
 
 `AXIL-CLIENT-R019` includes children `.1` through `.6` for run observation, producer wiring and served refusal evidence.
