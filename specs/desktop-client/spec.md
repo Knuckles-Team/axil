@@ -137,6 +137,8 @@ An operator reviews pending approvals and decides each one.
 - **FR-002**: Every governed action is decided by Arbora, never by the desktop. Rows: `AXIL-CLIENT-R006`.
 - **FR-003**: Failures resolve to a typed result and never freeze the window. Rows: `AXIL-CLIENT-R004.1`, `AXIL-CLIENT-R005.3`, `AXIL-CLIENT-R011.1`.
 - **FR-004**: The world panel reads the planet only through the gateway facade, and every failure is a typed honest state. Rows: `AXIL-CLIENT-R023`, `AXIL-CLIENT-R023.1`, `AXIL-CLIENT-R023.2`.
+- **FR-005**: Every colour the UI layer paints is a generated design-token role or a declared derivation of one, and a guard test fails on any raw colour literal. Rows: `AXIL-CLIENT-R013.2`.
+- **FR-006**: The cockpit window responds to its width: below 1024 px the telemetry drawer yields so the rail and the stack fill the window; at and above 1024 px all three regions show. Rows: `AXIL-CLIENT-R024`.
 
 ## Success Criteria
 
