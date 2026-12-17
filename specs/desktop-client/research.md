@@ -63,6 +63,7 @@
 - D-10: The embed is vendored and verified like the city kit. A remote origin would break the offline desktop and the digest rule.
 - D-11: Channel sockets live in Python, so the page never holds a credential.
 - D-12: A cross-repository row that no index holds yet stays in the contract and the `Depends:` clause; the index check accepts it.
+- D-13: Embed events leave the page as one window event `arbora-ide:event` with a type and a payload, and the host sends `arbora-ide:dispatch` back. One name pair avoids a name per event.
 
 ## Alternatives
 
@@ -89,4 +90,12 @@
 - R-9: R023.2 builds its own client only without a passed gateway, so the author's disagreement does not hold. Closed by: decided D-7
 - R-10: R022.2 matrix cell said signed-in session, but the flag is true when the operation registry has entries (`axil/qt/city_widget.py:78`). Closed by: AXIL-CLIENT-R022.2
 - R-11: R016.1 text names hooks absent from `.pre-commit-config.yaml`, and its Outcome and test cover only spec and secrets. The Outcome follows the code. Closed by: AXIL-CLIENT-R016.1
-- Rows R030 to R030.7: Author: spec-ide author agent (axil); the cross-review phase fills the reviewer.
+- Rows R030 to R030.7: Author: spec-ide author agent (axil). Reviewer: reviewer-axil-ide.
+- R-12: R030.1 set `platform` to the string `desktop`, but the package type is an object with `kind`, `reservedShortcuts` and `allowedOrigins`. Closed by: AXIL-CLIENT-R030.1
+- R-13: R030.2 and the contract made the page raise `arbora-ide:confirm`, but the package contract says the host resolves every plan and approval. Closed by: AXIL-CLIENT-R030.2
+- R-14: R030.2 relayed to the channel endpoint without the ticket step and route of the channel decision (`workspace.channel.open`, one-use `channel_id`, `/api/v1/workspaces/{id}/channel/{kind}`). Closed by: AXIL-CLIENT-R030.2
+- R-15: R030.3 and the plan left the reach of a loopback child open, but arbora never dials a client machine. Closed by: AXIL-CLIENT-R030.3
+- R-16: R030.4 opened a folder through `workspace.open`, which takes repository, branch, location and key, not a path. Closed by: AXIL-CLIENT-R030.4
+- R-17: R030.4 and R030.5 consumed the page events `review`, `detach` and `dispatch`, but no row of the package defines how they leave the embed page. Closed by: decided D-13
+- R-18: The contract lacked `HOST_CONTRACT_UNSUPPORTED`, which the package handshake emits. Closed by: AXIL-CLIENT-R030.1
+- Open: IDE-PACKAGE-R001.4 must add `arbora-ide:event` and `arbora-ide:dispatch`; the owner of arbora-ide decides. The cross-review report names it.

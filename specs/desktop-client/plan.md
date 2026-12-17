@@ -354,6 +354,6 @@ Stage S2 of the native IDE program. The panel mirrors the city panel: a vendored
 
 Open decisions:
 
-- Reach of a loopback child. When the door runs on another machine, it cannot dial a loopback child of the desktop client. The cheapest options are a tunnel the connector dials out, or reporting the local location unreachable. The row text reports it unreachable until `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` names the route.
-- Detach request. `arbora-ide:detach` and `dispatch({ type: "panel.show", panel })` are not yet in the `IDE-PACKAGE` registry. The arbora-ide owner must add them, or `AXIL-CLIENT-R030.5` changes.
+- Reach of a loopback child is decided. Arbora never dials a client machine. The child registers with the door through a reverse tunnel opened by the existing tunnel connector, or through the desktop's own door. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` must state the route.
+- Embed events. `arbora-ide:event` (handle events and `detach`) and `arbora-ide:dispatch` are not yet in `IDE-PACKAGE-R001.4`. The arbora-ide owner must add them, or `AXIL-CLIENT-R030.4` and `AXIL-CLIENT-R030.5` change.
 - Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
