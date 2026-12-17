@@ -18,7 +18,15 @@ import threading
 from collections.abc import Callable, Coroutine
 from typing import Any
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import (
+    QMetaObject,
+    QObject,
+    QRunnable,
+    Qt,
+    QThreadPool,
+    Signal,
+    Slot,
+)
 from PySide6.QtWidgets import QApplication
 
 logger = logging.getLogger(__name__)
@@ -54,7 +62,6 @@ class _FetchWorker(QObject):
         self._lock = threading.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._task: asyncio.Task[dict] | None = None
-        self.finished.connect(self.deleteLater)
         app = QApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.shutdown)
@@ -87,7 +94,18 @@ class _FetchWorker(QObject):
             self._runnable = None
             self._done.set()
             if not self._shutting_down.is_set():
-                self.finished.emit()
+                self._announce_finished()
+
+    @Slot()
+    def _announce_finished(self) -> None:
+        """Tell every listener on the UI thread, then delete the worker.
+
+        Emitted from the pool thread, the signal is posted to one listener at a
+        time, and a deletion bound to it could run before the last one was told:
+        the panel then kept a dead worker and never refreshed again.
+        """
+        self.finished.emit()
+        self.deleteLater()
 
     def _cancel_task(self) -> None:
         if self._task is not None and self._loop is not None:
@@ -129,4 +147,6 @@ class _FetchWorker(QObject):
             loop.close()
             self._done.set()
             if not self._shutting_down.is_set():
-                self.finished.emit()
+                QMetaObject.invokeMethod(
+                    self, "_announce_finished", Qt.ConnectionType.QueuedConnection
+                )

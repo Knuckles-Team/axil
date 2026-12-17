@@ -7,7 +7,7 @@ import textwrap
 import threading
 
 import pytest
-from PySide6.QtCore import QRunnable, QThread, QThreadPool
+from PySide6.QtCore import QRunnable, Qt, QThread, QThreadPool
 
 from axil.qt import service_dashboard_worker
 from axil.qt.service_dashboard import ServiceDashboardPanel
@@ -176,3 +176,22 @@ def test_application_quit_bounds_fetch_cancellation(stalled_cleanup):
         timeout=10,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.spec("AXIL-CLIENT-R001.3")
+def test_finished_is_announced_on_the_ui_thread_before_the_worker_is_deleted(qtbot):
+    # Emitted from the pool thread, a listener could lose the race against the deletion.
+    seen = []
+
+    async def snapshot():
+        return {"layout": {"groups": []}, "data": {}}
+
+    worker = service_dashboard_worker._FetchWorker(snapshot)
+    worker.finished.connect(
+        lambda: seen.append(QThread.currentThread()),
+        Qt.ConnectionType.DirectConnection,
+    )
+    ui_thread = worker.thread()
+    worker.start()
+    qtbot.waitUntil(lambda: bool(seen))
+    assert seen == [ui_thread]
