@@ -405,27 +405,27 @@ alone).
 ## Version & lockfile drift edict (keep the version mirrors AND every generated lock artifact in sync)
 
 The two most common release-breakers in this fleet are **version drift** (the version in
-`pyproject.toml`/`.bumpversion.cfg` advancing while `README.md`, `docker/Dockerfile`, and the
+`pyproject.toml` advancing while `README.md`, `docker/Dockerfile`, and the
 module `__version__`s lag) and a **stale generated lock artifact** (shipping known-vulnerable
 transitive deps, or a dependency floor that has quietly become unsatisfiable). A version mismatch
-makes the next `bump-my-version` throw `VersionNotFoundException`; a stale lock is what Dependabot
+makes the next `autoversioner bump` refuse with `drift`; a stale lock is what Dependabot
 flags. "Generated lock artifact" means **every file `uv` derives from `pyproject.toml` and that a
 consumer installs from** — at minimum `uv.lock` AND `requirements.txt` (a `uv pip
 compile`/`uv export` output some repos ship for a plain `pip install -r requirements.txt`
 consumer, is a second lockfile in every way that matters here, even though nothing
-text-registers it in `.bumpversion.cfg`) — plus any other such artifact a repo adds later. Naming
+   declares it to `autoversioner`) — plus any other such artifact a repo adds later. Naming
 `uv.lock` only, as this edict once did, is how this repo's own `requirements.txt` shipped pinning
 an unpublishable `meristem==1.0.0` (a full major version stale) with nothing catching it
 (C2) — see `scripts/check_lockfile_version_mirrors.py`'s `check-lockfile-version-mirrors`
 pre-commit hook, added for exactly that gap. Rules:
 
 1. **Never hand-edit a version string.** Change the version ONLY via
-   `bump-my-version bump {patch|minor|major}` (a.k.a. `bump2version`), which rewrites every file
-   registered in `.bumpversion.cfg` in one atomic, tagged commit. If you edited the version in
-   `pyproject.toml` by hand, you created drift — revert and use the bumper.
-2. **Every version-bearing file must be registered in `.bumpversion.cfg`** — at minimum
-   `pyproject.toml` AND `README.md`, plus `docker/Dockerfile` and any module `__version__`. Never
-   add a file that embeds the version without a `[bumpversion:file:...]` entry for it.
+   `autoversioner bump {patch|minor|major}`, which rewrites every place that carries it, all or
+   nothing. If you edited the version in `pyproject.toml` by hand, you created drift: revert and use
+   the tool. `autoversioner check` fails when any place disagrees.
+2. **A second place that must carry the version is declared once, with a reason**, under
+   `[tool.autoversioner]` in `pyproject.toml`. The tool finds the lock, package manifests and
+   Dockerfile pin of this package by itself; delete a duplicate before declaring it.
 3. **Re-lock on every dependency change, in EVERY generated lock artifact.** After editing
    `pyproject.toml` deps/extras, run `uv lock` and commit `uv.lock` in the SAME change, and
    regenerate `requirements.txt` the same way in the same change. The

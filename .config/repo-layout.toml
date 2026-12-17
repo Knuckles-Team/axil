@@ -25,7 +25,6 @@
 "uv.lock" = "Locked Python dependency graph."
 
 [dotfiles]
-".bumpversion.cfg" = "Version mirror configuration."
 ".env.example" = "Credential-free example of supported environment settings."
 ".gitattributes" = "Git file attributes."
 ".gitignore" = "Repository exclusion patterns."

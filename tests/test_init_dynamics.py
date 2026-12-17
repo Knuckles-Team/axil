@@ -31,6 +31,7 @@ def test_version_exists(pkg_name):
 
 @pytest.mark.unit
 @pytest.mark.concept("GBOT-6.0")
+# spec: AXIL-RELEASE-R001.1
 def test_version_format(pkg_name):
     """Version should follow semver-like format."""
     mod = importlib.import_module(pkg_name)

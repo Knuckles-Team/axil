@@ -28,8 +28,6 @@
   <a href="https://knuckles-team.github.io/axil/concepts/">Concepts</a>
 </p>
 
-*Version: 5.2.3*
-
 <!-- video:start -->
 <!-- video:end -->
 

@@ -37,16 +37,13 @@ from axil.qt.layout_setup import (
 from axil.qt.output_wrapper import OutputWrapper
 from axil.qt.specialist_deck import SpecialistDeckMixin
 from axil.qt.terminal_widget import TerminalWidget
+
+# Resolve centralized log directory via the single backend seam
+from axil.services.backend_adapter import backend
 from axil.services.gateway_client import GatewayClient
 from axil.services.operation_registry import load_installed_registry
 from axil.utils.agent_bridge import AgentBridgeWorker
 from axil.utils.daemon import AxilDaemon
-
-__version__ = "5.2.3"
-
-
-# Resolve centralized log directory via the single backend seam
-from axil.services.backend_adapter import backend
 
 axil_log_dir = backend.resolve_log_dir()
 axil_log_dir.mkdir(parents=True, exist_ok=True)

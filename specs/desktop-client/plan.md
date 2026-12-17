@@ -124,8 +124,8 @@ as the floor; this client does not need an optional-extra split for the generate
 client because `arbora` (which publishes the gateway client) is already a hard
 dependency of the desktop package, unlike a thin terminal client that supports a
 no-Arbora-client base install. Packaging changes (PyInstaller spec, `setup.iss`, the
-Linux desktop entry) must track `pyproject.toml`'s version via the existing
-`.bumpversion.cfg` mirrors rather than drifting independently.
+Linux desktop entry) must track `pyproject.toml`'s version through
+`autoversioner` rather than drifting independently.
 
 ### Quality and reuse
 

@@ -21,6 +21,7 @@ merged-head commit on the default branch.
 | Spec | Requirement family | Scope |
 |---|---|---|
 | [Desktop Arbora operation client](desktop-client/spec.md) | AXIL-CLIENT | Desktop cockpit's gateway transport, cockpit/dashboard surfaces, approval boundary and packaging |
+| [release](release/spec.md) | AXIL-RELEASE-R001 | Release |
 
 ## State legend
 
