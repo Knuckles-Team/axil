@@ -10,6 +10,7 @@ Provider: arbora-ide IDE-PACKAGE-R003.2
 Provider: arbora-ide IDE-PACKAGE-R003.3
 Provider: arbora-ide IDE-PACKAGE-R003.4
 Provider: arbora-ide IDE-EDITOR-R001.6
+Provider: arbora-ide IDE-EDITOR-R001.8
 Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R001.4
 Consumer: axil AXIL-CLIENT-R030.1
 Consumer: axil AXIL-CLIENT-R030.2
@@ -25,9 +26,9 @@ Consumer: axil AXIL-CLIENT-R030.6
 - `transport.invoke(op, params)` returns a promise of the Arbora result object, or rejects with `{ code: "UNAVAILABLE" | "REFUSED" | "TIMEOUT", detail? }`. The detail holds the Arbora code.
 - `transport.openChannel(kind, params)` returns a channel with `send`, `onMessage`, `resume(fromSeq)` and `close`. Kinds are `watch`, `terminal`, `lsp`, `dap`, `task`, `collab` and `presence`. The host relays frames and holds the socket.
 - `dist/source/operations.json` lists every operation the page may call. The host allows exactly that list.
-- The host resolves every `plan_ref` preview and approval before it resolves a write, so the page sees the final result or a refusal (`contracts/workspace-source.md` of the package). The page raises no confirm event.
+- A write that needs confirmation resolves with a `PlanPreview` (`contracts/workspace-source.md` of the package). The page raises the `confirm` event. The host script calls `preventDefault`, shows a native dialog and sends the action `confirm.result` with `{ id, approved }`. The page resends with `plan_ref` and `execute: true`. The host never sets `execute`.
 - Axil sets `shell` to `{ filePicker, clipboard }` and `platform` to `{ kind: "desktop", os, hardwareKeyboard: true, reservedShortcuts, allowedOrigins }`. `allowedOrigins` holds the origin of the vendored embed file. Every other shell capability is absent and the page uses its declared fallback.
-- The page raises the window event `arbora-ide:event` with `{ type, payload }` for the handle events `context`, `dirty`, `review` and `connection` and for the request `detach` with `{ panel }`. The host reads it through `IdeBridge.emit_event`. For a detach it sends `dispatch({ type: "panel.show", panel })` to the new view through the window event `arbora-ide:dispatch`. These names are requests to `IDE-PACKAGE-R001.4`, listed in the plan as an open decision.
+- The page relays each handle event as a bubbling window event `arbora-ide:<event>` with the payload in `detail`. The events are `context`, `dirty`, `review`, `connection`, `detach` and `confirm`. The host reads them through `IdeBridge.emit_event`. The page sets `window.arboraIde = { dispatch, getState }`. The actions are `theme`, `panel.show`, `review.open`, `confirm.result`, `platform.update` and `connection.update`. For a detach the host calls `dispatch({ type: "panel.show", panel })` in the new view (`IDE-PACKAGE-R001.4`, `IDE-EDITOR-R001.8`).
 - The host declares its reserved shortcuts in `platform.reservedShortcuts`. The page never swallows one, and Escape twice returns focus to the host.
 - The page never receives a credential, header or cookie. The host adds credentials on every call and every channel.
 - `arbora-ide-embed --out <dir>` writes the embed and verifies each file against its digest file. It exits 0 on success, 2 on a network failure, 3 on a digest mismatch and 4 on a bad argument.

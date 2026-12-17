@@ -63,7 +63,7 @@
 - D-10: The embed is vendored and verified like the city kit. A remote origin would break the offline desktop and the digest rule.
 - D-11: Channel sockets live in Python, so the page never holds a credential.
 - D-12: A cross-repository row that no index holds yet stays in the contract and the `Depends:` clause; the index check accepts it.
-- D-13: Embed events leave the page as one window event `arbora-ide:event` with a type and a payload, and the host sends `arbora-ide:dispatch` back. One name pair avoids a name per event.
+- D-13: Superseded by the package. Events leave the page as `arbora-ide:<event>` and the host sends actions through `window.arboraIde.dispatch`.
 
 ## Alternatives
 
@@ -98,4 +98,6 @@
 - R-16: R030.4 opened a folder through `workspace.open`, which takes repository, branch, location and key, not a path. Closed by: AXIL-CLIENT-R030.4
 - R-17: R030.4 and R030.5 consumed the page events `review`, `detach` and `dispatch`, but no row of the package defines how they leave the embed page. Closed by: decided D-13
 - R-18: The contract lacked `HOST_CONTRACT_UNSUPPORTED`, which the package handshake emits. Closed by: AXIL-CLIENT-R030.1
-- Open: IDE-PACKAGE-R001.4 must add `arbora-ide:event` and `arbora-ide:dispatch`; the owner of arbora-ide decides. The cross-review report names it.
+- R-19: R030.1, R030.2 and R030.5 used `arbora-ide:event` and `arbora-ide:dispatch`, which the package did not define. Closed by: AXIL-CLIENT-R030.1, decided D-13
+- R-20: R030.2 resolved plans in the bridge, but the package returns the `PlanPreview` and raises `confirm`. Closed by: AXIL-CLIENT-R030.2
+- R-21: R030.5 did not depend on the detach row of the editor. Closed by: AXIL-CLIENT-R030.5
