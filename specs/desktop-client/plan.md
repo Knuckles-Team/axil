@@ -338,7 +338,7 @@ Entry point: the `axil` console script (`axil.axil:main`, axil/axil.py:715) call
 
 - Arbora run reads: `ARBORA-OPS-R021.4.5` serves the per-run fields for rows `AXIL-CLIENT-R019.1` to `AXIL-CLIENT-R019.6`; the contract is in [contracts/run-reads.md](contracts/run-reads.md).
 - Arbora City embed: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R003.3`, `CITY-SOURCE-R001.3`, `CITY-SOURCE-R002` and `CITY-SOURCE-R008` provide the page, the kit, the operation list and the transport contract for rows `AXIL-CLIENT-R022.1` to `AXIL-CLIENT-R022.4`; the contract is in [contracts/city-embed.md](contracts/city-embed.md).
-- Native IDE embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4` and `IDE-EDITOR-R001.6` provide the embed page, vendoring command, operation list, channels and host rules. Rows `AXIL-CLIENT-R030.1` to `AXIL-CLIENT-R030.6` consume them. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` provides the local location record for `AXIL-CLIENT-R030.3`. The contract is in [contracts/ide-embed.md](contracts/ide-embed.md).
+- Native IDE embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4` and `IDE-EDITOR-R001.6` provide the embed page, vendoring command, operation list, channels and host rules. Rows `AXIL-CLIENT-R030.1` to `AXIL-CLIENT-R030.6` consume them. `RM-WORKSPACE-HOST-R001.4` provides the local location record for `AXIL-CLIENT-R030.3`. The contract is in [contracts/ide-embed.md](contracts/ide-embed.md).
 
 ### Native IDE panel (AXIL-CLIENT-R030)
 
@@ -354,7 +354,7 @@ The embed is vendored at build time with a digest check, as the city kit is. It 
 
 Open decisions:
 
-Reach of a loopback child is decided. Arbora never dials a client machine. The child registers with the door through a reverse tunnel. The existing tunnel connector opens the tunnel. Or the child registers through the desktop's own door. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` must state the route.
+Reach of a loopback child is decided. Arbora never dials a client machine. The child registers with the door through a reverse tunnel. The existing tunnel connector opens the tunnel. Or the child registers through the desktop's own door. `RM-WORKSPACE-HOST-R001.4` must state the route.
 
 Embed events are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` (`IDE-PACKAGE-R001.4`, `IDE-EDITOR-R001.8`).
 

@@ -11,7 +11,7 @@
 - Store: none; the client keeps no durable state, and the registry and packaging models are validated in memory (`AXIL-CLIENT-R002`, `AXIL-CLIENT-R012`).
 - Existing rows: `AXIL-CLIENT-R001` to `AXIL-CLIENT-R025`.
 - IDE rows: `AXIL-CLIENT-R030` copies the pattern of `AXIL-CLIENT-R022` (`axil/qt/city_widget.py:62`, `axil/qt/city_bridge.py:61`, `scripts/vendor_city.py:1`). The quit path is `Axil.closeEvent` (`axil/axil.py:277`), which calls each panel `cleanup`. Search `git grep -n 'AXIL-CLIENT-R030'` across all local branches found no use before this change; R026 to R029 are also free.
-- Cross-repo IDE rows: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4`, `IDE-EDITOR-R001.6` and `CONN-WORKSPACE-CONNECTOR-HOST-R001.4`, named in `contracts/ide-embed.md:1`.
+- Cross-repo IDE rows: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4`, `IDE-EDITOR-R001.6` and `RM-WORKSPACE-HOST-R001.4`, named in `contracts/ide-embed.md:1`.
 - Terminal: `AXIL-CLIENT-R007` is unchanged (`axil/qt/terminal_widget.py:62`).
 - Cross-repo rows: `ARBORA-WORLD-R001` to `ARBORA-WORLD-R008`, named in `contracts/world-envelope.md:1`, checked against the spec id index.
 

@@ -12,7 +12,7 @@ Provider: arbora-ide IDE-PACKAGE-R003.3
 Provider: arbora-ide IDE-PACKAGE-R003.4
 Provider: arbora-ide IDE-EDITOR-R001.6
 Provider: arbora-ide IDE-EDITOR-R001.8
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R001.4
+Provider: repository-manager RM-WORKSPACE-HOST-R001.4
 
 Consumer: axil AXIL-CLIENT-R030.1
 Consumer: axil AXIL-CLIENT-R030.2
@@ -34,7 +34,7 @@ Consumer: axil AXIL-CLIENT-R030.6
 - The host declares its reserved shortcuts in `platform.reservedShortcuts`. The page never swallows one, and Escape twice returns focus to the host.
 - The page never receives a credential, header or cookie. The host adds credentials on every call and every channel.
 - `arbora-ide-embed --out <dir>` writes the embed and verifies each file against its digest file. It exits 0 on success, 2 on a network failure, 3 on a digest mismatch and 4 on a bad argument.
-- For the `local` location the connector is a child of the desktop client. It binds `127.0.0.1` on an ephemeral port and reports the `local` location record in its handshake (`CONN-WORKSPACE-CONNECTOR-HOST-R001.4`). Arbora never dials the desktop. The child registers with the door through a reverse tunnel. The existing tunnel connector opens the tunnel. Or the child registers through the desktop's own door. The connector credential travels in the child environment only.
+- For the `local` location the connector is a child of the desktop client. It binds `127.0.0.1` on an ephemeral port and reports the `local` location record in its handshake (`RM-WORKSPACE-HOST-R001.4`). Arbora never dials the desktop. The child registers with the door through a reverse tunnel. The existing tunnel connector opens the tunnel. Or the child registers through the desktop's own door. The connector credential travels in the child environment only.
 
 ## Refusal codes
 
