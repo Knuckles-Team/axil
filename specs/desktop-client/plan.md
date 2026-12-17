@@ -341,3 +341,19 @@ Entry point: the `axil` console script (`axil.axil:main`, axil/axil.py:715) call
 
 - Arbora run reads: `ARBORA-OPS-R021.4.5` serves the per-run fields for rows `AXIL-CLIENT-R019.1` to `AXIL-CLIENT-R019.6`; the contract is in [contracts/run-reads.md](contracts/run-reads.md).
 - Arbora City embed: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R003.3`, `CITY-SOURCE-R001.3`, `CITY-SOURCE-R002` and `CITY-SOURCE-R008` provide the page, the kit, the operation list and the transport contract for rows `AXIL-CLIENT-R022.1` to `AXIL-CLIENT-R022.4`; the contract is in [contracts/city-embed.md](contracts/city-embed.md).
+- Native IDE embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4` and `IDE-EDITOR-R001.6` provide the embed page, vendoring command, operation list, channels and host rules. Rows `AXIL-CLIENT-R030.1` to `AXIL-CLIENT-R030.6` consume them. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` provides the local location record for `AXIL-CLIENT-R030.3`. The contract is in [contracts/ide-embed.md](contracts/ide-embed.md).
+
+## Native IDE panel (AXIL-CLIENT-R030)
+
+Stage S2 of the native IDE program. The panel mirrors the city panel: a vendored embed, a web view, a `QWebChannel` bridge and a lazy load. Four decisions shape it.
+
+- `AXIL-CLIENT-R007` stays as it is. It hosts the console terminal UI, not workspace shells. The IDE terminal is a panel of the embed that talks to a workspace host through a `terminal` channel.
+- Credentials stay in Python. The shared `GatewayClient` signs every call and every channel socket. The page holds no token, header or cookie.
+- The local location is a child process of axil on loopback. The connector owns workspaces, trust and processes. Axil owns only start, stop and the unreachable state.
+- The embed is vendored at build time with a digest check, as the city kit is. It is verified again at load.
+
+Open decisions:
+
+- Reach of a loopback child. When the door runs on another machine, it cannot dial a loopback child of the desktop client. The cheapest options are a tunnel the connector dials out, or reporting the local location unreachable. The row text reports it unreachable until `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` names the route.
+- Detach request. `arbora-ide:detach` and `dispatch({ type: "panel.show", panel })` are not yet in the `IDE-PACKAGE` registry. The arbora-ide owner must add them, or `AXIL-CLIENT-R030.5` changes.
+- Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
