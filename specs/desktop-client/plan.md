@@ -258,16 +258,13 @@ Tooling-only children use their configured check entry points and must reject a 
 
 R016.2 retains all six required checks previously invoked through removed meristem scripts. The immutable pipelines pin owns no-legacy-concepts, stubs, sprawl, coupling and lockfile-version-mirrors; the repository-manager pin owns lane-guard. Coupling scans the actual axil package and forbids engine and sibling UI imports, allowing only arbora.client. No adapter exemption applies. Lockfile version mirrors retains its dependency-file trigger and checks both uv.lock and requirements.txt; uv-lock-check is not a substitute.
 
-
 #### Amendment 2026-10-22: served dashboard client seam
 
 R001 forbids server-internal imports even inside BackendAdapter. R004 requires dashboard layout and data reads off the UI thread. A dashboard refresh uses a task-scoped GatewayClient through BackendAdapter. Its HTTP pools open and close on the worker event loop. It preserves endpoint validation, TLS, the proxy environment, bounded reads and redirect refusal. No server endpoint, schema or storage changes are needed. A denied, malformed or unavailable response clears old dashboard values rather than presenting an empty successful dashboard. Cleanup cancels the pending async request without stopping a Qt thread or blocking the UI. Late replies do not repopulate a closed panel.
 
-
 #### Amendment 2026-10-22: Qt resource lifetime
 
 R004.2 retains queued worker signals until the UI receives completion or failure. R010.2 restores standard streams on actual window close and QObject destruction, but not on tray minimization. A later window or stderr write must not access a destroyed Qt object. Tests wait for signals with a timed event-loop wait, not a fixed busy-loop count. Regression tests close their windows and stop their resources; exception capture remains active.
-
 
 #### Amendment 2026-10-22: bounded dashboard shutdown
 
@@ -343,17 +340,23 @@ Entry point: the `axil` console script (`axil.axil:main`, axil/axil.py:715) call
 - Arbora City embed: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R003.3`, `CITY-SOURCE-R001.3`, `CITY-SOURCE-R002` and `CITY-SOURCE-R008` provide the page, the kit, the operation list and the transport contract for rows `AXIL-CLIENT-R022.1` to `AXIL-CLIENT-R022.4`; the contract is in [contracts/city-embed.md](contracts/city-embed.md).
 - Native IDE embed: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R001.6`, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2`, `IDE-PACKAGE-R002.4`, `IDE-PACKAGE-R003.1` to `IDE-PACKAGE-R003.4` and `IDE-EDITOR-R001.6` provide the embed page, vendoring command, operation list, channels and host rules. Rows `AXIL-CLIENT-R030.1` to `AXIL-CLIENT-R030.6` consume them. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` provides the local location record for `AXIL-CLIENT-R030.3`. The contract is in [contracts/ide-embed.md](contracts/ide-embed.md).
 
-## Native IDE panel (AXIL-CLIENT-R030)
+### Native IDE panel (AXIL-CLIENT-R030)
 
 Stage S2 of the native IDE program. The panel mirrors the city panel: a vendored embed, a web view, a `QWebChannel` bridge and a lazy load. Four decisions shape it.
 
-- `AXIL-CLIENT-R007` stays as it is. It hosts the console terminal UI, not workspace shells. The IDE terminal is a panel of the embed that talks to a workspace host through a `terminal` channel.
-- Credentials stay in Python. The shared `GatewayClient` signs every call and every channel socket. The page holds no token, header or cookie.
-- The local location is a child process of axil on loopback. The connector owns workspaces, trust and processes. Axil owns only start, stop and the unreachable state.
-- The embed is vendored at build time with a digest check, as the city kit is. It is verified again at load.
+`AXIL-CLIENT-R007` stays as it is. It hosts the console terminal UI, not workspace shells. The IDE terminal is a panel of the embed that talks to a workspace host through a `terminal` channel.
+
+Credentials stay in Python. The shared `GatewayClient` signs every call and every channel socket. The page holds no token, header or cookie.
+
+The local location is a child process of axil on loopback. The connector owns workspaces, trust and processes. Axil owns only start, stop and the unreachable state.
+
+The embed is vendored at build time with a digest check, as the city kit is. It is verified again at load.
 
 Open decisions:
 
-- Reach of a loopback child is decided. Arbora never dials a client machine. The child registers with the door through a reverse tunnel opened by the existing tunnel connector, or through the desktop's own door. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` must state the route.
-- Embed events are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` (`IDE-PACKAGE-R001.4`, `IDE-EDITOR-R001.8`).
-- Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
+Reach of a loopback child is decided. Arbora never dials a client machine. The child registers with the door through a reverse tunnel. The existing tunnel connector opens the tunnel. Or the child registers through the desktop's own door. `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` must state the route.
+
+Embed events are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` (`IDE-PACKAGE-R001.4`, `IDE-EDITOR-R001.8`).
+
+Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
+

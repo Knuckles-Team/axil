@@ -59,10 +59,10 @@
 - D-6: `run_specialist` in `axil/qt/widget_mapper.py` returned a fabricated success result when `run_agent_workflow` raised, conflicting with the no-false-success rule of R005.3. Resolution: delivered as `AXIL-CLIENT-R011.1`; the card accepts the worker `progress_cb` keyword, reports the workflow failure through the worker error path, and the bound test proves it.
 - D-7: `WorldPanel` builds its own `GatewayClient` only when no gateway is passed (`axil/qt/world_panel.py:60`). The window passes the shared one (`axil/axil.py:205`), so R023.2 holds.
 - D-8: `CityBridge.invoke` emits the single-word codes REFUSED, UNAVAILABLE and TIMEOUT (`axil/qt/city_bridge.py:90-110`). They fail the underscore rule, so R022.3 lists CLIENT_UNAVAILABLE, the gateway result the bridge maps, as its Refuses code.
-- D-9: Axil starts the local connector as a child and stops it on quit. A separate service would outlive the client and need its own supervision.
-- D-10: The embed is vendored and verified like the city kit. A remote origin would break the offline desktop and the digest rule.
+- D-9: Axil starts the local connector as a child and stops it on quit. A separate service outlives the client and needs its own supervision.
+- D-10: The embed is vendored and verified like the city kit. A remote origin breaks the offline desktop and the digest rule.
 - D-11: Channel sockets live in Python, so the page never holds a credential.
-- D-12: A cross-repository row that no index holds yet stays in the contract and the `Depends:` clause; the index check accepts it.
+- D-12: A cross-repository row that no index holds yet stays in the contract and the `Depends:` clause. The index check accepts it.
 - D-13: Superseded by the package. Events leave the page as `arbora-ide:<event>` and the host sends actions through `window.arboraIde.dispatch`.
 
 ## Alternatives
@@ -70,7 +70,7 @@
 - Add a stub row for the Arbora world operations. Rejected: the owning repository defines its own rows.
 - Rewrite the stale line numbers in every row. Rejected: the brief limits row edits to readiness findings.
 - Count one-word codes as refusal codes. Rejected: the gate needs an underscore in each code.
-- Embed the IDE through a second web page that opens its own socket. Rejected: the page would need a token, which breaks the Python-only credential rule.
+- Embed the IDE through a second web page that opens its own socket. Rejected: the page needs a token. That breaks the Python-only credential rule.
 - Reuse the console terminal of `AXIL-CLIENT-R007` for workspace shells. Rejected: it runs a local shell with no workspace trust and no audit.
 - Run the connector as a long-lived service. Rejected: it outlives the client and needs separate supervision.
 
@@ -101,3 +101,4 @@
 - R-19: R030.1, R030.2 and R030.5 used `arbora-ide:event` and `arbora-ide:dispatch`, which the package did not define. Closed by: AXIL-CLIENT-R030.1, decided D-13
 - R-20: R030.2 resolved plans in the bridge, but the package returns the `PlanPreview` and raises `confirm`. Closed by: AXIL-CLIENT-R030.2
 - R-21: R030.5 did not depend on the detach row of the editor. Closed by: AXIL-CLIENT-R030.5
+- R-22: wording pass: long sentences, one banned word, one modal hedge and two term clusters rewritten. Meaning unchanged. Closed by: wording pass of AXIL-CLIENT-R030
