@@ -93,6 +93,7 @@ Generated from the active rows of [requirements.md](requirements.md); one line p
 - [ ] T087 AXIL-CLIENT-R011.1 implement and prove: honest specialist execution failure; the card reports a workflow failure and never a fabricated success
 - [x] T088 AXIL-CLIENT-R013.2 implement and prove: the UI layer paints only generated roles (extend the generator with the four package-value roles and the two declared status hovers, strip every raw colour literal from the panel sources, bind the guard test)
 - [x] T089 AXIL-CLIENT-R024 implement and prove: the cockpit window responds to its width (the drawer yields below 1024 px, the regions always fit the window, the offscreen test proves 360x640, 1024x768 and 2560x1440)
+- [ ] T090 AXIL-CLIENT-R025 implement and prove: the running-agents panel lists every agent from the one served read and manages it through the served pause, resume, stop and prioritise operations.
 
 ## Earlier task notes
 
