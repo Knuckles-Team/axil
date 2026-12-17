@@ -30,8 +30,8 @@
 
 *Version: 5.2.3*
 
-**Narrated overview:** [watch the video (about a minute)](https://github.com/Knuckles-Team/axil/releases/download/video-0.1.0/final.mp4) ·
-[poster frame](https://github.com/Knuckles-Team/axil/releases/download/video-0.1.0/poster.png)
+<!-- video:start -->
+<!-- video:end -->
 
 ## Overview
 
