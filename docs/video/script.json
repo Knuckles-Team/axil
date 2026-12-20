@@ -1,0 +1,32 @@
+{
+  "topic": "Axil repository onboarding video",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Axil is the desktop cockpit for Arbora."
+    },
+    {
+      "beat": "what",
+      "source": "README.md",
+      "text": "It is a unified, visual control deck over the multi-agent ecosystem."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Start with one install: pip install axil."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "The all extra installs every optional surface."
+    },
+    {
+      "beat": "callback",
+      "source": "README.md",
+      "text": "One cockpit. Every agent. In view."
+    }
+  ]
+}
