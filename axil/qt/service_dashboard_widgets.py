@@ -7,6 +7,8 @@ color/icon tables they render from.
 
 from __future__ import annotations
 
+import html
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
@@ -45,14 +47,12 @@ class ServiceCard(QFrame):
         self,
         service_id: str,
         display_name: str,
-        url: str = "",
         parent: QWidget | None = None,
     ) -> None:
         """Build one service card from a projected dashboard widget (GBOT-6.0 cockpit views)."""
         super().__init__(parent)
         self.service_id = service_id
         self.display_name = display_name
-        self.url = url
 
         self.setObjectName("ServiceCard")
         self.setStyleSheet(f"""
@@ -84,20 +84,13 @@ class ServiceCard(QFrame):
         top_row.addWidget(self.status_label)
 
         self.name_label = QLabel(display_name)
+        self.name_label.setTextFormat(Qt.TextFormat.PlainText)
         self.name_label.setStyleSheet(
             f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};"
         )
         top_row.addWidget(self.name_label)
         top_row.addStretch()
         layout.addLayout(top_row)
-
-        # URL line
-        if url:
-            url_label = QLabel(url)
-            url_label.setStyleSheet(
-                f"font-size: 10px; color: {TEXT_MUTED}; font-style: italic;"
-            )
-            layout.addWidget(url_label)
 
         # Fields area
         self.fields_container = QVBoxLayout()
@@ -125,7 +118,21 @@ class ServiceCard(QFrame):
         self.status_label.setText(icon)
         self.status_label.setStyleSheet(f"font-size: 14px; color: {color};")
 
-        # Clear existing fields
+        if error:
+            self.show_note(f"⚠ {error}")
+            return
+
+        self.error_label.hide()
+        self.show_fields(fields)
+
+    def show_note(self, text: str) -> None:
+        """One line of plain text under the figures."""
+        self.error_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.error_label.setText(text)
+        self.error_label.show()
+
+    def show_fields(self, fields: list[dict[str, str]]) -> None:
+        """Replace the figures; every served value is escaped."""
         while self.fields_container.count():
             item = self.fields_container.takeAt(0)
             if item is not None:
@@ -133,18 +140,11 @@ class ServiceCard(QFrame):
                 if widget is not None:
                     widget.deleteLater()
 
-        if error:
-            self.error_label.setText(f"⚠ {type(error).__name__}")
-            self.error_label.show()
-            return
-
-        self.error_label.hide()
-
         # Render fields (max 5)
         for field in fields[:5]:
             field_widget = QLabel(
-                f"<span style='color:{TEXT_MUTED};'>{field['label']}:</span> "
-                f"<span style='font-weight:bold;color:{TEXT_MAIN};'>{field['value']}</span>"
+                f"<span style='color:{TEXT_MUTED};'>{html.escape(field['label'])}:</span> "
+                f"<span style='font-weight:bold;color:{TEXT_MAIN};'>{html.escape(field['value'])}</span>"
             )
             field_widget.setStyleSheet("font-size: 11px;")
             self.fields_container.addWidget(field_widget)

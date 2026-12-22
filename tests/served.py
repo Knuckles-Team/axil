@@ -6,6 +6,9 @@ import json
 
 import httpx
 
+from axil.services.gateway_client import GatewayClient
+from axil.utils.agent_bridge import AgentRunnable
+
 
 class Served:
     """Answer each operation from a queue of envelopes, keeping what was sent."""
@@ -43,3 +46,27 @@ def task(state: str, text: str = "", **arbora) -> tuple[int, dict]:
             {"name": "reply", "parts": [{"kind": "text", "text": text}]}
         ]
     return ok({"value": value})
+
+
+def client_for(served: Served) -> GatewayClient:
+    """A gateway client whose every call goes to the stand-in."""
+    client = GatewayClient("http://127.0.0.1:8000", allow_insecure_http=True)
+    client.operations.transport = served.transport
+    return client
+
+
+class SyncWorker:
+    """Run panel tasks at once, through the runnable of the real worker."""
+
+    def run_agent_task(
+        self, async_func, on_finished=None, on_error=None, on_progress=None
+    ):
+        runnable = AgentRunnable(async_func)
+        for signal, slot in (
+            (runnable.signals.finished, on_finished),
+            (runnable.signals.error, on_error),
+            (runnable.signals.progress, on_progress),
+        ):
+            if slot is not None:
+                signal.connect(slot)
+        runnable.run()

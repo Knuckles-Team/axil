@@ -1,75 +1,54 @@
 """CONCEPT:MERISTEM-ECO.mcp.usage-cost-observability-surface
-Usage, cost, and observability facade for the desktop gateway client.
-
-Wraps the :class:`axil.services.gateway_observation.ObservabilityRoutes`
-route family with the desktop's graceful-offline contract: every method
-swallows transport errors and returns a typed safe default so the Qt
-event loop never sees an exception from a missing gateway.
-"""
+Usage, sessions and skill ranking."""
 
 from __future__ import annotations
 
-import logging
+import time
 from typing import TYPE_CHECKING, Any
+
+from axil.services.operations import ArboraError, failure, value_of
 
 if TYPE_CHECKING:
     from axil.services.gateway_client import GatewayClient
 
-logger = logging.getLogger("axil.gateway")
+
+_WINDOW_MS = 30 * 24 * 3600 * 1000
 
 
 class UsageFacade:
-    """Facade methods over the gateway's observability routes."""
+    """Facade methods over the usage operations."""
 
     def __init__(self, client: GatewayClient) -> None:
         self._client = client
 
-    async def fetch_usage_summary(self, **f: Any) -> dict[str, Any]:
+    async def fetch_usage_rollup(self) -> dict[str, Any]:
+        """The engine's usage rollup, grouped by model."""
         try:
-            return await self._client._obs.usage_summary(**f)
-        except Exception as e:
-            logger.warning(
-                "Usage summary fetch failed: error_type=%s", type(e).__name__
+            result = await self._client.operations.invoke(
+                "usage.read", {"group_by": "model"}
             )
-            return {}
+        except ArboraError as error:
+            return failure(error)
+        return value_of(result)
 
-    async def fetch_usage_by_model(self, **f: Any) -> list[dict[str, Any]]:
+    async def fetch_usage_sessions(self) -> dict[str, Any]:
+        """The count of the caller's indexed harness sessions."""
         try:
-            return await self._client._obs.usage_by_model(**f)
-        except Exception as e:
-            logger.warning(
-                "Usage by-model fetch failed: error_type=%s", type(e).__name__
+            result = await self._client.operations.invoke(
+                "sessions.browse", {"page_size": 1}
             )
-            return []
+        except ArboraError as error:
+            return failure(error)
+        return dict((result or {}).get("summary") or {})
 
-    async def fetch_usage_tools(self, **f: Any) -> list[dict[str, Any]]:
+    async def fetch_skill_ranking(self) -> dict[str, Any]:
+        """Skills by the engine's quality score over the last 30 days."""
+        end = int(time.time() * 1000)
         try:
-            return await self._client._obs.analytics_tools(**f)
-        except Exception as e:
-            logger.warning("Usage tools fetch failed: error_type=%s", type(e).__name__)
-            return []
-
-    async def fetch_usage_activity(self, **f: Any) -> list[dict[str, Any]]:
-        try:
-            return await self._client._obs.analytics_activity(**f)
-        except Exception as e:
-            logger.warning(
-                "Usage activity fetch failed: error_type=%s", type(e).__name__
+            result = await self._client.operations.invoke(
+                "skills.rank",
+                {"start_ms": end - _WINDOW_MS, "end_ms": end, "limit": 20},
             )
-            return []
-
-    async def fetch_usage_sessions(self, **f: Any) -> list[dict[str, Any]]:
-        try:
-            return await self._client._obs.usage_top_sessions(**f)
-        except Exception as e:
-            logger.warning(
-                "Usage sessions fetch failed: error_type=%s", type(e).__name__
-            )
-            return []
-
-    async def fetch_usage_traces(self) -> dict[str, Any]:
-        try:
-            return await self._client._obs.usage_traces()
-        except Exception as e:
-            logger.warning("Usage traces fetch failed: error_type=%s", type(e).__name__)
-            return {"enabled": False, "traces": []}
+        except ArboraError as error:
+            return failure(error)
+        return {"skills": (result or {}).get("skills") or []}

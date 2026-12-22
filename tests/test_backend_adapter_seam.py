@@ -46,8 +46,8 @@ def test_backend_singleton_surface():
         "resolve_log_dir",
         "run_graph_query",
         "run_agent_workflow",
-        "load_service_layout",
-        "fetch_service_widget_data",
+        "service_dashboard_snapshot",
+        "service_figures",
     ):
         assert callable(getattr(backend, method)), method
 

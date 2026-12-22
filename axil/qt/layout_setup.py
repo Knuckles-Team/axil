@@ -61,6 +61,10 @@ _COCKPIT_NAV_BUTTONS = (
     ("btn_gallery", "🖼️ Embedding Gallery", 21),
 )
 
+# Views with no served operation behind them. Their buttons stay hidden until
+# Arbora serves one (AXIL-CLIENT-R038).
+_UNSERVED_BUTTONS = frozenset({"btn_finance", "btn_metrics"})
+
 # Views that stay None until first visit (lazy panels 3..17 plus run 18).
 _LAZY_PANEL_ATTRS = (
     "graph_panel",
@@ -93,6 +97,8 @@ def _add_nav_buttons(window, layout, buttons):
         )
         setattr(window, attr_name, button)
         layout.addWidget(button)
+        if attr_name in _UNSERVED_BUTTONS:
+            button.setVisible(False)
 
 
 def setup_sidebar(window):

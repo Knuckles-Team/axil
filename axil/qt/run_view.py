@@ -1,9 +1,8 @@
 """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
 Run harness surface: served run state rendered read-only.
 
-RunViewPanel renders one selected run's termination reason, context
-use against budget, per-run cost, applied harness configuration, and
-read-only current-plan snapshot — all read through the gateway run
+RunViewPanel renders one selected run's status, cost and read-only
+current-plan snapshot — all read through the gateway run
 facade's registered runs.get / runs.metrics operations (ARBORA-OPS-
 R021.4). Null wire fields render unavailable (a measured zero stays
 zero), missing configuration never falls back to defaults, and
@@ -32,14 +31,15 @@ _UNAVAILABLE = "unavailable"
 #: AU plan item statuses the snapshot may carry (ARBORA-OPS-R021.4.5.1).
 _PLAN_STATUSES = frozenset({"pending", "in_progress", "done"})
 
-#: One distinct label per recorded terminal reason (MEDULLA-ORCH-VOCAB-R009.1).
-_TERMINAL_LABELS = {
-    "final_answer": "Final answer",
-    "context_overflow": "Context overflow",
-    "stuck": "Stuck",
-    "step_budget": "Step budget exhausted",
-    "error": "Error",
-}
+#: Rows with no served source; hidden until Arbora serves them.
+_UNSERVED_KEYS = (
+    "peak",
+    "budget",
+    "config_ref",
+    "config_policy",
+    "config_scaffold",
+    "config_action",
+)
 
 #: Summary-section value labels cleared together on a refused read.
 _SUMMARY_KEYS = (
@@ -53,36 +53,6 @@ _SUMMARY_KEYS = (
     "config_action",
     "plan_revision",
 )
-
-
-def terminal_label(reason: Any) -> str:
-    """Map one recorded terminal reason to its distinct label.
-
-    Unknown or missing reasons read as unavailable; overflow and stuck
-    keep their own labels instead of collapsing to a generic failure.
-    """
-    if reason is None or reason not in _TERMINAL_LABELS:
-        return _UNAVAILABLE
-    return _TERMINAL_LABELS[reason]
-
-
-def number_label(value: Any) -> str:
-    """Render a measured count; null reads unavailable, zero stays zero."""
-    if value is None:
-        return _UNAVAILABLE
-    if isinstance(value, int) and not isinstance(value, bool):
-        return f"{value:,}"
-    return str(value)
-
-
-def usd_label(value: Any) -> str:
-    """Render a measured USD cost; null reads unavailable, zero stays zero."""
-    if value is None:
-        return _UNAVAILABLE
-    try:
-        return f"${float(value):.4f}"
-    except (TypeError, ValueError):
-        return _UNAVAILABLE
 
 
 def config_value(value: Any) -> str:
@@ -154,22 +124,25 @@ class RunViewPanel(QWidget):
 
         form = QFormLayout()
         for key, caption in (
-            ("termination", "Termination reason"),
+            ("termination", "Run status"),
             ("peak", "Peak context tokens"),
             ("budget", "Context budget tokens"),
-            ("cost", "Run cost (USD)"),
+            ("cost", "Run cost"),
             ("config_ref", "Harness configuration"),
             ("config_policy", "Context policy"),
             ("config_scaffold", "Plan scaffold"),
             ("config_action", "Action space"),
             ("plan_revision", "Current plan"),
-            ("cost_solved", "Cost per solved task"),
+            ("cost_solved", "Cost per solved run, all runs"),
         ):
             label = QLabel(_UNAVAILABLE)
             label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             form.addRow(QLabel(caption), label)
             self._value_labels[key] = label
         layout.addLayout(form)
+        # No operation serves these values (AXIL-CLIENT-R038).
+        for key in _UNSERVED_KEYS:
+            form.setRowVisible(self._value_labels[key], False)
 
         self._plan_items = QWidget()
         self._plan_items_layout = QVBoxLayout(self._plan_items)
@@ -195,7 +168,7 @@ class RunViewPanel(QWidget):
         """Fetch summary and metrics through the gateway run facade."""
         run_id = self._selected_run_id or ""
         summary = await self.gateway.run.fetch_run_summary(run_id)
-        metrics = await self.gateway.run.fetch_run_metrics(run_id)
+        metrics = await self.gateway.run.fetch_run_metrics()
         return {"run_id": run_id, "summary": summary, "metrics": metrics}
 
     def _on_result(self, data: dict) -> None:
@@ -214,42 +187,24 @@ class RunViewPanel(QWidget):
         self.lbl_status.setText(f"Run unavailable: {message}")
 
     def _render_summary(self, data: Any) -> None:
-        """Classify the summary envelope; clear protected values on refusal."""
-        if isinstance(data, dict) and data.get("status") == "success":
-            result = data.get("result")
-            if isinstance(result, dict):
-                labels = self._value_labels
-                labels["termination"].setText(
-                    terminal_label(result.get("termination_reason"))
-                )
-                labels["peak"].setText(number_label(result.get("peak_context_tokens")))
-                labels["budget"].setText(
-                    number_label(result.get("context_budget_tokens"))
-                )
-                labels["cost"].setText(usd_label(result.get("cost_usd")))
-                self._render_config(result)
-                self._render_plan(result.get("current_plan"))
-                self.lbl_status.setText(f"Loaded run {self._selected_run_id}")
-                return
-        reason = (
-            str(data.get("error") or data.get("code") or "route refused")
-            if isinstance(data, dict)
-            else "invalid response"
-        )
+        """Show one served run; clear protected values on any other answer."""
+        result = data.get("result") if isinstance(data, dict) else None
+        if isinstance(result, dict) and result.get("availability") == "available":
+            usage = result.get("usage") or {}
+            current = result.get("current_plan") or {}
+            labels = self._value_labels
+            labels["termination"].setText(config_value(result.get("status")))
+            labels["cost"].setText(config_value(usage.get("cost_used")))
+            self._render_plan(current.get("snapshot"))
+            self.lbl_status.setText(f"Loaded run {self._selected_run_id}")
+            return
+        reason = "arbora holds no readable record of this run"
+        if isinstance(data, dict) and data.get("error"):
+            reason = str(data["error"])
         for key in _SUMMARY_KEYS:
             self._value_labels[key].setText(_UNAVAILABLE)
         _clear_layout(self._plan_items)
         self.lbl_status.setText(f"Run unavailable: {reason}")
-
-    def _render_config(self, result: dict) -> None:
-        """Show the recorded configuration reference and projected values."""
-        config = result.get("harness_config")
-        config = config if isinstance(config, dict) else {}
-        labels = self._value_labels
-        labels["config_ref"].setText(config_value(result.get("harness_config_ref")))
-        labels["config_policy"].setText(config_value(config.get("context_policy")))
-        labels["config_scaffold"].setText(config_value(config.get("plan_scaffold")))
-        labels["config_action"].setText(config_value(config.get("action_space")))
 
     def _render_plan(self, plan: Any) -> None:
         """Render only an available, authorized plan snapshot — read-only."""
@@ -291,15 +246,11 @@ class RunViewPanel(QWidget):
         return True
 
     def _render_metrics(self, data: Any) -> None:
-        """Show the per-solved-task aggregate; abstention reads unavailable."""
-        label = self._value_labels["cost_solved"]
-        if (
-            isinstance(data, dict)
-            and data.get("status") == "success"
-            and isinstance(data.get("result"), dict)
-        ):
-            value = data["result"].get("cost_per_solved_task_usd")
-            if value is not None:
-                label.setText(f"{usd_label(value)} per solved task")
-                return
-        label.setText(_UNAVAILABLE)
+        """Show the aggregate by agent; abstention reads unavailable."""
+        result = data.get("result") if isinstance(data, dict) else None
+        groups = result.get("groups") if isinstance(result, dict) else None
+        text = ", ".join(
+            f"{group['key']}: {group['value']:.4f} ({group['trace_count']} runs)"
+            for group in groups or []
+        )
+        self._value_labels["cost_solved"].setText(text or _UNAVAILABLE)

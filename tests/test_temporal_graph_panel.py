@@ -25,8 +25,8 @@ pytestmark = pytest.mark.concept("GBOT-6.0")
 
 def test_with_as_of_appends_operator() -> None:
     assert (
-        with_as_of("MATCH (n) RETURN n", "2026-06-01T00:00:00+00:00")
-        == "MATCH (n) RETURN n |> AS OF @2026-06-01T00:00:00+00:00"
+        with_as_of("MATCH ()", "2026-06-01T00:00:00+00:00")
+        == "MATCH () |> AS OF @1780272000 |> LIMIT 200"
     )
 
 

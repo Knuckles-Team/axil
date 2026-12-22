@@ -200,3 +200,48 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must pass against a stand-in for the operation route.
   - Refusal triggers: NO_ANSWER.
   - Accept: `pytest tests/test_assistant_chat.py::test_a_message_runs_an_agent_and_returns_its_reply -q`.
+- [ ] T111 [US1] AXIL-CLIENT-R038 Finance view.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T112 [US1] AXIL-CLIENT-R039 Engine metrics view.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T113 [US1] AXIL-CLIENT-R040 Extraction from pasted text with live facts.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T114 [US1] AXIL-CLIENT-R041 Usage activity, sessions and traces.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T115 [US1] AXIL-CLIENT-R042 Synthesized data answer.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T116 [US1] AXIL-CLIENT-R043 Federated source choice and scores.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T117 [US1] AXIL-CLIENT-R045 Dispatch workers and sessions by domain.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T118 [US1] AXIL-CLIENT-R046 Own dashboard layout.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T119 [US1] AXIL-CLIENT-R044 Run rows without a source.
+  - Files: `tests/test_run_view.py`.
+  - Outcome: The rows must not be visible while nothing serves them.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_run_view.py::test_unserved_rows_are_not_shown -q`.

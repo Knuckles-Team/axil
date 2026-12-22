@@ -173,13 +173,14 @@ class EmbeddingGalleryPanel(QWidget):
         if not isinstance(data, dict):
             self._unreadable()
             return
-        if data.get("code") == "CLIENT_UNAVAILABLE":
+        if data.get("offline"):
             self.status_lbl.setText(f"Gallery read unavailable — {data.get('error')}.")
             self._clear_grid()
             return
         if data.get("refused") is True:
             self.status_lbl.setText(
-                f"Refused ({data.get('code')}): {data.get('error')}"
+                f"Refused ({data.get('code')}): "
+                f"{data.get('reason') or data.get('error')}"
             )
             self._clear_grid()
             return

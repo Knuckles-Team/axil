@@ -68,10 +68,10 @@ Route every feature with the [ecosystem boundaries standard](https://github.com/
 | **MERISTEM-GBOT.cockpit.concept-5** | **Multi-Tenant Daemon & Tray** | Background system tray icon running scheduler loops for long-running agent tasks. | `axil/utils/daemon.py` |
 | **MERISTEM-GBOT.cockpit.concept-6** | **Fleet Supervisory Cockpit** | Surfaces the meristem fleet autonomy control plane (MERISTEM-OS.safety.ontological-guardrail/5.15/5.24) — worker placement topology and the ActionPolicy approval inbox — via the shared gateway SDK (MERISTEM-ECO.interop.gateway-client-sdk). | `axil/qt/fleet_cockpit.py` |
 | **GB-GBOT.cockpit.gbot-7** | **Temporal Graph Scrubber** | Bi-temporal graph scrubber panel — replays the Knowledge Graph as-of any point in time. | `axil/qt/temporal_graph_panel.py` |
-| **GB-GBOT.cockpit.ask-data-nl-query** | **Ask-Data / NL→Query Cockpit** | Ask the KG a data question in plain English → auditable generated query + rows + citations, over the gateway `/api/graph/ask-data` (KG-2.308) and `/api/graph/nl-query` (KG-2.305) twins. | `axil/qt/data_query_panel.py` |
-| **GB-GBOT.cockpit.metrics-status-cockpit** | **Engine Metrics & Status Cockpit** | PromQL metric queries + shared content-addressed KV-cache stats over `/api/graph/promql` and `/api/graph/kvcache` (KG-2.310). | `axil/qt/metrics_panel.py` |
-| **GB-GBOT.cockpit.federated-search-cockpit** | **Federated Search Cockpit** | One query fanned across every registered external graph over `/api/graph/federated-search` (KG-2.310). | `axil/qt/federated_search_panel.py` |
-| **GB-GBOT.cockpit.voice-dictation-cockpit** | **Voice Dictation Cockpit** | Desktop mic capture (QtMultimedia) transcribed through the SAME governed audio-transcriber-mcp sidecar the webui's dictation control uses, over `POST /api/enhanced/voice/transcribe` (backend MERISTEM-ECO.mcp.webui-voice-transcription-delegation). Honest states: no device, recorder/permission failure, backend unavailable, and a genuine error are each shown distinctly. TTS/playback not implemented (no backend route). | `axil/qt/voice_panel.py` |
+| **GB-GBOT.cockpit.ask-data-nl-query** | **Ask-Data / NL→Query Cockpit** | Ask a question in plain English through `query.nl`; rows and the sources the engine names. | `axil/qt/data_query_panel.py` |
+| **GB-GBOT.cockpit.metrics-status-cockpit** | **Engine Metrics & Status Cockpit** | Engine metrics view; hidden until Arbora serves the reads. | `axil/qt/metrics_panel.py` |
+| **GB-GBOT.cockpit.federated-search-cockpit** | **Federated Search Cockpit** | One question over the graph and admitted sources through `query.nl` and `federation.sources.list`. | `axil/qt/federated_search_panel.py` |
+| **GB-GBOT.cockpit.voice-dictation-cockpit** | **Voice Dictation Cockpit** | Desktop mic capture (QtMultimedia) transcribed through the SAME governed audio-transcriber-mcp sidecar the webui's dictation control uses, through `media.transcribe` (backend MERISTEM-ECO.mcp.webui-voice-transcription-delegation). Honest states: no device, recorder/permission failure, backend unavailable, and a genuine error are each shown distinctly. TTS/playback not implemented (no served operation). | `axil/qt/voice_panel.py` |
 
 > **Note on UI Cohesion (`CONCEPT-HIG`)**: All PySide6 UI elements implemented under MERISTEM-GBOT.cockpit.through-gbot and MERISTEM-GBOT.cockpit.concept-3 must adhere to the ecosystem-wide **Human Interface Guidelines**. This includes supporting dynamic QPalette/stylesheet brand theming, rail-navigation sidebars (via QPropertyAnimation), and depth-aware/glassmorphic modals for disruptive prompts.
 
@@ -222,8 +222,8 @@ axil/
 │   │   └── colors.py                # Generated design tokens
 │   ├── services/           # Served client adapter: no Qt imports
 │   │   ├── gateway_client.py        # GatewayClient transport and flat facade API
-│   │   ├── gateway_*_facade.py      # One facade per served route family
-│   │   ├── operation_registry.py    # Typed registry model; data in operation_registry.json
+│   │   ├── gateway_*_facade.py      # One facade per operation family
+│   │   ├── operations.py            # The one client for served operations
 │   │   ├── backend_adapter.py       # The single adapter seam for panels
 │   │   └── packaging_manifest.py    # Typed packaging manifest and the `axil-package` CLI
 │   ├── utils/              # agent_bridge.py worker and daemon.py tray controller

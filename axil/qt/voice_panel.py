@@ -4,7 +4,7 @@
 Desktop microphone dictation: capture via QtMultimedia
 (``QMediaCaptureSession`` + ``QAudioInput`` + ``QMediaRecorder``), transcribe
 the finished clip through the SAME governed backend the webui's dictation
-control uses -- ``POST /api/enhanced/voice/transcribe``
+control uses -- ``media.transcribe``
 (backend ``MERISTEM-ECO.mcp.webui-voice-transcription-delegation``, itself
 delegating through the ``audio-transcriber-mcp`` sidecar) -- via the shared
 gateway SDK facade (ECO-4.37). axil talks to the meristem

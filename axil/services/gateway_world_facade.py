@@ -1,25 +1,17 @@
 """CONCEPT:ARBORA-WORLD.cockpit.planet-door
-World query facade for the desktop gateway client.
+The six served ``world.*`` operations (ARBORA-WORLD-R001..R007).
 
-Wraps the six served ``world.*`` operations (ARBORA-WORLD-R001..R007) with
-the desktop's graceful-offline contract: every method swallows transport
-errors and returns a typed safe default so the Qt event loop never sees an
-exception from a missing gateway. A served refusal arrives as
-``{"refused": true, "code": ..., "reason": ...}`` — the served reason, never
-a rewritten one.
-"""
+A served refusal arrives as ``{"refused": true, "code": ..., "reason": ...}``
+with the served reason."""
 
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING, Any
+
+from axil.services.operations import ArboraError, Refused, value_of
 
 if TYPE_CHECKING:
     from axil.services.gateway_client import GatewayClient
-
-from axil.services.gateway_routes import WorldQueryRefused
-
-logger = logging.getLogger("axil.gateway")
 
 
 class WorldFacade:
@@ -30,18 +22,12 @@ class WorldFacade:
 
     async def _query(self, operation: str, params: dict[str, Any]) -> dict[str, Any]:
         try:
-            # The client carries the SDK routes in its private _sdk slot; every
-            # facade reaches it the same way until a public accessor lands.
-            return await self._client._sdk.world_query(operation, params)
-        except WorldQueryRefused as e:
-            return {"refused": True, "code": e.code, "reason": e.reason}
-        except Exception as e:
-            logger.warning(
-                "World query failed: operation=%s error_type=%s",
-                operation,
-                type(e).__name__,
-            )
-            return {"offline": True, "error_type": type(e).__name__}
+            result = await self._client.operations.invoke(operation, params)
+        except Refused as error:
+            return {"refused": True, "code": error.code, "reason": error.reason}
+        except ArboraError as error:
+            return {"offline": True, "error_type": type(error).__name__}
+        return value_of(result)
 
     async def fetch_bbox(
         self, west: float, south: float, east: float, north: float, limit: int = 32

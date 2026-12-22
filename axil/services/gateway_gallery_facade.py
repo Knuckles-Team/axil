@@ -1,30 +1,24 @@
 """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
 Gallery read facade for the desktop gateway client.
 
-Wraps the registered ``memory.list`` Arbora read operation with the
+Wraps the served ``memory.list`` read operation with the
 desktop's graceful-offline contract. The served projection turns every
 entry into one gallery item; an entry whose value carries no finite
 numeric embedding is counted unplaced and never given an invented
-vector. A missing registry, an unregistered operation, a transport
-error, a malformed 2xx reply and a typed served refusal resolve to
-typed markers so the Qt event loop never sees an exception from a
+vector. A transport error, a malformed reply and a served refusal resolve
+to typed markers so the Qt event loop never sees an exception from a
 missing or refused gallery read.
 """
 
 from __future__ import annotations
 
-import logging
 import math
 from typing import TYPE_CHECKING, Any
 
+from axil.services.operations import ArboraError, failure, value_of
+
 if TYPE_CHECKING:
     from axil.services.gateway_client import GatewayClient
-
-logger = logging.getLogger("axil.gateway")
-
-#: The served gallery read operation and its route.
-GALLERY_OPERATION = "memory.list"
-GALLERY_PATH = "/api/v1/ops/memory.list"
 
 #: One bounded page: the panel shows this page only and claims no rest.
 GALLERY_PAGE_LIMIT = 200
@@ -94,84 +88,24 @@ def project_gallery_entries(entries: Any) -> dict[str, Any]:
 
 
 class GalleryFacade:
-    """Facade methods over the gateway's served gallery read operation."""
+    """Facade methods over the served gallery read operation."""
 
     def __init__(self, client: GatewayClient) -> None:
         self._client = client
 
     async def fetch_entries(self, namespace: str = "default") -> dict[str, Any]:
-        """Fetch the gallery page, or the typed unavailable/refused marker."""
-        registry = self._client.operation_registry
-        if registry is None:
-            return self._unavailable("operation registry is unavailable")
+        """Fetch the gallery page, or the typed unavailable or refused marker."""
         try:
-            entry = registry.lookup(GALLERY_OPERATION)
-        except Exception as e:
-            logger.warning(
-                "Gallery op unregistered: operation=%s error_type=%s",
-                GALLERY_OPERATION,
-                type(e).__name__,
-            )
-            return self._unavailable("operation not registered")
-        try:
-            reply = await self._client.invoke_operation(
-                entry.operation,
-                entry.digest,
-                path=GALLERY_PATH,
-                method=entry.method,
-                payload={
+            result = await self._client.operations.invoke(
+                "memory.list",
+                {
                     "namespace": namespace,
                     "scope": "principal",
                     "limit": GALLERY_PAGE_LIMIT,
                 },
             )
-        except Exception as e:
-            logger.warning(
-                "Gallery fetch failed: operation=%s error_type=%s",
-                GALLERY_OPERATION,
-                type(e).__name__,
-            )
-            return self._unavailable(type(e).__name__)
-        return self._classify(reply)
-
-    @staticmethod
-    def _classify(reply: Any) -> dict[str, Any]:
-        """Fold one served reply into the page or a typed marker."""
-        if not isinstance(reply, dict):
-            return GalleryFacade._unavailable("the served reply was not an envelope")
-        if reply.get("code") == "CLIENT_UNAVAILABLE":
-            return {
-                "error": str(reply.get("error") or "gallery read unavailable"),
-                "code": "CLIENT_UNAVAILABLE",
-            }
-        if reply.get("status") == "failed":
-            result = reply.get("result")
-            error = result.get("error") if isinstance(result, dict) else None
-            details = error.get("details") if isinstance(error, dict) else None
-            code = (
-                str(error.get("code") or "REFUSED")
-                if isinstance(error, dict)
-                else "REFUSED"
-            )
-            reason = (
-                (details.get("reason") if isinstance(details, dict) else None)
-                or (error.get("message") if isinstance(error, dict) else None)
-                or "the served gallery read refused this page"
-            )
-            return {"error": str(reason), "code": code, "refused": True}
-        result = reply.get("result")
-        value = result.get("value") if isinstance(result, dict) else None
-        entries = value.get("entries") if isinstance(value, dict) else None
-        try:
-            return project_gallery_entries(entries)
-        except ValueError:
-            return GalleryFacade._unavailable(
-                "the served reply did not carry gallery entries"
-            )
-
-    @staticmethod
-    def _unavailable(reason: str) -> dict[str, Any]:
-        return {
-            "error": f"gallery read unavailable ({reason})",
-            "code": "CLIENT_UNAVAILABLE",
-        }
+            return project_gallery_entries(value_of(result).get("entries"))
+        except ArboraError as error:
+            return failure(error)
+        except ValueError as error:
+            return {"error": str(error), "offline": True}

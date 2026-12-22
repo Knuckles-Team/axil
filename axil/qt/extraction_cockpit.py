@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Document → knowledge-graph extraction cockpit (CONCEPT:MERISTEM-ECO.connector.git-task-resolver).
+"""Document to knowledge-graph extraction cockpit.
 
-Paste text or a URL, watch facts stream live onto a native force-directed graph,
-click an edge for its full fact card (confidence / evidence / tags / source),
-and export JSONL — the knowledge-graph-extractor experience on the Qt cockpit,
-backed by the real /api/enhanced/extract/* gateway (not mock data).
+The person gives a URL; the panel queues a fact extraction job and shows its
+state. The graph and fact card widgets stay hidden until Arbora serves the
+facts of a job.
 """
 
 from __future__ import annotations
@@ -78,13 +77,12 @@ class ExtractionCockpitPanel(QWidget):
 
         url_row = QHBoxLayout()
         self.url_input = QLineEdit()
-        self.url_input.setPlaceholderText("…or a URL (readability)")
+        self.url_input.setPlaceholderText("URL to extract facts from")
         url_row.addWidget(self.url_input)
         self.btn_extract = QPushButton("Extract")
         self.btn_extract.clicked.connect(self.run_extraction)
         url_row.addWidget(self.btn_extract)
         self.btn_export = QPushButton("JSONL")
-        self.btn_export.clicked.connect(self.export_jsonl)
         self.btn_export.setEnabled(False)
         url_row.addWidget(self.btn_export)
         layout.addLayout(url_row)
@@ -108,34 +106,32 @@ class ExtractionCockpitPanel(QWidget):
         splitter.addWidget(self.card)
         splitter.setSizes([700, 320])
         layout.addWidget(splitter, 1)
+        # Arbora takes a URL and reports the job state. It serves no pasted
+        # text, live facts or JSONL (AXIL-CLIENT-R038).
+        for widget in (self.text_input, splitter, self.btn_export):
+            widget.setVisible(False)
 
     # ------------------------------------------------------------------ #
     # actions
     # ------------------------------------------------------------------ #
 
     def run_extraction(self):
-        text = self.text_input.toPlainText().strip()
         url = self.url_input.text().strip()
-        if not text and not url:
-            self.status_lbl.setText("paste text or enter a URL first")
+        if not url:
+            self.status_lbl.setText("enter a URL first")
             return
-        self.graph.clear_graph()
-        self._kept = 0
-        self._dupes = 0
         self.btn_extract.setEnabled(False)
         self.btn_extract.setText("Extracting…")
         self.status_lbl.setText("submitting…")
 
         async def runner(progress_cb=None):
-            return await self.gateway.submit_and_stream_extraction(
-                text=text, url=url, progress_cb=progress_cb
-            )
+            return await self.gateway.submit_extraction(url, progress_cb=progress_cb)
 
         self.worker.run_agent_task(
             runner,
             on_finished=self._on_done,
             on_error=self._on_error,
-            on_progress=self._on_event,
+            on_progress=self.status_lbl.setText,
         )
 
     def _on_event(self, raw: str):
@@ -164,15 +160,14 @@ class ExtractionCockpitPanel(QWidget):
     def _on_done(self, result: dict):
         self.btn_extract.setEnabled(True)
         self.btn_extract.setText("Extract")
-        if isinstance(result, dict):
-            self._job_id = result.get("job_id")
-            self.btn_export.setEnabled(bool(self._job_id))
-            if result.get("status") in ("unavailable", "error"):
-                self.status_lbl.setText(
-                    f"unavailable: {result.get('message', 'engine cold?')}"
-                )
-            else:
-                self.status_lbl.setText(f"done — {self._kept} facts")
+        if result.get("error"):
+            self.status_lbl.setText(str(result["error"]))
+            return
+        self._job_id = result.get("job_id")
+        text = f"job {self._job_id}: {result.get('state')}"
+        if result.get("reason"):
+            text += f" ({result['reason']})"
+        self.status_lbl.setText(text)
 
     def _on_error(self, err: str):
         self.btn_extract.setEnabled(True)
@@ -205,21 +200,6 @@ class ExtractionCockpitPanel(QWidget):
         if fact.get("source_file"):
             html += f"<p style='color:{TEXT_MUTED};'>📄 {_esc(fact['source_file'])}</p>"
         self.card.setHtml(html)
-
-    def export_jsonl(self):
-        if not self._job_id:
-            return
-        job_id = self._job_id
-
-        async def runner(progress_cb=None):
-            return await self.gateway.fetch_extraction_jsonl(job_id)
-
-        def on_done(text):
-            self.card.setHtml(
-                f"<pre style='color:{TEXT_MAIN}; font-size:10px;'>{_esc((text or '').strip())}</pre>"
-            )
-
-        self.worker.run_agent_task(runner, on_finished=on_done, on_error=self._on_error)
 
 
 def _esc(s) -> str:

@@ -5,15 +5,13 @@ Consumer: axil AXIL-CLIENT-R019.1
 
 ## Wire shape
 
-The client calls the registered run-read operation with one `run_id`. It receives the versioned Arbora envelope. The envelope carries these snake_case fields: `termination_reason`, `peak_context_tokens`, `context_budget_tokens`, `cost_usd`, `harness_config_ref`, `harness_config` and `current_plan`. The client accepts no other spelling of a field. A null field means unavailable. A measured zero is a value.
+The client calls `runs.get` with one `run_id` and reads `result.value`: `run_id`, `availability`, `status`, `usage.cost_used` and `current_plan.snapshot`. A missing field means unavailable. A measured zero is a value.
 
-Aggregate reads (`runs.metrics`) carry `cost_per_solved_task_usd` with their group label. The client shows an aggregate only under that label.
+It calls `runs.metrics` with `query: "cost"` and `group_by: "agent"` and shows each group as its key, its cost per solved run and its count. An abstaining answer shows unavailable.
 
 ## Refusal codes
 
-- Operation absent from the installed registry: the client shows unavailable and makes no request.
-- Denied or timed-out read: the client clears all protected values of the previous run and shows unavailable.
-- Unknown `termination_reason`: the client shows unavailable and never infers success from a final answer.
+- A denied or timed-out read: the client clears all protected values of the previous run and shows unavailable with the served reason.
 - Expired, wrong-run or regressing `current_plan` snapshot: the client shows no items and no edit controls.
 
 ## Owner rows

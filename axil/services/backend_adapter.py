@@ -6,18 +6,21 @@ Axil is a client of arbora. Every qt/* widget and ``axil.py``
 routes backend access (graph queries, agent workflow execution, gateway
 aggregation/config, centralized log paths) through this facade. Backend calls
 go to arbora through :class:`axil.services.gateway_client.GatewayClient`
-(built on ``axil.services.gateway_routes``); nothing here imports ``meristem``, and
+(served operations, ``axil.services.operations``); nothing here imports ``meristem``, and
 no agent harness runs in-process.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 from typing import Any
 
 from axil.services.assistant import NoAnswer
+from axil.services.operations import ArboraError, failure
 
+FIGURE_READS = 4
 logger = logging.getLogger("axil.backend")
 
 
@@ -59,29 +62,15 @@ class BackendAdapter:
         return Path(platformdirs.user_log_path("axil", "knuckles-team"))
 
     # ── Knowledge Graph query ────────────────────────────────────────
-    async def run_graph_query(self, query_text: str) -> Any:
-        """Execute a read-only Cypher/graph query and return its result rows.
+    async def run_graph_query(self, query_text: str) -> list[Any]:
+        """Run one UQL text through ``query.uql`` and return its rows.
 
-        Goes through the gateway's ``/api/graph/query`` action twin — the REST
-        side of the ``graph_query`` MCP tool — like every other backend read in
-        this facade.
-
-        It previously did ``from meristem.graph import run_graph_query``,
-        a symbol that does not exist in ``meristem.graph`` (which exports
-        ``run_graph`` / ``run_graph_stream`` / ``validate_graph`` / builder
-        helpers). The ``ImportError`` was caught and logged at DEBUG, so both
-        callers — the Graph Explorer and the temporal-graph panel — silently
-        fell through to their local simulators on *every* run and never once
-        displayed real graph data.
-
-        Returns the result rows, or ``None`` when the gateway is unreachable or
-        the query produced none (callers fall back to a local simulator then).
+        Raises with the served reason when the query did not run.
         """
         result = await self._gateway().graph_query(query_text)
-        if not isinstance(result, dict) or "error" in result:
-            return None
-        rows = result.get("evidence_spans")
-        return rows if isinstance(rows, list) and rows else None
+        if "error" in result:
+            raise ArboraError(result["error"])
+        return result["rows"]
 
     # ── Agent workflow execution ─────────────────────────────────────
     async def run_agent_workflow(
@@ -100,37 +89,24 @@ class BackendAdapter:
             raise NoAnswer(reason or "arbora produced no workflow output")
         return result
 
-    # ── Gateway service dashboard ────────────────────────────────────
-    async def load_service_layout(self, client: Any) -> dict:
-        """Read layout through the existing served gateway transport."""
-        return await client.dashboard_layout()
-
-    async def fetch_service_widget_data(self, client: Any) -> dict:
-        """Project served widget values into the existing card presentation."""
-        data = await client.dashboard_data()
-        return {
-            service_id: {
-                "status": widget["status"],
-                "fields": [
-                    {"label": label, "value": str(value)}
-                    for label, value in widget.get("fields", {}).items()
-                ],
-                "error": widget.get("error"),
-            }
-            for service_id, widget in data.items()
-        }
-
+    # ── Service dashboard ────────────────────────────────────────────
     async def service_dashboard_snapshot(self) -> dict:
-        """Keep each refresh's HTTP pools on its worker loop and close on cancellation."""
-        from axil.services.gateway_client import GatewayClient
+        """One card per connector with its served state."""
+        return await self._gateway().dashboard.dashboard_snapshot()
 
-        client = GatewayClient(self._gateway_base_url)
-        try:
-            layout = await self.load_service_layout(client)
-            data = await self.fetch_service_widget_data(client)
-            return {"layout": layout, "data": data}
-        finally:
-            await client.aclose()
+    async def service_figures(self, names: list[str]) -> dict:
+        """The figures of the named cards, a few reads at a time."""
+        slots = asyncio.Semaphore(FIGURE_READS)
+        dashboard = self._gateway().dashboard
+
+        async def read(name: str) -> tuple[str, dict]:
+            async with slots:
+                try:
+                    return name, await dashboard.connector_figures(name)
+                except ArboraError as error:
+                    return name, failure(error)
+
+        return dict(await asyncio.gather(*(read(name) for name in names)))
 
 
 # Module-level singleton — UI code imports this directly.

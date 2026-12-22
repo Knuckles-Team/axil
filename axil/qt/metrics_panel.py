@@ -1,17 +1,7 @@
 #!/usr/bin/env python3
-"""CONCEPT:GB-GBOT.cockpit.metrics-status-cockpit — Engine Metrics & Status Cockpit.
-
-Surfaces the medulla engine observability + KV-cache surface in the
-desktop cockpit:
-
-  * **KV-cache stats** (``/api/graph/kvcache`` action=stats, backend KG-2.310) —
-    occupancy + dedup counters of the shared content-addressed KV-cache, shown
-    as KPI cards and refreshed on demand.
-  * **PromQL** (``/api/graph/promql``, backend KG-2.310) — run an instant PromQL
-    expression against the engine's metrics and render the result series.
-
-All gateway access goes through the shared SDK via the axil facade
-(ECO-4.37); network runs off the UI thread through the AgentBridgeWorker.
+"""CONCEPT:GB-GBOT.cockpit.metrics-status-cockpit
+Engine metrics and KV-cache view. Hidden: Arbora serves neither read
+(AXIL-CLIENT-R038).
 """
 
 from __future__ import annotations

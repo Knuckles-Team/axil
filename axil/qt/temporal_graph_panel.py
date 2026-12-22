@@ -37,8 +37,9 @@ from axil.qt.colors import (
 )
 from axil.qt.force_graph import ForceGraphWidget
 
-# Base query re-issued at each scrubber instant; the backend translates UQL.
-BASE_UQL = "MATCH (n) RETURN n LIMIT 200"
+# Base query re-issued at each scrubber instant, in UQL.
+BASE_UQL = "MATCH ()"
+_ROW_LIMIT = 200
 
 # Scrubber span: the last 30 days mapped onto a 0..100 slider.
 _WINDOW_DAYS = 30
@@ -46,16 +47,17 @@ _SLIDER_MAX = 100
 
 
 def with_as_of(query: str, iso_ts: str) -> str:
-    """Append the bi-temporal ``|> AS OF @<ts>`` operator to a UQL query.
+    """Append ``|> AS OF @<epoch seconds>`` and the row limit to a UQL query.
 
     Args:
         query: The base UQL query string.
         iso_ts: An ISO-8601 timestamp.
 
     Returns:
-        The query with the temporal operator appended.
+        The query with the temporal operator and the limit appended.
     """
-    return f"{query.strip()} |> AS OF @{iso_ts}"
+    instant = int(datetime.fromisoformat(iso_ts).timestamp())
+    return f"{query.strip()} |> AS OF @{instant} |> LIMIT {_ROW_LIMIT}"
 
 
 def slider_to_iso(pos: int, *, now: datetime | None = None) -> str:

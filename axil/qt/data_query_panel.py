@@ -1,20 +1,12 @@
 #!/usr/bin/env python3
-"""CONCEPT:GB-GBOT.cockpit.ask-data-nl-query — Ask-Data / NL→Query Cockpit.
+"""CONCEPT:GB-GBOT.cockpit.ask-data-nl-query
+Ask-Data cockpit: one question in plain words, answered by ``query.nl``.
 
-Surfaces the medulla natural-language query surface in the desktop
-cockpit: the user asks a data question in plain English and gets a synthesized
-answer plus the auditable query the engine generated, the result rows, and
-citations. Two modes map onto the two backend routes:
-
-  * **Ask Data** (``/api/graph/ask-data``, backend KG-2.308) — a DB-GPT-style
-    multi-step data-analysis agent that schema-links, generates a read-only
-    query, executes it, self-corrects on error, and synthesizes an answer.
-  * **NL → Query** (``/api/graph/nl-query``, backend KG-2.305) — a single-shot
-    NL→UQL/Cypher/SQL/SPARQL translation, optionally preview-only.
-
-All gateway access goes through the shared SDK via the axil facade
-(ECO-4.37); network runs off the UI thread through the AgentBridgeWorker.
+The panel shows the rows and the sources the engine names. The call runs off
+the UI thread through the AgentBridgeWorker.
 """
+
+import html
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -34,10 +26,7 @@ from PySide6.QtWidgets import (
 
 from axil.qt.colors import (
     ACCENT_DANGER,
-    ACCENT_INFO,
     ACCENT_PRIMARY,
-    ACCENT_SUCCESS,
-    ACCENT_WARNING,
     BG_PRIMARY,
     BORDER_COLOR,
     BUTTON_TEXT,
@@ -69,8 +58,7 @@ class DataQueryPanel(QWidget):
 
         subtitle = QLabel(
             "Ask the Knowledge Graph a question in plain English. The engine "
-            "generates an auditable read-only query (UQL/Cypher/SQL/SPARQL), runs "
-            "it, and synthesizes an answer with citations (backend KG-2.305/2.308)."
+            "plans a read-only query and returns its rows."
         )
         subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
@@ -84,6 +72,8 @@ class DataQueryPanel(QWidget):
             f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
         )
         input_row.addWidget(self.mode)
+        # Only the single question is served (AXIL-CLIENT-R038).
+        self.mode.setVisible(False)
 
         self.question_input = QLineEdit()
         self.question_input.setPlaceholderText(
@@ -118,8 +108,8 @@ class DataQueryPanel(QWidget):
             f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 12px; font-size: 12px;"
         )
         self.answer_view.setHtml(
-            f"<span style='color:{TEXT_MUTED};'>The synthesized answer, the generated "
-            "query, and citations will appear here.</span>"
+            f"<span style='color:{TEXT_MUTED};'>The row count and the sources "
+            "will appear here.</span>"
         )
         splitter.addWidget(self.answer_view)
 
@@ -139,12 +129,9 @@ class DataQueryPanel(QWidget):
             return
         self.btn_ask.setEnabled(False)
         self.status_lbl.setText("Querying the Knowledge Graph…")
-        single_shot = self.mode.currentIndex() == 1
 
         async def runner(progress_cb=None):
-            if single_shot:
-                return await self.gateway.nl_query(question)
-            return await self.gateway.ask_data(question)
+            return await self.gateway.nl_query(question)
 
         self.worker.run_agent_task(
             runner, on_finished=self._on_answer, on_error=self._on_error
@@ -154,27 +141,25 @@ class DataQueryPanel(QWidget):
         self.btn_ask.setEnabled(True)
         self.status_lbl.setText("❌ Query failed.")
         self.answer_view.setHtml(
-            f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>{message}</span>"
+            f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>"
+            f"{html.escape(message)}</span>"
         )
 
     @staticmethod
     def _build_answer_html(data: dict) -> str:
-        answer = data.get("answer") or data.get("result") or "(no answer synthesized)"
-        query = data.get("query") or data.get("generated_query") or ""
-        citations = data.get("citations") or []
-
-        html = [f"<div style='color:{TEXT_MAIN};'>{answer}</div>"]
-        if query:
-            html.append(
-                f"<br><b style='color:{ACCENT_INFO};'>Generated query</b>"
-                f"<pre style='color:{ACCENT_SUCCESS}; white-space:pre-wrap;'>{query}</pre>"
+        lines = [f"{len(data.get('rows') or [])} row(s)"]
+        if data.get("native_count") is not None:
+            lines.append(
+                f"{data['native_count']} from the graph, "
+                f"{data.get('virtual_count') or 0} from connected sources"
             )
-        if citations:
-            cites = "<br>".join(f"• {c}" for c in citations)
-            html.append(
-                f"<br><b style='color:{ACCENT_WARNING};'>Citations</b><br><span style='color:{TEXT_MUTED};'>{cites}</span>"
-            )
-        return "".join(html)
+        names = [str(s.get("connector")) for s in data.get("sources") or []]
+        if names:
+            lines.append("Sources: " + ", ".join(names))
+        return "<br>".join(
+            f"<span style='color:{TEXT_MAIN};'>{html.escape(line)}</span>"
+            for line in lines
+        )
 
     def _on_answer(self, data: dict):
         self.btn_ask.setEnabled(True)
@@ -183,7 +168,7 @@ class DataQueryPanel(QWidget):
             return
         self.status_lbl.setText("Done.")
         self.answer_view.setHtml(self._build_answer_html(data))
-        self._render_rows(data.get("rows") or data.get("results") or [])
+        self._render_rows(data.get("rows") or [])
 
     def _render_dict_rows(self, rows: list[dict]) -> None:
         columns = list(rows[0].keys())

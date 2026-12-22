@@ -1,61 +1,89 @@
-"""R006: no local approval authority.
+"""R006: no local approval authority, and nobody approves what is not shown."""
 
-A governed or mutating action is never authorized by the desktop process itself;
-the operator's explicit decision is always forwarded to Arbora's server-side
-approval endpoint, which performs the authoritative check.
-"""
-
-import asyncio
-from unittest.mock import AsyncMock
+from __future__ import annotations
 
 import pytest
 
+from axil.qt import fleet_cockpit
+from axil.qt.approval_dialog import ApprovalDialog, approval_text
 from axil.qt.fleet_cockpit import FleetCockpitPanel
+from tests.served import Served, SyncWorker, client_for, ok, refused
+
+pytestmark = [pytest.mark.unit, pytest.mark.spec("AXIL-CLIENT-R006")]
+
+_ALLOWED = {"allowed": True}
+_ITEM = {
+    "approval_id": "ap-1",
+    "plan_digest": "digest-1",
+    "call": {
+        "kind": "fleet",
+        "target": "mail-mcp",
+        "name": "send",
+        "arguments": {"to": "<b>x</b>", "...": 2},
+        "note": "Read this first.",
+    },
+    "decide": {"approve": _ALLOWED, "deny": _ALLOWED},
+}
 
 
-class _RecordingWorker:
-    """Captures the dispatched async callable instead of running it, so the test
-    can invoke it directly and inspect exactly what it awaits."""
-
-    def __init__(self):
-        self.last_task = None
-
-    def run_agent_task(self, async_func, on_finished=None, on_error=None, **_):
-        self.last_task = async_func
+def test_the_item_shows_the_call_its_note_and_the_count(qapp) -> None:
+    text = approval_text(_ITEM)
+    assert "mail-mcp" in text and "<b>x</b>" in text
+    assert "Note: Read this first." in text
+    assert "Arguments not shown: 2" in text
+    assert '"..."' not in text
 
 
-@pytest.mark.unit
-@pytest.mark.concept("GBOT-6.5")
-@pytest.mark.spec("AXIL-CLIENT-R006")
-def test_grant_forwards_to_gateway_approval_endpoint(qapp, monkeypatch):
-    worker = _RecordingWorker()
-    panel = FleetCockpitPanel(worker)
-    mock_grant = AsyncMock(return_value={"status": "granted"})
-    monkeypatch.setattr(panel.gateway, "grant_approval", mock_grant)
+@pytest.mark.parametrize(
+    ("item", "approve", "deny"),
+    [
+        (_ITEM, True, True),
+        ({**_ITEM, "call": None}, False, True),
+        (
+            {**_ITEM, "decide": {"approve": {"allowed": False, "reason": "own"}}},
+            False,
+            False,
+        ),
+    ],
+)
+def test_a_button_is_offered_only_when_allowed(qapp, item, approve, deny) -> None:
+    dialog = ApprovalDialog(item)
+    assert dialog.btn_approve.isHidden() is not approve
+    assert dialog.btn_deny.isHidden() is not deny
+    assert not dialog.btn_approve.isEnabled(), "a reason is required"
+    dialog.reason.setText("seen")
+    assert dialog.btn_approve.isEnabled() is approve
+    assert dialog.decision is None
 
-    panel._grant("approval-123")
 
-    assert panel.worker.last_task is not None, "grant did not dispatch a task"
-    result = asyncio.run(panel.worker.last_task())
+@pytest.mark.parametrize("answer", [ok({"item": {}}), refused(403, "SELF_APPROVAL")])
+def test_the_decision_carries_the_shown_digest(qapp, monkeypatch, answer) -> None:
+    served = Served(
+        fleet__status=[ok({"value": {}})] * 2,
+        agents__tasks__list=[ok({"value": {}})] * 2,
+        approvals__list=[ok({"items": []})] * 2,
+        approvals__get=[ok({"item": _ITEM})],
+        approvals__decide=[answer],
+    )
+    panel = FleetCockpitPanel(SyncWorker(), gateway=client_for(served))
 
-    mock_grant.assert_awaited_once_with("approval-123")
-    assert result == {"granted": "approval-123", "result": {"status": "granted"}}
-    panel.close()
+    class _Press(ApprovalDialog):
+        def exec(self) -> int:
+            self.reason.setText("seen")
+            self.btn_approve.click()
+            return int(ApprovalDialog.DialogCode.Accepted)
 
-
-@pytest.mark.unit
-@pytest.mark.concept("GBOT-6.5")
-@pytest.mark.spec("AXIL-CLIENT-R006")
-def test_grant_never_marks_authorized_without_the_round_trip(qapp, monkeypatch):
-    worker = _RecordingWorker()
-    panel = FleetCockpitPanel(worker)
-    mock_grant = AsyncMock(side_effect=RuntimeError("gateway unreachable"))
-    monkeypatch.setattr(panel.gateway, "grant_approval", mock_grant)
-
-    panel._grant("approval-456")
-
-    with pytest.raises(RuntimeError):
-        asyncio.run(panel.worker.last_task())
-
-    mock_grant.assert_awaited_once_with("approval-456")
+    monkeypatch.setattr(fleet_cockpit, "ApprovalDialog", _Press)
+    panel._review("ap-1")
+    sent = [body for op, body, _ in served.calls if op == "approvals.decide"]
+    assert sent == [
+        {
+            "approval_id": "ap-1",
+            "decision": "approved",
+            "plan_digest": "digest-1",
+            "reason": "seen",
+        }
+    ]
+    if answer[0] != 200:
+        assert "SELF_APPROVAL" in panel.status_lbl.text()
     panel.close()

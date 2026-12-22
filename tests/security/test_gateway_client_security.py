@@ -1,22 +1,11 @@
 from __future__ import annotations
 
 import asyncio
-import importlib.util
-from pathlib import Path
 
 import httpx
 import pytest
 
-_MODULE_PATH = (
-    Path(__file__).resolve().parents[2] / "axil" / "services" / "gateway_client.py"
-)
-_SPEC = importlib.util.spec_from_file_location(
-    "gateway_client_security_target", _MODULE_PATH
-)
-assert _SPEC is not None and _SPEC.loader is not None
-_MODULE = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_MODULE)
-GatewayClient = _MODULE.GatewayClient
+from axil.services.operations import OperationsClient, _bounded_body
 
 
 class _Stream(httpx.AsyncByteStream):
@@ -40,7 +29,7 @@ class _Stream(httpx.AsyncByteStream):
 @pytest.mark.spec("AXIL-CLIENT-R003")
 def test_gateway_rejects_unsafe_endpoint_configuration(url: str) -> None:
     with pytest.raises(ValueError):
-        GatewayClient(url)
+        OperationsClient(url)
 
 
 @pytest.mark.spec("AXIL-CLIENT-R003")
@@ -48,7 +37,7 @@ def test_gateway_bounded_body_rejects_stream_over_limit() -> None:
     response = httpx.Response(200, stream=_Stream([b"1234", b"5678"]))
 
     with pytest.raises(RuntimeError, match="size limit"):
-        asyncio.run(GatewayClient._bounded_body(response, limit=7))
+        asyncio.run(_bounded_body(response, limit=7))
 
 
 @pytest.mark.spec("AXIL-CLIENT-R003")
@@ -60,4 +49,4 @@ def test_gateway_bounded_body_rejects_declared_oversize() -> None:
     )
 
     with pytest.raises(RuntimeError, match="size limit"):
-        asyncio.run(GatewayClient._bounded_body(response, limit=8))
+        asyncio.run(_bounded_body(response, limit=8))

@@ -76,9 +76,8 @@ Operators can trigger actions, monitor running terminal inputs via the embedded 
 * **Zero-Trust Security Tool Guard**: Prompts native authorization dialogs to review arguments before executing dangerous mutations.
 * **Runnable Background Workers**: Utilizes thread pools (`QThreadPool`) to prevent GUI freezes during execution loops.
 * **Visual Trading Dashboard**: Snappy native C++ charting engine (`PySide6.QtCharts`) with OHLCV candlestick/line toggles, strategy indicator overlay crossovers (MACD/RSI), orderbook bids/asks depth volumes, and thread-safe crypto news feeds.
-* **Ask Data (NL→Query)**: Ask Medulla a question in plain English; the engine generates an auditable read-only query (UQL/Cypher/SQL/SPARQL), runs it, and synthesizes an answer with citations — over the gateway `/api/graph/ask-data` and `/api/graph/nl-query` routes.
-* **Engine Metrics & Status**: Query engine observability with PromQL (`/api/graph/promql`) and watch the shared content-addressed KV-cache occupancy (`/api/graph/kvcache`).
-* **Federated Search**: Fan one query across every registered external graph and rank the merged results (`/api/graph/federated-search`).
+* **Ask Data**: Ask a question in plain English; `query.nl` plans a read-only query and returns its rows.
+* **Federated Search**: One question over the graph and every admitted connected source.
 
 
 ---
@@ -150,7 +149,8 @@ Every variable the desktop or its gate scripts reads is documented below:
 | `TERM` | Terminal type for the embedded terminal emulator (terminal input) | `xterm-256color` |
 | `_MEIPASS` | PyInstaller temp directory for the bundled app context (bundled-runtime input) | *bootloader-set* |
 | `_MEIPASS2` | Secondary PyInstaller temp directory for the bundled app context (bundled-runtime input) | *bootloader-set* |
-| `AXIL_OPERATION_REGISTRY_PATH` | Optional path to an alternate installed generated operation registry | *installed registry* |
+| `ARBORA_URL` | Address of the Arbora server | *local server* |
+| `ARBORA_TOKEN` | Bearer token; empty for an Arbora without sign-in | *none* |
 | `AGENT_UTILITIES_ROOT` | Workspace root override for the agent-utilities gate | *workspace search* |
 | `AGENT_UTILITIES_PRIVACY_IDENTIFIERS` | Comma-separated sensitive-identifier override for the privacy gate | *ambient + git identity* |
 | `USER` | Account name read by the privacy gate (OS-set; falls back to the resolved OS user) | *OS user* |

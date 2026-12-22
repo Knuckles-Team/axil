@@ -6,14 +6,23 @@ import asyncio
 import concurrent.futures
 import json
 import threading
+import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, Slot
 
 from axil.services.gateway_client import GatewayClient
+from axil.services.operations import (
+    CONFIRMATION_REQUIRED,
+    ArboraError,
+    PlanRequest,
+    Refused,
+)
 
-OPS_PATH_PREFIX = "/api/v1/ops/"
+#: Decided only in the Fleet Supervisor, which shows what is being approved.
+_DECIDED_ELSEWHERE = frozenset({"approvals.decide"})
 TIMEOUT_SECONDS = 5.0
 DEFAULT_OPERATIONS_FILE = (
     Path(__file__).resolve().parent.parent
@@ -59,9 +68,7 @@ class _LoopThread:
 
 
 class CityBridge(QObject):
-    """Forward only listed city operations to the gateway; never log params or results."""
-
-    confirm_requested = Signal(str)
+    """Forward only listed city operations; never log params or results."""
 
     def __init__(
         self,
@@ -69,6 +76,8 @@ class CityBridge(QObject):
         operations: frozenset[str] | None = None,
         timeout: float = TIMEOUT_SECONDS,
         parent: QObject | None = None,
+        *,
+        ask: Callable[[PlanRequest], bool] | None = None,
     ) -> None:
         super().__init__(parent)
         self._gateway = gateway
@@ -76,6 +85,7 @@ class CityBridge(QObject):
             operations if operations is not None else load_listed_operations()
         )
         self._timeout = timeout
+        self._ask = ask
         self._loop: _LoopThread | None = None
 
     def _run(self, coro):
@@ -83,41 +93,47 @@ class CityBridge(QObject):
             self._loop = _LoopThread()
         return self._loop.run(coro, self._timeout)
 
+    def _call(self, op: str, params: dict[str, Any]) -> Any:
+        """One call; a held write is put to the person on this (the UI) thread."""
+        client = self._gateway.operations
+        key = uuid.uuid4().hex
+        try:
+            return self._run(client.send(op, params, key=key))
+        except Refused as held:
+            if held.code != CONFIRMATION_REQUIRED or self._ask is None:
+                raise
+            plan, body = self._run(client.plan_of(op, params, held, key=key))
+        shown = {k: v for k, v in body.items() if k != "require_plan"}
+        request = PlanRequest(
+            op=op,
+            effect=str(plan.details.get("effect") or "write"),
+            params=shown,
+            expires_at_ms=plan.details.get("expires_at_ms"),
+        )
+        if not self._ask(request):
+            raise Refused("CANCELLED", "not confirmed; nothing was changed")
+        return self._run(
+            client.send(op, body, key=key, plan_ref=str(plan.details["plan_ref"]))
+        )
+
     @Slot(str, str, result=str)
     def invoke(self, op: str, params_json: str) -> str:
         """Run one listed operation and return a JSON result or a typed error."""
         if op not in self._operations:
             return _error("REFUSED")
-        registry = self._gateway.operation_registry
+        if op in _DECIDED_ELSEWHERE:
+            return _error("REFUSED", "DECIDE_IN_FLEET_SUPERVISOR")
         try:
             params = json.loads(params_json) if params_json else {}
-            entry = registry.lookup(op) if registry is not None else None
-        except Exception:
-            return _error("UNAVAILABLE")
-        if entry is None or not isinstance(params, dict):
+        except ValueError:
+            params = None
+        if not isinstance(params, dict):
             return _error("UNAVAILABLE")
         try:
-            result = self._run(
-                self._gateway.invoke_operation(
-                    entry.operation,
-                    entry.digest,
-                    path=OPS_PATH_PREFIX + op,
-                    method=entry.method,
-                    payload=params,
-                )
-            )
+            return json.dumps(self._call(op, params))
         except TimeoutError:
             return _error("TIMEOUT")
-        except Exception:
+        except Refused as error:
+            return _error("REFUSED", error.code)
+        except ArboraError:
             return _error("UNAVAILABLE")
-        if isinstance(result, dict) and result.get("code") == "CLIENT_UNAVAILABLE":
-            return _error("UNAVAILABLE")
-        if isinstance(result, dict) and "error" in result:
-            code = result.get("code")
-            return _error("REFUSED", str(code) if code is not None else None)
-        return json.dumps(result)
-
-    @Slot(str)
-    def confirm(self, payload_json: str) -> None:
-        """Receive the page's confirm event and hand it to the widget."""
-        self.confirm_requested.emit(payload_json)

@@ -100,6 +100,7 @@ def failure(error: ArboraError) -> dict[str, Any]:
     value: dict[str, Any] = {"error": str(error), "code": error.code}
     if isinstance(error, Refused):
         value["refused"] = True
+        value["reason"] = error.reason
     elif isinstance(error, Unreachable):
         value["offline"] = True
     return value
@@ -140,13 +141,24 @@ def _new_key() -> str:
     return uuid.uuid4().hex
 
 
-async def _bounded_body(response: httpx.Response) -> bytes:
+async def _bounded_body(
+    response: httpx.Response, *, limit: int = MAX_RESPONSE_BYTES
+) -> bytes:
+    declared = response.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > limit:
+        raise Unreachable("the answer of arbora exceeded its size limit")
     body = bytearray()
     async for chunk in response.aiter_bytes():
         body.extend(chunk)
-        if len(body) > MAX_RESPONSE_BYTES:
+        if len(body) > limit:
             raise Unreachable("the answer of arbora exceeded its size limit")
     return bytes(body)
+
+
+def value_of(result: Any) -> dict[str, Any]:
+    """The mapping inside a ``{"value": ...}`` result, or an empty one."""
+    value = result.get("value") if isinstance(result, Mapping) else None
+    return dict(value) if isinstance(value, Mapping) else {}
 
 
 def _refusal(status: int, error: Mapping[str, Any]) -> Refused:
@@ -208,8 +220,11 @@ class OperationsClient:
         write: bool = False,
         idempotency_key: str | None = None,
         timeout: float | None = None,
+        ask: bool = True,
     ) -> Any:
         """Run one operation and return its result.
+
+        ``ask=False`` is for background reads, which never open a dialog.
 
         Raises :class:`Refused`, :class:`Unreachable` or :class:`Cancelled`.
         """
@@ -218,7 +233,7 @@ class OperationsClient:
         try:
             return await self.send(op, body, key=key, timeout=timeout)
         except Refused as held:
-            confirm = self._confirm or _default_confirmer
+            confirm = (self._confirm or _default_confirmer) if ask else None
             if held.code != CONFIRMATION_REQUIRED or confirm is None:
                 raise
             key = key or _new_key()
