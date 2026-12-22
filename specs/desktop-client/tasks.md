@@ -160,3 +160,28 @@ Notes from the previous task list, kept as context. The lines above are authorit
 - [ ] T097 [US1] AXIL-CLIENT-R030.5 Deliver DetachedIdeWindow and the detach handler in `axil/qt/ide_widget.py`, bound to `tests/test_ide_windows.py::test_detach_opens_one_window_per_panel_and_returns_on_close`.
 - [ ] T098 [US1] AXIL-CLIENT-R030.6 Deliver `scripts/vendor_ide.py`, the hatch hook extension and the load-time verify, bound to `tests/test_ide_vendor.py::test_vendor_unpacks_the_embed_and_refuses_a_bad_digest`.
 - [ ] T099 [US1] AXIL-CLIENT-R030.7 Deliver the IDE panel acceptance journey in `tests/test_ide_acceptance.py` with its fixtures, bound to `tests/test_ide_acceptance.py::test_ide_panel_journey_reads_through_the_gateway_and_exposes_no_credential`.
+- [ ] T103 [US1] AXIL-CLIENT-R031 Check the stand-ins.
+  - Files: new: `tests/test_answer_stand_ins.py`.
+  - Outcome: The test must read every stand-in and fail on a planted wrong field.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_answer_stand_ins.py::test_every_stand_in_fits_its_schema -q`.
+- [ ] T104 [US1] AXIL-CLIENT-R032 Show the running agents.
+  - Files: new: `axil/qt/running_agents_panel.py`, new: `axil/services/gateway_running_agents_facade.py`, new: `tests/test_running_agents_panel.py`.
+  - Outcome: The test must show three agents, use each control once, and show an empty fleet, a refusal and a gateway that does not answer.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_running_agents_panel.py::test_every_agent_is_shown_once_and_controlled_by_one_call -q`.
+- [ ] T105 [US1] AXIL-CLIENT-R033 Show the live sessions.
+  - Files: new: `axil/qt/live_sessions_panel.py`, new: `tests/test_live_sessions_panel.py`.
+  - Outcome: The test must show two sessions, end one, end all, and show a provider that does not answer.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_live_sessions_panel.py::test_every_live_session_is_shown_and_can_be_ended -q`.
+- [ ] T106 [US1] AXIL-CLIENT-R033.1 Mark the next action.
+  - Files: new: `axil/qt/action_mark.py`, new: `tests/test_action_mark.py`.
+  - Outcome: The test must show the mark before each of two actions and end the session by the key.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/test_action_mark.py::test_the_mark_comes_before_the_action -q`.
+- [ ] T107 [US1] AXIL-CLIENT-R034 Speak an instruction.
+  - Files: new: `axil/qt/push_to_talk.py`, new: `tests/test_push_to_talk.py`.
+  - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
+  - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
+  - Accept: `pytest tests/test_push_to_talk.py::test_one_hold_sends_one_message -q`.

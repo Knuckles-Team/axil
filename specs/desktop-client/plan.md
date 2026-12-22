@@ -360,3 +360,4 @@ Reach of a loopback child is decided. Arbora never dials a client machine. The c
 Embed events are decided. The package relays `arbora-ide:<event>` and sets `window.arboraIde` (`IDE-PACKAGE-R001.4`, `IDE-EDITOR-R001.8`).
 
 Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
+- Seam: running agents and live sessions: `ARBORA-CAPACITY-R755`, `ARBORA-CAPACITY-R756`, `ARBORA-FLEET-R140.8`, `ARBORA-FLEET-R140.9`. Contract: [running-agents-and-sessions.md](contracts/running-agents-and-sessions.md).
