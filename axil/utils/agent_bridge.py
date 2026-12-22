@@ -1,10 +1,19 @@
 import asyncio
+import inspect
 from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
 from axil.services.operations import ArboraError
+
+
+def _takes_progress(func: Callable[..., Any]) -> bool:
+    """Whether ``func`` can receive the ``progress_cb`` keyword."""
+    parameters = inspect.signature(func).parameters
+    return "progress_cb" in parameters or any(
+        p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()
+    )
 
 
 class AgentBridgeSignals(QObject):
@@ -33,7 +42,7 @@ class AgentRunnable(QRunnable):
         asyncio.set_event_loop(loop)
         try:
             # Inject the progress signal emitter as progress_cb keyword argument if needed
-            if "progress_cb" not in self.kwargs:
+            if "progress_cb" not in self.kwargs and _takes_progress(self.async_func):
                 self.kwargs["progress_cb"] = self.signals.progress.emit
             # Execute async operation
             result = loop.run_until_complete(self.async_func(*self.args, **self.kwargs))

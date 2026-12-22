@@ -64,3 +64,18 @@ def test_agent_bridge_worker_reports_failure_only_through_error_signal(qapp, qtb
     kinds = [e[0] for e in events]
     assert "error" in kinds
     assert "finished" not in kinds
+
+
+@pytest.mark.spec("AXIL-CLIENT-R004.1")
+@pytest.mark.unit
+def test_a_task_without_a_progress_parameter_still_runs(qapp, qtbot):
+    worker = AgentBridgeWorker()
+    events = []
+
+    async def plain_task():
+        return {"rows": 1}
+
+    worker.run_agent_task(plain_task, on_finished=events.append)
+
+    qtbot.waitUntil(lambda: bool(events), timeout=5000)
+    assert events == [{"rows": 1}]
