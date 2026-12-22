@@ -123,3 +123,33 @@ Notes from the previous task list, kept as context. The lines above are authorit
 - [ ] T090 [US1] AXIL-CLIENT-R025.1 Deliver the gallery served read: GalleryFacade and its projection in axil/services/gateway_gallery_facade.py plus the client.gallery attribute, bound to tests/test_gallery_facade.py::test_the_facade_projects_entries_and_folds_refusals_into_its_markers.
 - [ ] T091 [US1] AXIL-CLIENT-R025.2 Deliver the grid-snap contract implementation: GridSnapItem, GridSnapPlacement, GridSnapError and assign_grid_snap in axil/utils/grid_snap.py, bound to tests/test_grid_snap.py::test_assignment_is_a_deterministic_bijection_with_consecutive_twins_and_typed_refusals.
 - [ ] T092 [US1] AXIL-CLIENT-R025.3 Deliver the gallery panel and its wiring: EmbeddingGalleryPanel in axil/qt/embedding_gallery_panel.py with zoom, hover detail and open on click, and the entry-21 wiring in axil/axil.py and axil/qt/layout_setup.py, bound to tests/test_embedding_gallery_panel.py::test_the_panel_renders_the_grid_and_its_honest_states.
+- [ ] T093 [US1] AXIL-CLIENT-R026 The approvals list says when nobody can approve a request, and how to fix it.
+  - Files: new: `axil/services/gateway_approvals_facade.py`, `axil/services/gateway_client.py`, `axil/qt/fleet_cockpit.py`, new: `tests/test_approver_gap_panel.py`.
+  - Wire: reads `approver_gap: {needed, possible, groups, notice}` of `approvals.list`, and asks with `without_approver` when the caller holds `identity:read`. Wire change: no.
+  - Machine: n/a: the row holds no state.
+  - Storage: n/a: nothing is stored.
+  - Semantics: the notice is plain text and is never read as markup; a request with a gap is sorted before the others.
+  - Limits: the notice has at most 500 characters; a longer one is cut and marked as cut.
+  - Security: the client decides nothing: the producer filters the list and removes the params.
+  - Out of scope: adding a person to a group (the user management page) and the approval itself.
+  - Accept: `uv run pytest tests/test_approver_gap_panel.py`.
+- [ ] T094 [US1] AXIL-CLIENT-R027 The only person of a new system is asked once whether they approve every kind themselves.
+  - Files: new: `axil/qt/owner_approver_dialog.py`, new: `axil/services/gateway_owner_approvers_facade.py`, `axil/services/gateway_client.py`, `axil/axil.py`, new: `tests/test_owner_approver_dialog.py`.
+  - Wire: `identity.owner_approvers.get`, `approvals.reauth` and `identity.owner_approvers.choose` with `{choice, list_digest}`. Wire change: no.
+  - Refusal triggers: the four codes come from the producer and are shown with its message; the client adds no code.
+  - Machine: the state is the producer's; the client holds only whether the question is open.
+  - Storage: n/a: nothing is stored, also not that the question was closed.
+  - Semantics: one answer in flight at a time; the digest sent is the one of the list on the screen.
+  - Limits: the question shows up to 64 groups and scrolls.
+  - Security: the second factor is checked by the producer; the client never claims it; a session of an agent never gets the question.
+  - Out of scope: the membership of more people and the text of the question (ARBORA-IDENTITY-R034).
+  - Accept: `uv run pytest tests/test_owner_approver_dialog.py`.
+- [ ] T095 [US1] AXIL-CLIENT-R028 Sign-in shows what waits after an upgrade or a recovery.
+  - Files: new: `axil/qt/sign_in_notices.py`, new: `axil/services/gateway_notices_facade.py`, `axil/services/gateway_client.py`, `axil/axil.py`, new: `tests/test_sign_in_notices.py`.
+  - Wire: reads `governed.kinds.pending` and the session field `security_notice`. Wire change: no.
+  - Machine: n/a: the client holds only whether the second notice is closed for this session.
+  - Storage: n/a: nothing is stored.
+  - Limits: each sentence has at most 500 characters; a longer one is cut and marked as cut.
+  - Security: plain text, never read as markup; the client decides nothing.
+  - Out of scope: the texts and the request (arbora).
+  - Accept: `uv run pytest tests/test_sign_in_notices.py`.
