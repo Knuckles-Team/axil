@@ -4,6 +4,8 @@ from typing import Any
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
+from axil.services.operations import ArboraError
+
 
 class AgentBridgeSignals(QObject):
     """Signals for reporting agent run outcomes to the main UI thread."""
@@ -39,6 +41,8 @@ class AgentRunnable(QRunnable):
                 self.signals.finished.emit(result)
             else:
                 self.signals.finished.emit({"status": "success", "result": str(result)})
+        except ArboraError as exc:
+            self.signals.error.emit(str(exc))
         except Exception as exc:
             self.signals.error.emit(f"Agent task failed ({type(exc).__name__})")
         finally:

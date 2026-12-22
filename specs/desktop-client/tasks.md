@@ -185,3 +185,18 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
   - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
   - Accept: `pytest tests/test_push_to_talk.py::test_one_hold_sends_one_message -q`.
+- [ ] T108 [US1] AXIL-CLIENT-R035 Call served operations.
+  - Files: new: `axil/services/operations.py`, new: `tests/test_served_operations.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: UNAVAILABLE.
+  - Accept: `pytest tests/test_served_operations.py::test_a_refusal_keeps_the_served_code_and_reason -q`.
+- [ ] T109 [US1] AXIL-CLIENT-R036 Ask before a held write.
+  - Files: new: `axil/qt/confirm_dialog.py`, `tests/test_served_operations.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: CANCELLED.
+  - Accept: `pytest tests/test_served_operations.py::test_a_no_sends_nothing_more -q`.
+- [ ] T110 [US1] AXIL-CLIENT-R037 Answer a chat message.
+  - Files: new: `axil/services/assistant.py`, new: `tests/test_assistant_chat.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: NO_ANSWER.
+  - Accept: `pytest tests/test_assistant_chat.py::test_a_message_runs_an_agent_and_returns_its_reply -q`.

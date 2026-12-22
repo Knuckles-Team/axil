@@ -169,7 +169,7 @@ def test_run_specialist_reports_the_failure_when_the_workflow_raises(
     panel.execution_failed.connect(lambda name, trace: failures.append((name, trace)))
     panel.execution_finished.connect(lambda name, res: finishes.append((name, res)))
 
-    async def offline_workflow(query, progress_cb=None):
+    async def offline_workflow(query, progress_cb=None, **_):
         raise RuntimeError("arbora produced no workflow output")
 
     monkeypatch.setattr(

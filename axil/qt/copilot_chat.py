@@ -3,12 +3,13 @@ Copilot chat behavior for the Axil window.
 
 The window builds the chat pane (via :meth:`_setup_copilot_chat`) and this
 mixin supplies the chat behavior: slash-command autocomplete, message
-dispatch and the streamed master-copilot request. All gateway calls run off
+dispatch and the assistant request. All gateway calls run off
 the UI thread through the shared :class:`AgentBridgeWorker`.
 """
 
 from __future__ import annotations
 
+import html
 from typing import Any
 
 from PySide6.QtCore import Qt
@@ -101,13 +102,18 @@ class CopilotChatMixin:
     def send_chat_message(self):
         """
         CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
-        Execute master copilot query with prompt injection scan and secure guard confirmations.
+        Send one chat message or command; /clear starts a new conversation.
         """
         query = self.chat_input.text().strip()
         if not query:
             return
 
         self.chat_input.clear()
+        if query == "/clear":
+            self.gateway.copilot.new_conversation()
+            self.chat_log.clear()
+            self.chat_log.append("🧹 Chat log cleared; a new conversation starts.")
+            return
         self.chat_log.append(f"\n👤 You: {query}")
 
         self._execute_copilot_request(query)
@@ -125,15 +131,14 @@ class CopilotChatMixin:
 
         def on_done(res):
             ans = res.get("result", str(res))
-            self.chat_log.append(f"🤖 Copilot: {ans}")
+            # Served text is shown as text, never as markup.
+            self.chat_log.append(
+                "<span style='white-space: pre-wrap'>"
+                f"🤖 Copilot: {html.escape(str(ans))}</span>"
+            )
             mermaid = res.get("mermaid")
             if isinstance(mermaid, str):
                 self.graph_display.setText(mermaid)
-
-            for action_dict in res.get("client_actions", []):
-                if action_dict.get("action") == "clear_chat":
-                    self.chat_log.clear()
-                    self.chat_log.append("🧹 Chat log cleared via slash command.")
 
         def on_fail(err):
             self.chat_log.append(f"❌ Error: {err}")

@@ -58,6 +58,11 @@ def _client(error: Exception) -> GatewayClient:
     client = GatewayClient("http://localhost:8000", allow_insecure_http=True)
     client._sdk = _FailingTransport(error)  # type: ignore[assignment]
     client._direct_http = _FailingTransport(error)  # type: ignore[assignment]
+
+    def _fail(request: httpx.Request) -> httpx.Response:
+        raise error
+
+    client.operations.transport = httpx.MockTransport(_fail)
     return client
 
 

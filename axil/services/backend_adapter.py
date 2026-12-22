@@ -16,6 +16,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from axil.services.assistant import NoAnswer
+
 logger = logging.getLogger("axil.backend")
 
 
@@ -27,7 +29,7 @@ class BackendAdapter:
     backend import error escape into UI code.
     """
 
-    def __init__(self, gateway_base_url: str = "http://localhost:8000") -> None:
+    def __init__(self, gateway_base_url: str | None = None) -> None:
         self._gateway_base_url = gateway_base_url
         self._gateway_client: Any = None
 
@@ -82,19 +84,20 @@ class BackendAdapter:
         return rows if isinstance(rows, list) and rows else None
 
     # ── Agent workflow execution ─────────────────────────────────────
-    async def run_agent_workflow(self, query: str, progress_cb: Any = None) -> Any:
-        """Run an agent workflow on arbora and return its result.
+    async def run_agent_workflow(
+        self, query: str, progress_cb: Any = None, *, agent_name: str | None = None
+    ) -> Any:
+        """Run one agent through ``agents.run`` and return its reply.
 
-        Axil is a client of arbora: the request is sent to the served
-        ``/stream`` operation through the gateway client, never executed
-        in-process. Raises when arbora is unreachable or produced no output;
-        callers report that failure to the operator and never fabricate a
-        success result in its place.
+        Raises with the served reason when arbora gave no reply; callers report
+        that failure and never put a success result in its place.
         """
-        result = await self._gateway().stream_copilot_query(query, progress_cb)
-        text = result.get("result", "") if isinstance(result, dict) else ""
-        if not text or text.startswith("\u274c"):
-            raise RuntimeError("arbora produced no workflow output")
+        result = await self._gateway().stream_copilot_query(
+            query, progress_cb, agent_name=agent_name
+        )
+        if not isinstance(result, dict) or "error" in result:
+            reason = result.get("error") if isinstance(result, dict) else None
+            raise NoAnswer(reason or "arbora produced no workflow output")
         return result
 
     # ── Gateway service dashboard ────────────────────────────────────

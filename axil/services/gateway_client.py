@@ -8,8 +8,8 @@ method swallows transport errors and returns a safe default so the Qt
 event loop never sees an exception from a missing gateway.
 
 The route families live in their own modules:
-:class:`axil.services.gateway_routes.GatewayRoutes` (agent, copilot, and
-fleet routes plus the ``/stream`` channel),
+:class:`axil.services.gateway_routes.GatewayRoutes`
+(fleet routes), :mod:`axil.services.operations` (the served operations),
 :class:`axil.services.gateway_observation.ObservabilityRoutes` (usage and
 cost), and one facade class per family in the
 ``gateway_*_facade`` modules. :class:`GatewayClient` keeps the endpoint
@@ -22,6 +22,7 @@ namespaces.
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 import httpx
@@ -51,6 +52,7 @@ from axil.services.gateway_usage_facade import UsageFacade
 from axil.services.gateway_voice_facade import VoiceFacade
 from axil.services.gateway_world_facade import WorldFacade
 from axil.services.operation_registry import OperationRegistry, OperationRegistryError
+from axil.services.operations import OperationsClient
 
 logger = logging.getLogger("axil.gateway")
 
@@ -71,6 +73,7 @@ class GatewayClient:
         "fetch_autocomplete_suggestions": "copilot",
         "execute_slash_command": "copilot",
         "stream_copilot_query": "copilot",
+        "new_conversation": "copilot",
         "fetch_fleet_topology": "fleet",
         "fetch_fleet_approvals": "fleet",
         "grant_approval": "fleet",
@@ -96,11 +99,12 @@ class GatewayClient:
 
     def __init__(
         self,
-        base_url: str = DEFAULT_BASE_URL,
+        base_url: str | None = None,
         *,
         allow_insecure_http: bool = False,
         operation_registry: OperationRegistry | None = None,
     ):
+        base_url = base_url or os.environ.get("ARBORA_URL") or DEFAULT_BASE_URL
         if endpoint_is_invalid(base_url):
             raise ValueError("Gateway endpoint is invalid")
         if plaintext_requires_optin(base_url, allow_insecure_http):
@@ -111,6 +115,9 @@ class GatewayClient:
         # the same immutable view into its gateway client. Direct test/utility
         # clients may omit it until they opt into a registered operation call.
         self.operation_registry = operation_registry
+        self.operations = OperationsClient(
+            self.base_url, allow_insecure_http=allow_insecure_http
+        )
         # One pooled SDK client for the app's lifetime (desktop singleton).
         self._sdk = GatewayRoutes(self.base_url, timeout=15.0, verify=tls_verify())
         self._obs = ObservabilityRoutes(

@@ -1,4 +1,4 @@
-"""Typed access to the Arbora gateway's REST routes and its ``/stream`` channel.
+"""Typed access to the Arbora gateway's REST routes .
 
 Arbora 0.1.2 no longer publishes a hand-written gateway client (its generated
 operation client replaced it), so Axil keeps the few route calls its
@@ -7,16 +7,13 @@ empty value when the gateway answers with an unexpected shape. Transport and
 HTTP errors raise; :class:`axil.services.gateway_client.GatewayClient`
 catches them and returns typed offline results to the UI.
 
-The shared transport lives in :class:`GatewayHttp`; the agent, copilot, and
-fleet routes the cockpit uses directly live in :class:`GatewayRoutes`, and
+The shared transport lives in :class:`GatewayHttp`; the fleet routes the cockpit uses directly live in :class:`GatewayRoutes`, and
 the observability routes live in
 :class:`axil.services.gateway_observation.ObservabilityRoutes`.
 """
 
 from __future__ import annotations
 
-import json
-from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -88,29 +85,7 @@ class GatewayHttp:
 
 
 class GatewayRoutes(GatewayHttp):
-    """Agent, copilot, and fleet routes plus the ``/stream`` SSE channel."""
-
-    async def list_agents(self) -> list[dict[str, Any]]:
-        body = await self._get("/api/enhanced/agents")
-        if isinstance(body, dict) and body.get("status") == "ok":
-            return list(body.get("agents", []))
-        return []
-
-    async def maintenance_status(self) -> dict[str, Any]:
-        return self._as_dict(await self._get("/api/enhanced/maintenance/status"))
-
-    async def autocomplete(self, query: str) -> list[str]:
-        body = await self._get("/api/enhanced/commands/autocomplete", {"query": query})
-        return list(body.get("suggestions", [])) if isinstance(body, dict) else []
-
-    async def execute_command(self, command: str) -> dict[str, Any]:
-        body = await self._post("/api/enhanced/commands/execute", {"command": command})
-        if not isinstance(body, dict):
-            return {"result": ""}
-        return {
-            "result": body.get("response_markdown", ""),
-            "client_actions": body.get("client_actions", []),
-        }
+    """Fleet routes and the served world queries."""
 
     async def fleet_topology(self) -> dict[str, Any]:
         return self._as_dict(await self._get("/api/fleet/topology"))
@@ -157,27 +132,3 @@ class GatewayRoutes(GatewayHttp):
             raise WorldQueryRefused(code, str(reason))
         result = self._as_dict(body.get("result"))
         return self._as_dict(result.get("value"))
-
-    async def stream(
-        self,
-        query: str,
-        *,
-        mode: str = "ask",
-        topology: str = "basic",
-        timeout: float = 120.0,
-    ) -> AsyncIterator[dict[str, Any]]:
-        """Stream an agent run over ``/stream``, yielding each parsed SSE event."""
-        async with self._http.stream(
-            "POST",
-            "/stream",
-            json={"query": query, "mode": mode, "topology": topology},
-            timeout=timeout,
-        ) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if not line.startswith("data: "):
-                    continue
-                try:
-                    yield json.loads(line[6:])
-                except json.JSONDecodeError:
-                    continue
