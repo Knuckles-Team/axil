@@ -167,8 +167,7 @@ trace.txt
 .pytest_tmp/
 .hypothesis/
 
-# CI-materialized shared Pages theme checkout (see pages_pipeline.yml); never tracked.
-.pipeline-theme/
+# CI checkout of the shared pipelines sources; never tracked.
 .pipeline-contract/
 
 # Shared repository hygiene requirements
