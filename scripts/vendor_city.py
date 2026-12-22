@@ -48,6 +48,16 @@ def integrity_of(path: Path) -> str:
     return "sha512-" + base64.b64encode(digest).decode("ascii")
 
 
+def _pack_entry(stdout: str) -> dict:
+    """Return the one package entry of ``npm pack --json``.
+
+    npm 11 and older print a list of entries; npm 12 prints an object keyed by package name.
+    """
+    packed = json.loads(stdout)
+    entries = list(packed.values()) if isinstance(packed, dict) else packed
+    return entries[0]
+
+
 def _run(run: Callable[..., subprocess.CompletedProcess], cmd: list[str], cwd: Path):
     result = run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
     if result.returncode != 0:
@@ -66,7 +76,7 @@ def vendor(
         work = Path(tmp)
         packed = _run(run, ["npm", "pack", f"{PACKAGE}@{version}", "--json"], work)
         try:
-            meta = json.loads(packed.stdout)[0]
+            meta = _pack_entry(packed.stdout)
             tarball = work / meta["filename"]
             expected = meta["integrity"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
