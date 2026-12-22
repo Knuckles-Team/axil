@@ -34,18 +34,18 @@ def _tarball(path: Path) -> None:
             archive.addfile(info, io.BytesIO(data))
 
 
-def _runner(integrity_override: str | None = None, kit_code: int = 0):
+def _runner(
+    integrity_override: str | None = None, kit_code: int = 0, keyed: bool = False
+):
     def run(cmd, cwd, **_kwargs):
         if cmd[0] == "npm":
             tarball = Path(cwd) / "city.tgz"
             _tarball(tarball)
-            meta = [
-                {
-                    "filename": tarball.name,
-                    "integrity": integrity_override
-                    or vendor_city.integrity_of(tarball),
-                }
-            ]
+            entry = {
+                "filename": tarball.name,
+                "integrity": integrity_override or vendor_city.integrity_of(tarball),
+            }
+            meta = {vendor_city.PACKAGE: entry} if keyed else [entry]
             return subprocess.CompletedProcess(cmd, 0, json.dumps(meta), "")
         out = Path(cmd[cmd.index("--out") + 1])
         if kit_code == 0:
@@ -79,6 +79,28 @@ def test_vendor_unpacks_the_embed_and_refuses_a_bad_digest(tmp_path):
     with pytest.raises(vendor_city.VendorError, match="kit"):
         vendor_city.vendor(root, run=_runner(kit_code=3))
     assert not (root / "axil" / "web" / "city").exists()
+
+
+@pytest.mark.spec("AXIL-CLIENT-R022.1")
+def test_vendor_reads_the_npm_12_output_keyed_by_package_name(tmp_path):
+    root = _root(tmp_path)
+    target = vendor_city.vendor(root, run=_runner(keyed=True))
+    assert (target / "embed" / "index.html").is_file()
+
+    with pytest.raises(vendor_city.VendorError, match="integrity check failed"):
+        vendor_city.vendor(
+            root, run=_runner(integrity_override="sha512-AAAA", keyed=True)
+        )
+
+
+@pytest.mark.parametrize("stdout", ["", "[]", "{}", '{"error": {"code": "E404"}}'])
+@pytest.mark.spec("AXIL-CLIENT-R022.1")
+def test_vendor_refuses_npm_output_without_an_integrity_value(tmp_path, stdout):
+    def run(cmd, **_kwargs):
+        return subprocess.CompletedProcess(cmd, 0, stdout, "")
+
+    with pytest.raises(vendor_city.VendorError, match="no tarball integrity value"):
+        vendor_city.vendor(_root(tmp_path), run=run)
 
 
 @pytest.mark.spec("AXIL-CLIENT-R022.1")
