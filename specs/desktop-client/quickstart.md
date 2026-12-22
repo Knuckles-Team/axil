@@ -25,3 +25,11 @@ QT_QPA_PLATFORM=offscreen uv run pytest tests/test_run_view.py
 ```
 
 Expected once built: a served fixture renders summary, configuration, context, cost and an available plan.
+
+## Native IDE panel (R030.1 to R030.7, planned)
+
+```bash
+QT_QPA_PLATFORM=offscreen uv run pytest tests/test_ide_view.py tests/test_ide_bridge.py tests/test_ide_local_host.py tests/test_ide_desktop.py tests/test_ide_windows.py tests/test_ide_vendor.py tests/test_ide_acceptance.py
+```
+
+Expected once built: the panel loads the verified embed lazily and refuses unlisted operations. The page sees no credential. Quit stops the loopback child.

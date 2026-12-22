@@ -153,3 +153,10 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Security: plain text, never read as markup; the client decides nothing.
   - Out of scope: the texts and the request (arbora).
   - Accept: `uv run pytest tests/test_sign_in_notices.py`.
+- [ ] T100 [US1] AXIL-CLIENT-R030.1 Deliver IdeWidget in `axil/qt/ide_widget.py` with entry 22 wiring, bound to `tests/test_ide_view.py::test_ide_widget_injects_the_host_without_a_token_and_loads_lazily`.
+- [ ] T101 [US1] AXIL-CLIENT-R030.2 Deliver IdeBridge in `axil/qt/ide_bridge.py` and GatewayClient.channel_request, bound to `tests/test_ide_bridge.py::test_bridge_refuses_unlisted_ops_relays_channels_and_never_exposes_a_credential`.
+- [ ] T102 [US1] AXIL-CLIENT-R030.3 Deliver LocalWorkspaceHost in `axil/services/ide_local_host.py` with launch, stop and the quit wiring, bound to `tests/test_ide_local_host.py::test_local_host_starts_one_loopback_child_and_stops_it_on_quit`.
+- [ ] T096 [US1] AXIL-CLIENT-R030.4 Deliver the folder, recent, shortcut and notification behaviour in `axil/qt/ide_widget.py`, bound to `tests/test_ide_desktop.py::test_open_folder_recent_shortcuts_and_notifications`.
+- [ ] T097 [US1] AXIL-CLIENT-R030.5 Deliver DetachedIdeWindow and the detach handler in `axil/qt/ide_widget.py`, bound to `tests/test_ide_windows.py::test_detach_opens_one_window_per_panel_and_returns_on_close`.
+- [ ] T098 [US1] AXIL-CLIENT-R030.6 Deliver `scripts/vendor_ide.py`, the hatch hook extension and the load-time verify, bound to `tests/test_ide_vendor.py::test_vendor_unpacks_the_embed_and_refuses_a_bad_digest`.
+- [ ] T099 [US1] AXIL-CLIENT-R030.7 Deliver the IDE panel acceptance journey in `tests/test_ide_acceptance.py` with its fixtures, bound to `tests/test_ide_acceptance.py::test_ide_panel_journey_reads_through_the_gateway_and_exposes_no_credential`.
