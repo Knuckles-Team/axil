@@ -3,7 +3,6 @@
 import asyncio
 import subprocess
 import sys
-import textwrap
 import threading
 
 import pytest
@@ -132,50 +131,69 @@ def test_dashboard_renders_then_clears_on_refusal_and_can_retry(qtbot):
         panel.cleanup()
 
 
+_QUIT_WHILE_FETCHING = """
+import asyncio
+import sys
+import threading
+import time
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+from axil.qt.service_dashboard import ServiceDashboardPanel
+from axil.services.backend_adapter import backend
+
+entered = threading.Event()
+cleaned = threading.Event()
+async def snapshot():
+    entered.set()
+    try:
+        await asyncio.Event().wait()
+    finally:
+        if sys.argv[1] == "stalled":
+            await asyncio.Event().wait()
+        await asyncio.sleep(0.05)
+        cleaned.set()
+backend.service_dashboard_snapshot = snapshot
+app = QApplication([])
+panel = ServiceDashboardPanel()
+quit_at = []
+def quit_once_fetching():
+    if entered.is_set() and not quit_at:
+        print("fetching", flush=True)
+        quit_at.append(time.monotonic())
+        app.quit()
+timer = QTimer()
+timer.timeout.connect(quit_once_fetching)
+timer.start(5)
+app.exec()
+assert time.monotonic() - quit_at[0] < 2.0
+if sys.argv[1] != "stalled":
+    assert cleaned.is_set(), "quit abandoned cooperative HTTP cleanup"
+assert panel._fetch_worker._done.is_set()
+"""
+
+
 @pytest.mark.spec("AXIL-CLIENT-R001.3")
 @pytest.mark.parametrize("stalled_cleanup", [False, True])
-def test_application_quit_bounds_fetch_cancellation(stalled_cleanup):
-    script = textwrap.dedent("""
-        import asyncio
-        import sys
-        import threading
-        import time
-        from PySide6.QtCore import QTimer
-        from PySide6.QtWidgets import QApplication
-        from axil.qt.service_dashboard import ServiceDashboardPanel
-        from axil.services.backend_adapter import backend
-
-        entered = threading.Event()
-        cleaned = threading.Event()
-        async def snapshot():
-            entered.set()
-            try:
-                await asyncio.Event().wait()
-            finally:
-                if sys.argv[1] == "stalled":
-                    await asyncio.Event().wait()
-                await asyncio.sleep(0.05)
-                cleaned.set()
-        backend.service_dashboard_snapshot = snapshot
-        app = QApplication([])
-        panel = ServiceDashboardPanel()
-        timer = QTimer()
-        timer.timeout.connect(lambda: app.quit() if entered.is_set() else None)
-        timer.start(5)
-        started = time.monotonic()
-        app.exec()
-        assert time.monotonic() - started < 2.0
-        if sys.argv[1] != "stalled":
-            assert cleaned.is_set(), "quit abandoned cooperative HTTP cleanup"
-        assert panel._fetch_worker._done.is_set()
-    """)
-    result = subprocess.run(
-        [sys.executable, "-c", script, "stalled" if stalled_cleanup else "delayed"],
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    assert result.returncode == 0, result.stderr
+def test_application_quit_bounds_fetch_cancellation(stalled_cleanup, tmp_path):
+    cleanup = "stalled" if stalled_cleanup else "delayed"
+    errors = tmp_path / "stderr"
+    with (
+        errors.open("w") as stderr,
+        subprocess.Popen(
+            [sys.executable, "-c", _QUIT_WHILE_FETCHING, cleanup],
+            stdout=subprocess.PIPE,
+            stderr=stderr,
+            text=True,
+        ) as process,
+    ):
+        try:
+            # The interpreter start and the Qt import take as long as the machine
+            # needs. The time limit starts with the quit; a dead child ends the read.
+            assert process.stdout.readline() == "fetching\n", errors.read_text()
+            process.communicate(timeout=10)
+        finally:
+            process.kill()
+    assert process.returncode == 0, errors.read_text()
 
 
 @pytest.mark.spec("AXIL-CLIENT-R001.3")
