@@ -185,3 +185,8 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must hold long, hold short, hold without a microphone and without the right to it, and lose the connection at the release.
   - Refusal triggers: SPEECH_TOO_SHORT, CAPTURE_DEVICE_MISSING, PERMISSION_MISSING.
   - Accept: `pytest tests/test_push_to_talk.py::test_one_hold_sends_one_message -q`.
+- [ ] T108 [US1] AXIL-CLIENT-R035 Show and choose the setting.
+  - Files: new: `axil/qt/reasoning_picker.py`, new: `tests/test_reasoning_picker.py`.
+  - Outcome: The test must show a model of each form, one with unknown controls, a refused value and an answer with two attempts.
+  - Refusal triggers: REASONING_VALUE_UNKNOWN, REASONING_VALUE_FORBIDDEN.
+  - Accept: `pytest tests/test_reasoning_picker.py::test_the_picker_offers_the_values_of_the_model -q`.

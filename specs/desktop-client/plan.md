@@ -361,3 +361,4 @@ Embed events are decided. The package relays `arbora-ide:<event>` and sets `wind
 
 Channel client. `QtWebSockets` carries channel frames, so axil adds no network package. If it lacks a needed header option, `GatewayClient.channel_request` must pick another client.
 - Seam: running agents and live sessions: `ARBORA-CAPACITY-R755`, `ARBORA-CAPACITY-R756`, `ARBORA-FLEET-R140.8`, `ARBORA-FLEET-R140.9`. Contract: [running-agents-and-sessions.md](contracts/running-agents-and-sessions.md).
+- Seam: choice of the reasoning setting: `ARBORA-OPS-R878.1`, `ARBORA-OPS-R930.1`, `ARBORA-OPS-R930.3`. Contract: [reasoning-choice.md](contracts/reasoning-choice.md).
