@@ -1,110 +1,57 @@
-"""Tests for GatewayClient.transcribe_voice (CONCEPT:MERISTEM-ECO.mcp.webui-voice-transcription-delegation).
-
-Exercises the real request-building path (multipart ``files=``) against an
-``httpx.MockTransport`` double, so these prove the ACTUAL HTTP shape sent,
-not just that some method was called.
-"""
+"""Voice transcription goes through ``media.transcribe``."""
 
 from __future__ import annotations
 
-import json
+import base64
 
-import httpx
 import pytest
 
-from axil.services.gateway_client import GatewayClient
+from tests.served import Served, client_for, ok, refused
 
-pytestmark = pytest.mark.concept("GBOT-6.0")
-
-
-def _client_with_transport(handler) -> GatewayClient:
-    client = GatewayClient("http://localhost:8000", allow_insecure_http=True)
-    client._direct_http = httpx.AsyncClient(
-        transport=httpx.MockTransport(handler), base_url="http://localhost:8000"
-    )
-    return client
+pytestmark = [
+    pytest.mark.concept("GBOT-6.0"),
+    pytest.mark.spec("AXIL-CLIENT-R047"),
+]
 
 
 @pytest.mark.asyncio
-async def test_transcribe_voice_posts_multipart_and_returns_text() -> None:
-    captured: dict = {}
+async def test_transcribe_voice_sends_the_clip_and_returns_text() -> None:
+    served = Served(media__transcribe=[ok({"text": "hello", "segments": []})])
+    result = await client_for(served).transcribe_voice(b"raw-wav")
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        captured["method"] = request.method
-        captured["path"] = request.url.path
-        captured["content_type"] = request.headers.get("content-type", "")
-        captured["body"] = request.read()
-        return httpx.Response(200, json={"text": "hello from the mic"})
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"raw-wav-bytes", content_type="audio/wav")
-
-    assert result == {"text": "hello from the mic"}
-    assert captured["method"] == "POST"
-    assert captured["path"] == "/api/enhanced/voice/transcribe"
-    assert captured["content_type"].startswith("multipart/form-data")
-    assert b"raw-wav-bytes" in captured["body"]
-
-
-@pytest.mark.asyncio
-async def test_transcribe_voice_marks_501_as_unavailable_not_a_generic_error() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(501, json={"detail": "Capability is not available"})
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"clip")
-
-    assert result == {
-        "error": "voice transcription is not enabled on this server",
-        "unavailable": True,
+    assert result == {"text": "hello"}
+    op, body, headers = served.calls[0]
+    assert op == "media.transcribe"
+    assert body == {
+        "content_base64": base64.b64encode(b"raw-wav").decode(),
+        "media_type": "audio/wav",
     }
+    assert headers["idempotency-key"]
+
+
+@pytest.mark.parametrize(
+    ("status", "code", "unavailable"),
+    [
+        (503, "UNAVAILABLE", True),
+        (404, "NOT_FOUND", True),
+        (403, "PERMISSION_DENIED", False),
+    ],
+)
+@pytest.mark.asyncio
+async def test_transcribe_voice_tells_not_served_from_refused(
+    status, code, unavailable
+) -> None:
+    served = Served(media__transcribe=[refused(status, code)])
+    result = await client_for(served).transcribe_voice(b"clip")
+
+    assert code in result["error"]
+    assert result.get("unavailable", False) is unavailable
 
 
 @pytest.mark.asyncio
-async def test_transcribe_voice_marks_404_as_unavailable_too() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(404, json={"detail": "Not Found"})
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"clip")
-
-    assert result["unavailable"] is True
-
-
-@pytest.mark.asyncio
-async def test_transcribe_voice_reports_a_genuine_error_distinctly() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(500, json={"detail": "Transcription failed"})
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"clip")
+async def test_an_oversize_clip_is_refused_without_a_call() -> None:
+    served = Served()
+    result = await client_for(served).transcribe_voice(b"x" * (25 * 1024 * 1024 + 1))
 
     assert "error" in result
-    assert "unavailable" not in result
-
-
-@pytest.mark.asyncio
-async def test_transcribe_voice_rejects_oversize_clip_without_a_network_call() -> None:
-    called = False
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        nonlocal called
-        called = True
-        return httpx.Response(200, json={"text": "should not get here"})
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"x" * (25 * 1024 * 1024 + 1))
-
-    assert "error" in result
-    assert called is False
-
-
-@pytest.mark.asyncio
-async def test_transcribe_voice_never_raises_on_transport_failure() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("connection refused", request=request)
-
-    client = _client_with_transport(handler)
-    result = await client.transcribe_voice(b"clip")
-
-    assert result == {"error": "voice transcription failed"}
+    assert served.calls == []

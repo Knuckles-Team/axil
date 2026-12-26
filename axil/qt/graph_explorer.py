@@ -16,10 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from axil.qt.colors import (
-    ACCENT_DANGER,
-    ACCENT_INFO,
     ACCENT_PRIMARY,
-    ACCENT_SUCCESS,
     BG_PRIMARY,
     BG_SECONDARY,
     BORDER_COLOR,
@@ -30,7 +27,7 @@ from axil.qt.colors import (
 
 
 class GraphExplorerPanel(QWidget):
-    """Visual panel for executing Cypher queries and visualizing the Epistemic Graph."""
+    """Visual panel for running UQL queries and visualizing the Epistemic Graph."""
 
     def __init__(self, worker, parent=None):
         super().__init__(parent)
@@ -39,7 +36,7 @@ class GraphExplorerPanel(QWidget):
         self.initialize_ui()
 
     def initialize_ui(self):
-        """Build the Cypher query panel layout (GBOT-6.0 cockpit views)."""
+        """Build the query panel layout (GBOT-6.0 cockpit views)."""
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
@@ -51,9 +48,7 @@ class GraphExplorerPanel(QWidget):
         )
         layout.addWidget(title_lbl)
 
-        subtitle_lbl = QLabel(
-            "Execute read-only Cypher queries and traverse relationship node entities inside the unified Knowledge Graph."
-        )
+        subtitle_lbl = QLabel("Run read-only UQL queries over the Knowledge Graph.")
         subtitle_lbl.setStyleSheet(
             f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
         )
@@ -72,9 +67,7 @@ class GraphExplorerPanel(QWidget):
         # Query input row
         input_row = QHBoxLayout()
         self.query_input = QLineEdit()
-        self.query_input.setPlaceholderText(
-            "MATCH (n:Agent)-[r:EXECUTES]->(t:Task) RETURN n.name, r.timestamp, t.name LIMIT 10"
-        )
+        self.query_input.setPlaceholderText("MATCH (:Agent) |> LIMIT 10")
         self.query_input.setStyleSheet(
             f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px;"
         )
@@ -111,7 +104,7 @@ class GraphExplorerPanel(QWidget):
         bottom_layout.setContentsMargins(0, 0, 0, 0)
         bottom_layout.setSpacing(8)
 
-        bottom_layout.addWidget(QLabel("Relationship Entity Topology Map:"))
+        bottom_layout.addWidget(QLabel("Result:"))
 
         self.graph_viewport = QTextEdit()
         self.graph_viewport.setReadOnly(True)
@@ -126,32 +119,11 @@ class GraphExplorerPanel(QWidget):
         main_splitter.setSizes([320, 320])
 
     def display_default_topology(self):
-        """Display an initial interactive visualization of the knowledge graph."""
-        mock_graph = (
-            "=================== KNOWLEDGE GRAPH RELATIONSHIP TOPOLOGY ===================\n\n"
-            "   ( AgentUtilities:Library ) \n"
-            "         │\n"
-            "         ├──────── [ INTEGRATES ] ─────────> ( technitium-dns-mcp:Package )\n"
-            "         │                                          │\n"
-            "         │                                    [ CAPABILITY ]\n"
-            "         │                                          ▼\n"
-            "         │                                  ( DNS Management Tool )\n"
-            "         │\n"
-            "         ├──────── [ INTEGRATES ] ─────────> ( agentpay-sdk:Package )\n"
-            "         │                                          │\n"
-            "         │                                    [ CAPABILITY ]\n"
-            "         │                                          ▼\n"
-            "         │                                  ( ERC20 Transaction )\n"
-            "         │\n"
-            "         └──────── [ MONITORING ] ──────────> ( LogfireObservability:Telemetry )\n\n"
-            "============================================================================="
-        )
-        self.graph_viewport.setHtml(
-            f"<pre style='color: {ACCENT_SUCCESS};'>{mock_graph}</pre>"
-        )
+        """Say what the map will show."""
+        self.graph_viewport.setPlainText("Run a query to see its rows.")
 
     def run_query(self):
-        """Run the entered Cypher query on the worker and render its rows or typed error (GBOT-6.0)."""
+        """Run the entered UQL text on the worker and render its rows or the refusal (GBOT-6.0)."""
         query_text = self.query_input.text().strip()
         if not query_text:
             return
@@ -160,80 +132,38 @@ class GraphExplorerPanel(QWidget):
         self.btn_run.setText("Traversing Graph...")
 
         async def query_runner():
-            import time
+            from axil.services.backend_adapter import backend
 
-            time.sleep(0.4)  # Simulate network traversal latency
+            return {"rows": await backend.run_graph_query(query_text)}
 
-            # Connect natively to the backend Cypher execute engine if available
-            try:
-                from axil.services.backend_adapter import backend
-
-                res = await backend.run_graph_query(query_text)
-                if res:
-                    return res
-            except Exception:
-                pass
-
-            # Robust Local Simulator fallback containing high-fidelity relational maps
-            q = query_text.lower()
-            if "agentpay" in q or "pay" in q:
-                return [
-                    ["agentpay-sdk", "TRANSFERS", "ERC20_Payment_Tx"],
-                    ["agentpay-sdk", "AUTHENTICATES", "LocalWalletPrivateKey"],
-                    ["agentpay-sdk", "REPORTS_TO", "LogfireTelemetry"],
-                ]
-            elif "technitium" in q or "dns" in q:
-                return [
-                    ["technitium-dns-mcp", "QUERIES_STATUS", "Technitium_DNS_API"],
-                    ["technitium-dns-mcp", "ADDS_RULE", "dns_rewrite_bulk_setup"],
-                    ["technitium-dns-mcp", "EXPORTS", "ObservabilityLogger"],
-                ]
-            else:
-                return [
-                    ["scholarx-agent", "SEARCHES", "arXiv_Research_Papers"],
-                    ["repository-manager", "VALIDATES", "axil_pyproject"],
-                    ["systems-manager", "MONITORS", "ubuntu_system_resources"],
-                ]
-
-        def on_done(results):
+        def on_done(answer):
             self.btn_run.setEnabled(True)
             self.btn_run.setText("Run Query")
-
-            # Populate results table
-            self.results_table.setRowCount(0)
-            self.results_table.setRowCount(len(results))
-            for row_idx, row_data in enumerate(results):
-                for col_idx, item_val in enumerate(row_data):
-                    self.results_table.setItem(
-                        row_idx, col_idx, QTableWidgetItem(str(item_val))
-                    )
-
-            # Update visualization topology map based on result set
-            graph_lines = [
-                "=================== QUERY TOPOLOGY DISCOVERY RESULT ===================",
-                "",
-            ]
-            for source, rel, target in results:
-                graph_lines.append(
-                    f"  ({source}) ========[ {rel} ]========> ({target})"
-                )
-            graph_lines.extend(
-                [
-                    "",
-                    "=====================================================================",
-                ]
-            )
-
-            visual_text = "\n".join(graph_lines)
-            self.graph_viewport.setHtml(
-                f"<pre style='color: {ACCENT_INFO};'>{visual_text}</pre>"
-            )
+            self._show_rows(answer.get("rows") or [])
 
         def on_fail(err):
             self.btn_run.setEnabled(True)
             self.btn_run.setText("Run Query")
-            self.graph_viewport.setHtml(
-                f"<pre style='color: {ACCENT_DANGER};'>Traversal failed:\n{err}</pre>"
-            )
+            self.results_table.setRowCount(0)
+            self.graph_viewport.setPlainText(f"Query failed: {err}")
 
         self.worker.run_agent_task(query_runner, on_finished=on_done, on_error=on_fail)
+
+    def _show_rows(self, rows: list) -> None:
+        """One table row per served row; columns are the served keys."""
+        keys: list[str] = []
+        for row in rows:
+            if isinstance(row, dict):
+                keys.extend(key for key in row if key not in keys)
+        if keys:
+            table = [[row.get(k, "") for k in keys] for row in rows]
+        else:
+            table = [r if isinstance(r, list) else [r] for r in rows]
+            keys = [f"col{i}" for i in range(max(map(len, table), default=1))]
+        self.results_table.setColumnCount(len(keys))
+        self.results_table.setHorizontalHeaderLabels([str(k) for k in keys])
+        self.results_table.setRowCount(len(table))
+        for r, row in enumerate(table):
+            for c, value in enumerate(row):
+                self.results_table.setItem(r, c, QTableWidgetItem(str(value)))
+        self.graph_viewport.setPlainText(f"{len(table)} row(s).")

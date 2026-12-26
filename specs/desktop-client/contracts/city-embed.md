@@ -15,7 +15,8 @@ Consumer: axil AXIL-CLIENT-R022.4
 - The page `dist/embed/index.html` reads `window.arboraCityHost = { transport, kitBaseUrl, capabilities }` at load. It waits 2000 ms for the `arbora-city:host` event, then shows the labelled demo city.
 - `transport.invoke(op, params)` returns a promise of the Arbora result object, or rejects with `{ code: "UNAVAILABLE" | "REFUSED" | "TIMEOUT", detail? }`.
 - `dist/source/operations.json` lists every operation the page may call. The host allows exactly that list.
-- A write returns `{ plan_ref, summary, expires_at }` first. The page raises `arbora-city:confirm`; the host resends with `plan_ref` and `execute: true`.
+- A write that Arbora holds is confirmed by the host: the desktop asks the person in its own dialog and only then sends the same parameters with the plan reference. The page receives the result, or `REFUSED` with `CANCELLED`.
+- The desktop refuses `approvals.decide` from the page.
 - `arbora-city-kit --out <dir>` writes the kit and verifies each file against `assets.lock.json`. It exits 0 on success, 2 on a network failure, 3 on a digest mismatch and 4 on a bad argument.
 
 ## Refusal codes

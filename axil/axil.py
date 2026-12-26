@@ -27,6 +27,7 @@ sys.path.append(os.path.dirname(__file__))
 
 # Local imports
 from axil.qt.colors import DARK_COCKPIT_STYLE
+from axil.qt.confirm_dialog import ConfirmBroker
 from axil.qt.copilot_chat import CopilotChatMixin
 from axil.qt.layout_setup import (
     setup_central_pane,
@@ -41,7 +42,7 @@ from axil.qt.terminal_widget import TerminalWidget
 # Resolve centralized log directory via the single backend seam
 from axil.services.backend_adapter import backend
 from axil.services.gateway_client import GatewayClient
-from axil.services.operation_registry import load_installed_registry
+from axil.services.operations import set_default_confirmer
 from axil.utils.agent_bridge import AgentBridgeWorker
 from axil.utils.daemon import AxilDaemon
 
@@ -152,12 +153,12 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        # R002.2: refuse to start the application if the installed generated
-        # operation registry is missing or malformed.
-        self.operation_registry = load_installed_registry()
         self.worker = AgentBridgeWorker()
         self.daemon = AxilDaemon(self)
-        self.gateway = GatewayClient(operation_registry=self.operation_registry)
+        # One dialog for every write that arbora holds for the person.
+        self.confirm_broker = ConfirmBroker(self)
+        set_default_confirmer(self.confirm_broker.confirm)
+        self.gateway = GatewayClient()
         self.discovered_specialists = []
         self.active_agent_card = None
 

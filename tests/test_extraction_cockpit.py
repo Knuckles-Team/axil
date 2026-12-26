@@ -7,7 +7,7 @@ the panel is exercised by feeding it streamed events directly.
 from __future__ import annotations
 
 import json
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -97,71 +97,7 @@ def test_panel_shows_fact_card_on_edge_click(qapp) -> None:
     assert "88" in html and "quote" in html
 
 
-@pytest.mark.asyncio
-async def test_gateway_submit_and_stream(monkeypatch) -> None:
-    from axil.services.gateway_client import GatewayClient
-
-    # `GatewayClient.__init__` builds its pooled `self._direct_http` eagerly
-    # (one client for the app's lifetime), so `httpx.AsyncClient` must be
-    # patched *before* construction — patching it after leaves the instance
-    # holding a real, unmocked client that dials the (non-existent) gateway.
-    # `_json_request` (used for the submit POST) and the event stream (the
-    # GET) both go through `AsyncClient.stream(...)`, not `.post()`/`.json()`,
-    # so both mocks below are response-like stream context managers.
-    class _SubmitStream:
-        headers: dict[str, str] = {}
-        is_error = False
-
-        def raise_for_status(self):
-            return None
-
-        async def aiter_bytes(self):
-            yield json.dumps({"status": "submitted", "job_id": "j1"}).encode()
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *a):
-            return False
-
-    class _EventStream:
-        def raise_for_status(self):
-            return None
-
-        async def aiter_lines(self):
-            yield 'data: {"type": "fact", "is_duplicate": false, "fact": {"subject": "A"}}'
-            yield 'data: {"type": "job_done", "state": "done"}'
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *a):
-            return False
-
-    class _Client:
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *a):
-            return False
-
-        def stream(self, method, path, **k):
-            return _SubmitStream() if path.endswith("/submit") else _EventStream()
-
-    monkeypatch.setattr("httpx.AsyncClient", lambda *a, **k: _Client())
-    gw = GatewayClient(base_url="http://localhost:8000")
-    events = []
-    out = await gw.submit_and_stream_extraction(
-        text="doc", progress_cb=lambda s: events.append(s)
-    )
-    assert out["status"] == "done" and out["facts"] == 1
-    assert any("fact" in e for e in events)
-
-
 def _make_panel():
     from axil.qt.extraction_cockpit import ExtractionCockpitPanel
 
-    worker = MagicMock()
-    gateway = MagicMock()
-    gateway.submit_and_stream_extraction = AsyncMock(return_value={"status": "done"})
-    return ExtractionCockpitPanel(worker, gateway=gateway)
+    return ExtractionCockpitPanel(MagicMock(), gateway=MagicMock())

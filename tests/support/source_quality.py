@@ -419,16 +419,14 @@ except SystemExit as exc:
 
 def handler(request):
     if mode == "denied":
-        return httpx.Response(403, json={"status": "failed", "code": "FORBIDDEN", "error": "denied"}, request=request)
-    return httpx.Response(200, json={"status": "success", "result": {}}, request=request)
+        return httpx.Response(403, json={"ok": False, "error": {"code": "FORBIDDEN", "message": "denied"}}, request=request)
+    return httpx.Response(200, json={"ok": True, "result": {}}, request=request)
 
 window = created[0]
 gateway = window.gateway
-from axil.services.operation_registry import build_registry
-gateway.operation_registry = build_registry([{"operation": "runs.get", "digest": "a" * 64}])
-gateway._direct_http = httpx.AsyncClient(base_url=gateway.base_url, transport=httpx.MockTransport(handler))
+gateway.operations.transport = httpx.MockTransport(handler)
 import asyncio
-answer = asyncio.run(gateway.fetch_run_summary("run-1"))
+answer = asyncio.run(gateway.run.fetch_run_summary("run-1"))
 print(json.dumps({"exit": code, "windows": len(created), "answer": answer}))
 """
 
@@ -451,9 +449,9 @@ def served_entry_probe(*, authorized: bool) -> dict:
         )
     data = json.loads(lines[-1])
     answer = data["answer"]
-    if answer.get("status") == "failed":
+    if answer.get("refused"):
         view = "unavailable"
-    elif answer.get("status") == "success" and not answer.get("result"):
+    elif answer.get("result") == {}:
         view = "empty"
     else:
         view = "other"

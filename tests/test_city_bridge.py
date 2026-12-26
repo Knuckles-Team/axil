@@ -2,83 +2,82 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 
+import httpx
 import pytest
 
 from axil.qt.city_bridge import CityBridge
-from axil.services.gateway_client import GatewayClient
-from axil.services.operation_registry import build_registry
+from tests.served import Served, client_for, ok, refused
 
-DIGEST = "b" * 64
-
-
-class _Gateway:
-    def __init__(self, result=None, delay: float = 0.0):
-        self.operation_registry = build_registry(
-            [{"operation": "fleet.status", "digest": DIGEST}]
-        )
-        self.result = result
-        self.delay = delay
-        self.calls: list[dict] = []
-
-    async def invoke_operation(
-        self, operation, digest, *, path, method="POST", payload=None
-    ):
-        self.calls.append(
-            {"operation": operation, "digest": digest, "path": path, "payload": payload}
-        )
-        if self.delay:
-            await asyncio.sleep(self.delay)
-        return self.result
+_HELD = refused(
+    428,
+    "CONFIRMATION_REQUIRED",
+    plan_ref="p-1",
+    op="city.write",
+    effect="write",
+    expires_at_ms=0,
+)
 
 
-def _bridge(gateway, timeout=5.0):
+def _bridge(served: Served, **kwargs) -> CityBridge:
     return CityBridge(
-        gateway, operations=frozenset({"fleet.status", "fleet.other"}), timeout=timeout
+        client_for(served),
+        operations=frozenset({"fleet.status", "city.write", "approvals.decide"}),
+        **kwargs,
     )
 
 
 @pytest.mark.spec("AXIL-CLIENT-R022.3")
-def test_bridge_refuses_unlisted_ops_and_maps_gateway_results(qapp):
-    gateway = _Gateway(result={"status": "ok"})
-    bridge = _bridge(gateway)
+def test_bridge_refuses_unlisted_ops_and_maps_answers(qapp):
+    served = Served(
+        fleet__status=[ok({"n": 1}), refused(403, "PERMISSION_DENIED")],
+    )
+    bridge = _bridge(served)
 
     assert json.loads(bridge.invoke("secret.op", "{}")) == {
         "error": {"code": "REFUSED"}
     }
-    assert gateway.calls == []
-
-    assert json.loads(bridge.invoke("fleet.status", '{"a": 1}')) == {"status": "ok"}
-    assert gateway.calls[0]["digest"] == DIGEST
-    assert gateway.calls[0]["payload"] == {"a": 1}
-
-    # listed by the page but absent from the registry
-    assert (
-        json.loads(bridge.invoke("fleet.other", "{}"))["error"]["code"] == "UNAVAILABLE"
-    )
-
-    gateway.result = {"error": "x", "code": "CLIENT_UNAVAILABLE"}
-    assert (
-        json.loads(bridge.invoke("fleet.status", "{}"))["error"]["code"]
-        == "UNAVAILABLE"
-    )
-
-    gateway.result = {"error": "denied", "code": "PLAN_EXPIRED"}
+    assert json.loads(bridge.invoke("approvals.decide", "{}"))["error"] == {
+        "code": "REFUSED",
+        "detail": "DECIDE_IN_FLEET_SUPERVISOR",
+    }
+    assert served.calls == []
+    assert json.loads(bridge.invoke("fleet.status", '{"a": 1}')) == {"n": 1}
+    assert served.calls[0][:2] == ("fleet.status", {"a": 1})
     assert json.loads(bridge.invoke("fleet.status", "{}")) == {
-        "error": {"code": "REFUSED", "detail": "PLAN_EXPIRED"}
+        "error": {"code": "REFUSED", "detail": "PERMISSION_DENIED"}
     }
 
-    slow = _bridge(_Gateway(result={}, delay=0.5), timeout=0.05)
-    assert json.loads(slow.invoke("fleet.status", "{}"))["error"]["code"] == "TIMEOUT"
+
+@pytest.mark.spec("AXIL-CLIENT-R022.4")
+@pytest.mark.spec("AXIL-CLIENT-R048")
+def test_a_held_city_write_is_sent_again_only_after_a_yes(qapp):
+    asked = []
+    served = Served(city__write=[_HELD, _HELD, ok({"saved": True})])
+
+    def answer(plan):
+        asked.append(plan)
+        return len(asked) > 1
+
+    bridge = _bridge(served, ask=answer)
+    first = json.loads(bridge.invoke("city.write", '{"name": "x"}'))
+    assert first["error"] == {"code": "REFUSED", "detail": "CANCELLED"}
+    assert len(served.calls) == 1
+
+    assert json.loads(bridge.invoke("city.write", '{"name": "x"}')) == {"saved": True}
+    assert asked[-1].params == {"name": "x"}
+    held, sent = served.calls[1], served.calls[2]
+    assert sent[1] == held[1] == {"name": "x"}
+    assert sent[2]["arbora-plan-ref"] == "p-1"
+    assert sent[2]["idempotency-key"] == held[2]["idempotency-key"]
 
 
 @pytest.mark.spec("AXIL-CLIENT-R022.3")
 def test_bridge_never_logs_params_or_results(qapp, caplog):
-    gateway = _Gateway(result={"token": "result-secret"})
+    served = Served(fleet__status=[ok({"token": "result-secret"})])
     with caplog.at_level("DEBUG"):
-        _bridge(gateway).invoke("fleet.status", '{"k": "param-secret"}')
+        _bridge(served).invoke("fleet.status", '{"k": "param-secret"}')
     assert "param-secret" not in caplog.text
     assert "result-secret" not in caplog.text
-    assert GatewayClient is not None
+    assert httpx is not None

@@ -5,18 +5,18 @@ Run the served proofs of the client from the repository root.
 ## Dashboard reads and lifecycle (R001.2, R001.3)
 
 ```bash
-QT_QPA_PLATFORM=offscreen uv run pytest tests/test_service_dashboard_transport.py tests/test_service_dashboard_async.py
+QT_QPA_PLATFORM=offscreen uv run pytest tests/test_served_families.py tests/test_service_dashboard_async.py
 ```
 
-Expected: exact routes, redirect refusal, bounded reads and cancellation cleanup pass.
+Expected: served cards and figures and cancellation cleanup pass.
 
-## Registry preflight and graph failures (R002.2, R005.1, R005.2)
+## Served operations and the contract (R002, R005.1, R005.2, R047)
 
 ```bash
-uv run pytest tests/test_gateway_client_registry.py tests/test_graph_query_wiring.py
+AXIL_ARBORA_CONTRACT=openapi.json uv run pytest tests/test_served_addresses.py tests/test_served_operations.py
 ```
 
-Expected: an unknown operation makes no request; a typed failure and a redirect keep their own result.
+`openapi.json` is the document an Arbora serves at `/openapi.json`. Expected: every address and operation is published; a refusal and a redirect keep their own result.
 
 ## Run view (R019.1 to R019.6, planned)
 

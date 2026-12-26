@@ -46,8 +46,8 @@ def test_backend_singleton_surface():
         "resolve_log_dir",
         "run_graph_query",
         "run_agent_workflow",
-        "load_service_layout",
-        "fetch_service_widget_data",
+        "service_dashboard_snapshot",
+        "service_figures",
     ):
         assert callable(getattr(backend, method)), method
 
@@ -58,7 +58,7 @@ def test_agent_workflow_runs_on_arbora_not_in_process():
     from axil.services.backend_adapter import BackendAdapter
 
     class _Gateway:
-        async def stream_copilot_query(self, query, progress_cb=None):
+        async def stream_copilot_query(self, query, progress_cb=None, **_):
             return {"result": f"done: {query}"}
 
     adapter = BackendAdapter()
@@ -67,8 +67,8 @@ def test_agent_workflow_runs_on_arbora_not_in_process():
     assert result == {"result": "done: go"}
 
     class _Offline(_Gateway):
-        async def stream_copilot_query(self, query, progress_cb=None):
-            return {"result": "❌ Gateway is offline."}
+        async def stream_copilot_query(self, query, progress_cb=None, **_):
+            return {"result": "❌ refused", "error": "refused (PERMISSION_DENIED)"}
 
     adapter._gateway_client = _Offline()
     try:

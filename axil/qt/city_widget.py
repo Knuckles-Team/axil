@@ -9,14 +9,14 @@ from PySide6.QtCore import QFile, QIODevice, QUrl
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineScript
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QLabel, QMessageBox, QStackedLayout, QWidget
+from PySide6.QtWidgets import QLabel, QStackedLayout, QWidget
 
 from axil.qt.city_bridge import CityBridge
+from axil.qt.confirm_dialog import ConfirmBroker
 from axil.services.gateway_client import GatewayClient
 
 CITY_ROOT = Path(__file__).resolve().parent.parent / "web" / "city"
 UNAVAILABLE_TEXT = "City view unavailable: package not vendored"
-PLAN_EXPIRED_TEXT = "The plan expired; save again."
 
 _HOST_SCRIPT = """
 (function () {
@@ -41,9 +41,6 @@ _HOST_SCRIPT = """
     kitBaseUrl: %(kit)s,
     capabilities: %(caps)s
   };
-  window.addEventListener('arbora-city:confirm', function (event) {
-    ready.then(function (bridge) { bridge.confirm(JSON.stringify(event.detail || {})); });
-  });
   window.dispatchEvent(new Event('arbora-city:host'));
 })();
 """
@@ -67,19 +64,16 @@ class CityWidget(QWidget):
         worker: object | None = None,
         *,
         gateway: GatewayClient,
-        signed_in: bool | None = None,
+        signed_in: bool = True,
         root: Path = CITY_ROOT,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self._root = root
-        if signed_in is None:
-            registry = gateway.operation_registry
-            signed_in = registry is not None and bool(registry.entries)
         self._signed_in = signed_in
         self._loaded = False
-        self.bridge = CityBridge(gateway, operations=None)
-        self.bridge.confirm_requested.connect(self._on_confirm)
+        self._broker = ConfirmBroker(self)
+        self.bridge = CityBridge(gateway, operations=None, ask=self._broker.ask_now)
         self._label = QLabel("")
         self.view: QWebEngineView | None = None
         layout = QStackedLayout(self)
@@ -127,31 +121,3 @@ class CityWidget(QWidget):
         self._layout.setCurrentWidget(view)
         self.view = view
         view.load(QUrl.fromLocalFile(str(self.index_file)))
-
-    def _confirm_dialog(self, summary: str) -> bool:
-        box = QMessageBox(self)
-        box.setText(summary)
-        confirm = box.addButton("Confirm", QMessageBox.ButtonRole.AcceptRole)
-        box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
-        box.exec()
-        return box.clickedButton() is confirm
-
-    def _notify(self, text: str) -> None:
-        QMessageBox.information(self, "Arbora City", text)
-
-    def _on_confirm(self, payload_json: str) -> None:
-        """Confirm a planned write natively, then resend it with execute set."""
-        try:
-            payload = json.loads(payload_json)
-            op, plan_ref = payload["op"], payload["plan_ref"]
-            summary = str(payload.get("summary", ""))
-        except (ValueError, KeyError, TypeError):
-            return
-        if not self._confirm_dialog(summary):
-            return
-        reply = json.loads(
-            self.bridge.invoke(op, json.dumps({"plan_ref": plan_ref, "execute": True}))
-        )
-        error = reply.get("error") if isinstance(reply, dict) else None
-        if error and error.get("detail") == "PLAN_EXPIRED":
-            self._notify(PLAN_EXPIRED_TEXT)

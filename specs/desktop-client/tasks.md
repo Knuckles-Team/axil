@@ -216,3 +216,63 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must start with and without a machine that can draw.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `tests/test_city_view.py::test_the_start_option_opens_the_city_or_the_notice`.
+- [ ] T208 [US1] AXIL-CLIENT-R047 Call served operations.
+  - Files: new: `axil/services/operations.py`, new: `tests/test_served_operations.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: UNAVAILABLE.
+  - Accept: `pytest tests/test_served_operations.py::test_a_refusal_keeps_the_served_code_and_reason -q`.
+- [ ] T209 [US1] AXIL-CLIENT-R048 Ask before a held write.
+  - Files: new: `axil/qt/confirm_dialog.py`, `tests/test_served_operations.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: CANCELLED.
+  - Accept: `pytest tests/test_served_operations.py::test_a_no_sends_nothing_more -q`.
+- [ ] T210 [US1] AXIL-CLIENT-R049 Answer a chat message.
+  - Files: new: `axil/services/assistant.py`, new: `tests/test_assistant_chat.py`.
+  - Outcome: The test must pass against a stand-in for the operation route.
+  - Refusal triggers: NO_ANSWER.
+  - Accept: `pytest tests/test_assistant_chat.py::test_a_message_runs_an_agent_and_returns_its_reply -q`.
+- [ ] T211 [US1] AXIL-CLIENT-R050 Finance view.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T212 [US1] AXIL-CLIENT-R039 Engine metrics view.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T213 [US1] AXIL-CLIENT-R040 Extraction from pasted text with live facts.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T214 [US1] AXIL-CLIENT-R041 Usage activity, sessions and traces.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T215 [US1] AXIL-CLIENT-R042 Synthesized data answer.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T216 [US1] AXIL-CLIENT-R043 Federated source choice and scores.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T217 [US1] AXIL-CLIENT-R045 Dispatch workers and sessions by domain.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T218 [US1] AXIL-CLIENT-R046 Own dashboard layout.
+  - Files: new: `tests/test_unserved_functions.py`.
+  - Outcome: The control must not be visible while no operation serves it.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
+- [ ] T219 [US1] AXIL-CLIENT-R044 Run rows without a source.
+  - Files: `tests/test_run_view.py`.
+  - Outcome: The rows must not be visible while nothing serves them.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_run_view.py::test_unserved_rows_are_not_shown -q`.

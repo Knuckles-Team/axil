@@ -208,7 +208,9 @@ class AgentControlPanel(QFrame):
             # The workflow runs on arbora (served operation), not in-process.
             # A workflow failure raises through the worker error path and the
             # card reports it; the card never fabricates a success result.
-            return await backend.run_agent_workflow(query)
+            return await backend.run_agent_workflow(
+                query, agent_name=self.agent_data.get("name")
+            )
 
         # Schedule run via worker thread
         self.worker.run_agent_task(

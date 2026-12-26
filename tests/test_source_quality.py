@@ -290,7 +290,7 @@ def test_source_quality_27() -> None:
 def test_source_quality_28() -> None:
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     documented = set(re.findall(r"^([A-Z_][A-Z0-9_]*)=", example, flags=re.M))
-    for name in ("QT_QPA_PLATFORM", "TERM", "_MEIPASS", "AXIL_OPERATION_REGISTRY_PATH"):
+    for name in ("QT_QPA_PLATFORM", "TERM", "_MEIPASS", "AXIL_ARBORA_CONTRACT"):
         assert name in documented, name
     assert not sq.secret_assignments(example)
     assert sq.secret_assignments("GATEWAY_TOKEN=abc123\n") == ["GATEWAY_TOKEN"]

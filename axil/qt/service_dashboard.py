@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Service Dashboard Panel — Homepage-style service management for Axil.
+"""Service Dashboard Panel: one card per connector.
 
-Displays all configured Agent-OS services as interactive cards with
-real-time status, key metrics, and clickable links. Uses the
-served Arbora dashboard endpoints for configuration and data fetching.
+The cards and their state come from ``fleet.status``; the figures of the
+visible cards come from ``ecosystem.widgets.read``, a few at a time.
 
 Concept: MERISTEM-019 (GUI Dashboard Panel)
 
@@ -41,6 +40,21 @@ from axil.qt.service_dashboard_worker import _FetchWorker
 logger = logging.getLogger(__name__)
 
 
+def service_grid(services: list[dict]) -> tuple[QWidget, dict[str, ServiceCard]]:
+    """The visible cards of one group in three columns, and the cards by their id."""
+    holder = QWidget()
+    grid = QGridLayout(holder)
+    grid.setSpacing(12)
+    shown = [one for one in services if one.get("visible", True)]
+    cards = {
+        one["id"]: ServiceCard(service_id=one["id"], display_name=one["name"])
+        for one in shown
+    }
+    for place, card in enumerate(cards.values()):
+        grid.addWidget(card, place // 3, place % 3)
+    return holder, cards
+
+
 class ServiceDashboardPanel(QWidget):
     """Homepage-style service dashboard with grouped service cards.
 
@@ -54,11 +68,15 @@ class ServiceDashboardPanel(QWidget):
         parent: QWidget | None = None,
         *,
         snapshot: Callable[[], Coroutine[Any, Any, dict]] | None = None,
+        figures: Callable[[list[str]], Coroutine[Any, Any, dict]] | None = None,
     ) -> None:
         super().__init__(parent)
         self.worker = worker
         # The snapshot source; None reads the shared backend adapter at fetch time.
         self._snapshot = snapshot
+        self._figures = figures
+        self._figure_worker: _FetchWorker | None = None
+        self._asked: set[str] = set()
         self._cards: dict[str, ServiceCard] = {}
         self._fetch_worker: _FetchWorker | None = None
         self._refresh_timer: QTimer | None = None
@@ -110,10 +128,12 @@ class ServiceDashboardPanel(QWidget):
         self.grid_layout.setContentsMargins(0, 0, 0, 0)
 
         scroll.setWidget(self.grid_container)
+        scroll.verticalScrollBar().valueChanged.connect(self._load_figures)
         layout.addWidget(scroll)
 
     def _clear_dashboard(self) -> None:
         self._cards.clear()
+        self._asked.clear()
         while self.grid_layout.count():
             item = self.grid_layout.takeAt(0)
             widget = item.widget() if item is not None else None
@@ -124,7 +144,7 @@ class ServiceDashboardPanel(QWidget):
         """Render an already received layout on the UI thread."""
         self._clear_dashboard()
         if not layout["groups"]:
-            empty = QLabel("No services configured on the gateway.")
+            empty = QLabel("No connectors are served.")
             empty.setStyleSheet(
                 f"color: {TEXT_MUTED}; font-size: 14px; font-style: italic; padding: 40px;"
             )
@@ -135,40 +155,15 @@ class ServiceDashboardPanel(QWidget):
         for group in layout["groups"]:
             # Category header
             self.grid_layout.addWidget(CategoryHeader(group["name"]))
-            self._add_service_grid(group["services"])
+            grid, cards = service_grid(group["services"])
+            self._cards.update(cards)
+            self.grid_layout.addWidget(grid)
 
         self.grid_layout.addStretch()
 
         # Update stats
         total = len(self._cards)
         self.stats_label.setText(f"{total} services  |  Loading data...")
-
-    def _add_service_grid(self, services: list[dict]) -> None:
-        """Add one group's visible service cards as a 3-column grid."""
-        grid = QGridLayout()
-        grid.setSpacing(12)
-
-        col = 0
-        row = 0
-        for svc in services:
-            if not svc.get("visible", True):
-                continue
-            card = ServiceCard(
-                service_id=svc["id"],
-                display_name=svc["name"],
-                url=svc.get("url", ""),
-            )
-            self._cards[svc["id"]] = card
-            grid.addWidget(card, row, col)
-            col += 1
-            if col >= 3:
-                col = 0
-                row += 1
-
-        # Add grid to the layout
-        grid_widget = QWidget()
-        grid_widget.setLayout(grid)
-        self.grid_layout.addWidget(grid_widget)
 
     def _refresh_data(self) -> None:
         """Kick off a background data fetch."""
@@ -189,6 +184,52 @@ class ServiceDashboardPanel(QWidget):
             return
         self._populate_dashboard(snapshot["layout"])
         self._on_data_ready(snapshot["data"])
+        # After the layout pass, so the visible cards are known.
+        QTimer.singleShot(0, self._load_figures)
+
+    def _load_figures(self) -> None:
+        """Read the figures of the visible cards that were not read yet."""
+        if self._closed or self._figure_worker is not None:
+            return
+        names = [
+            name
+            for name, card in self._cards.items()
+            if name not in self._asked and not card.visibleRegion().isEmpty()
+        ]
+        if not names:
+            return
+        self._asked.update(names)
+
+        async def read() -> dict:
+            source = self._figures
+            if source is None:
+                from axil.services.backend_adapter import backend
+
+                source = backend.service_figures
+            return await source(names)
+
+        self._figure_worker = _FetchWorker(read)
+        self._figure_worker.data_ready.connect(self._on_figures)
+        self._figure_worker.finished.connect(self._on_figures_finished)
+        self._figure_worker.start()
+
+    def _on_figures_finished(self) -> None:
+        self._figure_worker = None
+        self._load_figures()
+
+    def _on_figures(self, figures: dict) -> None:
+        if self._closed:
+            return
+        for name, answer in figures.items():
+            card = self._cards.get(name)
+            if card is None:
+                continue
+            if answer.get("error"):
+                card.show_note(f"No figures: {answer['error']}")
+            else:
+                card.show_fields(answer["fields"])
+                if answer.get("degraded"):
+                    card.show_note("Connector is down; last known figures.")
 
     def _on_data_ready(self, data: dict) -> None:
         """Update cards with fetched data."""
@@ -241,3 +282,5 @@ class ServiceDashboardPanel(QWidget):
             self._refresh_timer.stop()
         if self._fetch_worker is not None:
             self._fetch_worker.cancel()
+        if self._figure_worker is not None:
+            self._figure_worker.cancel()

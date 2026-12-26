@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """CONCEPT:MERISTEM-ECO.mcp.usage-cost-observability-surface — Usage & Cost Cockpit.
 
-Surfaces the meristem observability plane (/api/observability/*) in the
-desktop cockpit: usage/cost KPIs, cost-by-model, tool/skill/db-call metrics, a
-day×hour activity heatmap, a top-sessions browser, and Langfuse trace links —
-across every ingested agent + our own runtime telemetry. All gateway access
-goes through the shared SDK via the axil facade (ECO-4.37); network runs
-off the UI thread through the AgentBridgeWorker.
+Usage totals and cost by model (``usage.read``), the count of indexed sessions
+(``sessions.browse``) and the skill ranking (``skills.rank``). The heatmap, the
+top sessions and the trace links stay hidden until Arbora serves them.
 """
 
 from __future__ import annotations
@@ -34,14 +31,21 @@ from axil.qt.colors import (
 )
 from axil.services.gateway_client import GatewayClient
 
-_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-
-def _fmt_usd(n) -> str:
-    try:
-        return f"${float(n or 0):.2f}"
-    except (TypeError, ValueError):
-        return "$0.00"
+def _cost(rows: list) -> str:
+    """The measured cost per currency; a dash when the engine measured none."""
+    totals: dict[str, int] = {}
+    for row in rows:
+        if row.get("cost_micro") is not None:
+            currency = str(row.get("currency") or "")
+            totals[currency] = totals.get(currency, 0) + int(row["cost_micro"])
+    return (
+        " + ".join(
+            f"{micro / 1_000_000:.2f} {currency}".strip()
+            for currency, micro in sorted(totals.items())
+        )
+        or "—"
+    )
 
 
 def _fmt_num(n) -> str:
@@ -90,10 +94,7 @@ class UsageCockpitPanel(QWidget):
         )
         layout.addWidget(title)
 
-        subtitle = QLabel(
-            "Token usage, cost, and tool/skill/database-call metrics across every "
-            "agent and our own runtime — assimilated agentsview."
-        )
+        subtitle = QLabel("Token usage, cost and skill quality across your agents.")
         subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
@@ -125,36 +126,37 @@ class UsageCockpitPanel(QWidget):
 
         # --- Cost by model ----------------------------------------------- #
         layout.addWidget(self._section("Cost by model"))
-        self.model_table = self._make_table(["Model", "Sessions", "Tokens", "Cost"])
+        self.model_table = self._make_table(["Model", "Calls", "Tokens", "Cost"])
         layout.addWidget(self.model_table)
 
         # --- Tool / skill / db calls ------------------------------------- #
-        layout.addWidget(self._section("Tool, skill & database calls"))
+        layout.addWidget(self._section("Skills, last 30 days"))
         self.tool_table = self._make_table(
-            ["Tool/Skill", "Category", "Calls", "Success"]
+            ["Skill", "Invocations", "Eval runs", "Quality"]
         )
         layout.addWidget(self.tool_table)
 
-        # --- Activity heatmap -------------------------------------------- #
-        layout.addWidget(self._section("Activity (day × hour)"))
+        # No operation serves the next three (AXIL-CLIENT-R050).
+        heat_title = self._section("Activity (day × hour)")
+        layout.addWidget(heat_title)
         self.heatmap = QLabel("")
-        self.heatmap.setStyleSheet(
-            f"font-family: monospace; color: {TEXT_MUTED}; font-size: 12px;"
-        )
         layout.addWidget(self.heatmap)
-
-        # --- Top sessions ------------------------------------------------ #
-        layout.addWidget(self._section("Top sessions by cost"))
+        session_title = self._section("Top sessions by cost")
+        layout.addWidget(session_title)
         self.session_table = self._make_table(
             ["Project", "Agent", "Msgs", "Cost", "Grade"]
         )
         layout.addWidget(self.session_table)
-
-        # --- Langfuse traces (shown only when enabled) ------------------- #
         self.traces_lbl = QLabel("")
-        self.traces_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 11px;")
-        self.traces_lbl.setWordWrap(True)
         layout.addWidget(self.traces_lbl)
+        for widget in (
+            heat_title,
+            self.heatmap,
+            session_title,
+            self.session_table,
+            self.traces_lbl,
+        ):
+            widget.setVisible(False)
 
     def _section(self, text: str) -> QLabel:
         lbl = QLabel(text)
@@ -180,12 +182,9 @@ class UsageCockpitPanel(QWidget):
 
         async def fetch():
             return {
-                "summary": await self.gateway.fetch_usage_summary(),
-                "by_model": await self.gateway.fetch_usage_by_model(),
-                "tools": await self.gateway.fetch_usage_tools(),
-                "activity": await self.gateway.fetch_usage_activity(),
-                "sessions": await self.gateway.fetch_usage_sessions(limit=15),
-                "traces": await self.gateway.fetch_usage_traces(),
+                "rollup": await self.gateway.fetch_usage_rollup(),
+                "sessions": await self.gateway.fetch_usage_sessions(),
+                "skills": await self.gateway.fetch_skill_ranking(),
             }
 
         self.worker.run_agent_task(
@@ -193,95 +192,57 @@ class UsageCockpitPanel(QWidget):
         )
 
     def _on_error(self, message: str):
-        self.status_lbl.setText(f"❌ Gateway offline: {message}")
+        self.status_lbl.setText(f"❌ {message}")
 
     def _on_loaded(self, data: dict):
-        summary = data.get("summary") or {}
-        totals = summary.get("totals", {})
-        self._cards["cost"].setText(_fmt_usd(totals.get("cost_usd", 0)))
+        rollup = data.get("rollup") or {}
+        sessions = data.get("sessions") or {}
+        skills = data.get("skills") or {}
+        groups = rollup.get("groups") or []
+
+        def total(field: str) -> int:
+            return sum(int(group.get(field) or 0) for group in groups)
+
+        cost = _cost(groups)
+        tokens_in, cached = total("tokens_in"), total("tokens_cached")
+        self._cards["cost"].setText(cost)
         self._cards["tokens"].setText(
-            f"{_fmt_num(totals.get('input_tokens', 0))}/"
-            f"{_fmt_num(totals.get('output_tokens', 0))}"
+            f"{_fmt_num(tokens_in)}/{_fmt_num(total('tokens_out'))}"
         )
         self._cards["cache"].setText(
-            f"{round(summary.get('cache_hit_rate', 0) * 100)}%"
+            f"{round(100 * cached / tokens_in)}%" if tokens_in else "—"
         )
-        self._cards["sessions"].setText(_fmt_num(summary.get("session_count", 0)))
-
-        self._fill_models(data.get("by_model") or [])
-        self._fill_tools(data.get("tools") or [])
-        self._fill_heatmap(data.get("activity") or [])
-        self._fill_sessions(data.get("sessions") or [])
-        self._fill_traces(data.get("traces") or {})
-        self.status_lbl.setText(
-            f"{summary.get('session_count', 0)} sessions · "
-            f"{_fmt_usd(totals.get('cost_usd', 0))} total"
-        )
+        indexed = sessions.get("indexed")
+        self._cards["sessions"].setText("—" if indexed is None else _fmt_num(indexed))
+        self._fill_models(groups)
+        self._fill_skills(skills.get("skills") or [])
+        faults = [p["error"] for p in (rollup, sessions, skills) if p.get("error")]
+        summary = f"{total('calls')} calls · {cost} total"
+        self.status_lbl.setText(" · ".join(faults or [summary]))
 
     def _fill_models(self, rows: list):
         self.model_table.setRowCount(len(rows[:20]))
         for r, row in enumerate(rows[:20]):
-            tok = (row.get("input_tokens", 0) or 0) + (row.get("output_tokens", 0) or 0)
+            tokens = (row.get("tokens_in") or 0) + (row.get("tokens_out") or 0)
             for c, val in enumerate(
                 [
-                    row.get("key", "?"),
-                    str(row.get("session_count", 0)),
-                    _fmt_num(tok),
-                    _fmt_usd(row.get("cost_usd", 0)),
+                    str(row.get("key", "?")),
+                    str(row.get("calls", 0)),
+                    _fmt_num(tokens),
+                    _cost([row]),
                 ]
             ):
                 self.model_table.setItem(r, c, QTableWidgetItem(val))
 
-    def _fill_tools(self, rows: list):
-        self.tool_table.setRowCount(len(rows[:20]))
-        for r, row in enumerate(rows[:20]):
+    def _fill_skills(self, rows: list):
+        self.tool_table.setRowCount(len(rows))
+        for r, row in enumerate(rows):
             for c, val in enumerate(
                 [
-                    row.get("name", "?"),
-                    row.get("category", "other"),
-                    str(row.get("calls", 0)),
-                    f"{round(row.get('success_rate', 0) * 100)}%",
+                    str(row.get("skill_ref", "?")),
+                    str(row.get("invocations", 0)),
+                    str(row.get("eval_runs", 0)),
+                    f"{row.get('quality_ppm', 0) / 10_000:.1f}%",
                 ]
             ):
                 self.tool_table.setItem(r, c, QTableWidgetItem(val))
-
-    def _fill_heatmap(self, cells: list):
-        blocks = " ▁▂▃▄▅▆▇█"
-        grid = {
-            (c.get("day_of_week"), c.get("hour")): c.get("sessions", 0) for c in cells
-        }
-        mx = max([v for v in grid.values()], default=1) or 1
-        lines = []
-        for di, day in enumerate(_DAYS):
-            row = []
-            for h in range(24):
-                v = grid.get((di, h), 0)
-                idx = 0 if not v else min(8, 1 + int(v / mx * 7))
-                row.append(blocks[idx])
-            lines.append(f"{day} {''.join(row)}")
-        self.heatmap.setText("\n".join(lines))
-
-    def _fill_sessions(self, rows: list):
-        self.session_table.setRowCount(len(rows[:15]))
-        for r, row in enumerate(rows[:15]):
-            for c, val in enumerate(
-                [
-                    (row.get("project") or "—")[:40],
-                    row.get("agent", "?"),
-                    str(row.get("message_count", 0)),
-                    _fmt_usd(row.get("cost_usd", 0)),
-                    row.get("health_grade") or "",
-                ]
-            ):
-                self.session_table.setItem(r, c, QTableWidgetItem(val))
-
-    def _fill_traces(self, traces: dict):
-        if not traces.get("enabled"):
-            self.traces_lbl.setText("")
-            return
-        items = traces.get("traces", [])[:8]
-        host = traces.get("host", "")
-        lines = [f"Langfuse ({host}):"] + [
-            f"  {t.get('session_id', '')[:16]} → {t.get('url', '')}" for t in items
-        ]
-        self.traces_lbl.setText("\n".join(lines))

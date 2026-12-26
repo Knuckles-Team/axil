@@ -167,8 +167,8 @@ def test_unavailable_refused_and_malformed_answers_state_their_state(qapp) -> No
     """Prove the failure states are labelled, never an empty grid."""
     unavailable, _ = _render(
         {
-            "error": "gallery read unavailable (operation not registered)",
-            "code": "CLIENT_UNAVAILABLE",
+            "error": "arbora is unavailable",
+            "offline": True,
         }
     )
     assert "unavailable" in unavailable.status_lbl.text().lower()
