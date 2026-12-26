@@ -191,3 +191,28 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Refusal triggers: REASONING_VALUE_UNKNOWN, REASONING_VALUE_FORBIDDEN.
   - Accept: `pytest tests/test_reasoning_picker.py::test_the_picker_offers_the_values_of_the_model -q`.
 - [ ] T109 [US1] AXIL-CLIENT-R036 Show the served sentence for a tool with an unstated effect.
+- [ ] T110 [US1] AXIL-CLIENT-R037 The person sees the bypass, opens its page and ends it here.
+  - Files: new: `axil/qt/bypass_view.py`, new: `tests/test_bypass_view.py`.
+  - Outcome: The test must show the mode on, its end, the button that ends it and a host that does not allow it.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_bypass_view.py::test_the_mode_is_shown_and_ends_here`.
+- [ ] T111 [US1] AXIL-CLIENT-R038 Calls that belong together are shown as one group.
+  - Files: new: `tests/test_call_groups.py`.
+  - Outcome: The test must show a program with six calls in six states, and one that waits.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_call_groups.py::test_a_program_and_its_calls_are_one_group`.
+- [ ] T112 [US1] AXIL-CLIENT-R022.5 The cockpit offers every function of the city that the web interface offers.
+  - Files: `axil/qt/city_widget.py`, new: `tests/test_city_functions.py`.
+  - Outcome: The test must run the shared list against a disposable arbora, with and without sign-in.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_city_functions.py::test_every_function_of_the_list_works_here`.
+- [ ] T113 [US1] AXIL-CLIENT-R022.6 The city never holds the window up, and its changes come as events.
+  - Files: `axil/qt/city_widget.py`, `axil/qt/city_bridge.py`.
+  - Outcome: The test must hold an operation for ten seconds of a moved clock and send input meanwhile.
+  - Refusal triggers: UNAVAILABLE, TIMEOUT.
+  - Accept: `tests/test_city_bridge.py::test_a_slow_operation_holds_nothing_up`.
+- [ ] T114 [US1] AXIL-CLIENT-R022.7 The cockpit starts straight into the city and fills the screen.
+  - Files: `axil/qt/city_widget.py`, `axil/qt/app.py`.
+  - Outcome: The test must start with and without a machine that can draw.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_city_view.py::test_the_start_option_opens_the_city_or_the_notice`.

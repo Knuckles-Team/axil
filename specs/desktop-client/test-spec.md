@@ -329,3 +329,8 @@ Each row and the test that proves it, as its Verification cell states.
 - `AXIL-CLIENT-R034`: planned L2 `tests/test_push_to_talk.py::test_one_hold_sends_one_message`.
 - `AXIL-CLIENT-R035`: planned L2 `tests/test_reasoning_picker.py::test_the_picker_offers_the_values_of_the_model`.
 - `AXIL-CLIENT-R036`: `tests/test_approval_reason_panel.py::test_a_tool_with_an_unstated_effect_shows_the_served_sentence` (planned). A request with `because` set to `unstated` shows the served sentence; one without the fields shows as before.
+- `AXIL-CLIENT-R037`: planned L2 `tests/test_bypass_view.py::test_the_mode_is_shown_and_ends_here`.
+- `AXIL-CLIENT-R038`: planned L2 `tests/test_call_groups.py::test_a_program_and_its_calls_are_one_group`.
+- `AXIL-CLIENT-R022.5`: planned L4 `tests/test_city_functions.py::test_every_function_of_the_list_works_here`.
+- `AXIL-CLIENT-R022.6`: planned L2 `tests/test_city_bridge.py::test_a_slow_operation_holds_nothing_up`.
+- `AXIL-CLIENT-R022.7`: planned L2 `tests/test_city_view.py::test_the_start_option_opens_the_city_or_the_notice`.
