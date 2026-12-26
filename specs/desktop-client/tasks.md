@@ -190,3 +190,4 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must show a model of each form, one with unknown controls, a refused value and an answer with two attempts.
   - Refusal triggers: REASONING_VALUE_UNKNOWN, REASONING_VALUE_FORBIDDEN.
   - Accept: `pytest tests/test_reasoning_picker.py::test_the_picker_offers_the_values_of_the_model -q`.
+- [ ] T109 [US1] AXIL-CLIENT-R036 Show the served sentence for a tool with an unstated effect.
