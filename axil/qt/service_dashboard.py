@@ -98,7 +98,7 @@ class ServiceDashboardPanel(QWidget):
         # Header bar
         header_layout = QHBoxLayout()
 
-        title = QLabel("🏠 Agent-OS Service Dashboard")
+        title = QLabel("Agent-OS Service Dashboard")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY};"
         )
@@ -263,7 +263,7 @@ class ServiceDashboardPanel(QWidget):
             return
         self._clear_dashboard()
         logger.error("Dashboard fetch failed")
-        self.stats_label.setText("⚠ Fetch error")
+        self.stats_label.setText("Fetch error")
 
     def _start_auto_refresh(self) -> None:
         """Start periodic auto-refresh (every 30 seconds)."""

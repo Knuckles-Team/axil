@@ -117,7 +117,7 @@ class TemporalGraphPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
 
-        title_lbl = QLabel("🕰️ Temporal Graph Scrubber")
+        title_lbl = QLabel("Temporal Graph Scrubber")
         title_lbl.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )

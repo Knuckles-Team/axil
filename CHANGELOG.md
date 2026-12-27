@@ -10,6 +10,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Conversation in a folder (AXIL-CLIENT-R060)**: the first view works with an agent in a folder of this machine: live text and steps, changes as a diff, questions with a stated reach, model choice, earlier conversations, a reconnect without loss and the bypass of approvals. The companion program `tuig --pipe` does the work. Start with `axil FOLDER` or `axil FOLDER --resume`.
+- **One sign-in for the whole window (AXIL-CLIENT-R061)** in the browser, with the public client `arbora-desktop`.
+
+### Changed
+- One table of views in four groups; readable navigation, without pictures as letters. The activity drawer and the console stand only beside the views that write to them.
+- The terminal view checks the scripts that it loads against their digests.
+
+### Removed
+- The views for containers, traces, a mock pipeline and a rights matrix. They showed invented values, and one of them stopped and started containers past Arbora.
+
+### Fixed
+- "Leave Axil" in the tray ends the program. It only hid the window.
+- Closing the window ends the program where the desktop has no tray. It stayed hidden with no way back.
+- The terminal view connects again to its shell, so keys arrive.
+- Leaving no longer crashes the program.
+- Leaving ends the shell of the terminal view and its reader.
+
+### Added
 - **Embedding gallery panel (AXIL-CLIENT-R025)**: `EmbeddingGalleryPanel` (sidebar index 21, `axil/qt/embedding_gallery_panel.py`) renders served memory entries laid out by their embeddings on a tidy grid: one cell per item, identical embeddings consecutive, bounded zoom, hover detail and open on click. The read goes through the new `GatewayClient` gallery facade (`axil/services/gateway_gallery_facade.py`, the served `memory.list` operation) and the pure grid-snap assignment (`axil/utils/grid_snap.py`, the arbora-city grid-snap contract, unpublished upstream so carried here until the package publishes): entries without a finite embedding are counted unplaced and never given an invented vector, and unavailable, refused, malformed and empty answers render honest status lines.
 
 ## [5.2.3] - 2026-12-03

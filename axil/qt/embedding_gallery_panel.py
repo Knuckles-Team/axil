@@ -93,7 +93,7 @@ class EmbeddingGalleryPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("🖼️ Embedding Gallery — items laid out by meaning")
+        title = QLabel("Embedding Gallery — items laid out by meaning")
         title.setObjectName("title")
         layout.addWidget(title)
 
@@ -164,7 +164,7 @@ class EmbeddingGalleryPanel(QWidget):
 
     def _on_error(self, message: str) -> None:
         self.refresh_btn.setEnabled(True)
-        self.status_lbl.setText("❌ Gallery read failed.")
+        self.status_lbl.setText("Gallery read failed.")
         self._clear_grid()
 
     def _on_answer(self, data: object) -> None:
@@ -258,7 +258,7 @@ class EmbeddingGalleryPanel(QWidget):
                 ]
             )
         except GridSnapError as error:
-            self.status_lbl.setText(f"❌ {error}")
+            self.status_lbl.setText(f"{error}")
             self._clear_grid()
             return False
         host = QWidget()

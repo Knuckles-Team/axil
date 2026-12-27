@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
+import argparse
 import importlib
 import inspect
 import logging
 import os
 import sys
 import warnings
+from typing import Any
 
-from PySide6.QtCore import Qt, QTimer, Slot
+from PySide6.QtCore import Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
@@ -38,17 +40,22 @@ from axil.qt.layout_setup import (
 from axil.qt.output_wrapper import OutputWrapper
 from axil.qt.specialist_deck import SpecialistDeckMixin
 from axil.qt.terminal_widget import TerminalWidget
+from axil.qt.views import VIEWS, place_of
 
 # Resolve centralized log directory via the single backend seam
 from axil.services.backend_adapter import backend
 from axil.services.gateway_client import GatewayClient
 from axil.services.operations import set_default_confirmer
 from axil.utils.agent_bridge import AgentBridgeWorker
+from axil.utils.collector import Collector, end_windows
 from axil.utils.daemon import AxilDaemon
 
 axil_log_dir = backend.resolve_log_dir()
 axil_log_dir.mkdir(parents=True, exist_ok=True)
 axil_log_path = axil_log_dir / "axil.log"
+
+#: How long calls in the background have to end when the window leaves.
+LEAVING_MS = 5000
 
 logger = logging.getLogger("axil")
 logger.setLevel(logging.DEBUG)
@@ -65,6 +72,9 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
     Axil Cockpit Dashboard Window.
     """
 
+    #: The window closed for good, and not only to the tray.
+    closed = Signal()
+
     # Window-level widgets and collaborators the mixins and layout builders
     # populate; declared here so static type-checking resolves them.
     centralSplitter: QSplitter
@@ -73,83 +83,8 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
     console: QTextEdit
     stdout_wrapper: OutputWrapper
     stderr_wrapper: OutputWrapper
-
-    # index -> (panel attribute name, module path, class name). Every lazily
-    # loaded view (3..18) follows the identical pattern: import on first
-    # visit, instantiate with the shared worker, cache on the instance
-    # attribute, and swap the placeholder widget in the stack.
-    _PANEL_SPECS: dict[int, tuple[str, str, str]] = {
-        3: ("graph_panel", "axil.qt.graph_explorer", "GraphExplorerPanel"),
-        4: (
-            "telemetry_panel",
-            "axil.qt.telemetry_dashboard",
-            "TelemetryDashboardPanel",
-        ),
-        5: ("workflow_panel", "axil.qt.workflow_builder", "WorkflowBuilderPanel"),
-        6: ("security_panel", "axil.qt.security_policy", "SecurityPolicyPanel"),
-        7: ("infra_panel", "axil.qt.infra_cockpit", "InfrastructureCockpitPanel"),
-        8: ("finance_panel", "axil.qt.finance_cockpit", "FinanceCockpitPanel"),
-        9: (
-            "dashboard_panel",
-            "axil.qt.service_dashboard",
-            "ServiceDashboardPanel",
-        ),
-        10: ("fleet_panel", "axil.qt.fleet_cockpit", "FleetCockpitPanel"),
-        11: ("usage_panel", "axil.qt.usage_cockpit", "UsageCockpitPanel"),
-        12: (
-            "extraction_panel",
-            "axil.qt.extraction_cockpit",
-            "ExtractionCockpitPanel",
-        ),
-        13: (
-            "temporal_panel",
-            "axil.qt.temporal_graph_panel",
-            "TemporalGraphPanel",
-        ),
-        14: ("data_query_panel", "axil.qt.data_query_panel", "DataQueryPanel"),
-        15: ("metrics_panel", "axil.qt.metrics_panel", "MetricsPanel"),
-        16: (
-            "federated_panel",
-            "axil.qt.federated_search_panel",
-            "FederatedSearchPanel",
-        ),
-        17: ("voice_panel", "axil.qt.voice_panel", "VoicePanel"),
-        18: ("run_panel", "axil.qt.run_view", "RunViewPanel"),
-        19: ("city_panel", "axil.qt.city_widget", "CityWidget"),
-        20: ("world_panel", "axil.qt.world_panel", "WorldPanel"),
-        21: (
-            "gallery_panel",
-            "axil.qt.embedding_gallery_panel",
-            "EmbeddingGalleryPanel",
-        ),
-    }
-
-    # index -> sidebar button attribute name, for the active-view styling
-    # pass at the end of switch_view.
-    _SIDEBAR_BUTTON_ATTRS: dict[int, str] = {
-        0: "btn_deck",
-        1: "btn_term",
-        2: "btn_chat",
-        3: "btn_graph",
-        4: "btn_telemetry",
-        5: "btn_workflow",
-        6: "btn_security",
-        7: "btn_infra",
-        8: "btn_finance",
-        9: "btn_dashboard",
-        10: "btn_fleet",
-        11: "btn_usage",
-        12: "btn_extraction",
-        13: "btn_temporal",
-        14: "btn_ask_data",
-        15: "btn_metrics",
-        16: "btn_federated",
-        17: "btn_voice",
-        18: "btn_run",
-        19: "btn_city",
-        20: "btn_world",
-        21: "btn_gallery",
-    }
+    lbl_bypass: QLabel
+    talk_panel: Any
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -172,15 +107,19 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
     def resizeEvent(self, event):
         """Keep the three cockpit regions fitted to the window width."""
         super().resizeEvent(event)
-        self._apply_region_visibility()
+        if hasattr(self, "centralStackWidget"):
+            self._apply_region_visibility()
 
     def _apply_region_visibility(self):
-        """The telemetry drawer yields below 1024 px so the navigation rail
-        and the content stack fill the window; at and above 1024 px all three
-        regions show. No region is ever squeezed below its minimum width."""
-        drawer = getattr(self, "detail_drawer", None)
-        if drawer is not None:
-            drawer.setVisible(self.width() >= 1024)
+        """The activity drawer and the console stand beside the views that write
+        to them, and only from 1024 px on. The rail and the view always stay, and
+        no region is ever squeezed below its minimum width."""
+        view = VIEWS[self.centralStackWidget.currentIndex()]
+        beside = view.activity and self.width() >= 1024
+        for region in ("detail_drawer", "console"):
+            widget = getattr(self, region, None)
+            if widget is not None:
+                widget.setVisible(beside)
 
     def initialize_user_interface(self):
         """
@@ -216,55 +155,63 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         self.centralStackWidget.insertWidget(index, new_widget)
 
     def _ensure_panel_loaded(self, index: int) -> None:
-        """Lazily import + instantiate the panel for `index`, if any, and
-        swap it into the placeholder slot. No-op if already loaded."""
-        spec = self._PANEL_SPECS.get(index)
-        if spec is None:
+        """Import and build the panel of a view when it is opened first."""
+        view = VIEWS[index]
+        if not view.module or getattr(self, view.panel) is not None:
             return
-        attr_name, module_path, class_name = spec
-        if getattr(self, attr_name) is not None:
-            return
-        module = importlib.import_module(module_path)
-        panel_cls = getattr(module, class_name)
+        panel_cls = getattr(importlib.import_module(view.module), view.panel_class)
         # Panels that accept the app gateway share the application's
         # registry-backed client; panels that don't keep a local one.
         if "gateway" in inspect.signature(panel_cls).parameters:
             panel = panel_cls(self.worker, gateway=self.gateway)
         else:
             panel = panel_cls(self.worker)
-        setattr(self, attr_name, panel)
+        setattr(self, view.panel, panel)
         self._swap_placeholder(index, panel)
         ensure_loaded = getattr(panel, "ensure_loaded", None)
         if callable(ensure_loaded):
             ensure_loaded()
 
-    def _style_sidebar_buttons(self, active_index: int) -> None:
-        """Clear styling on the active view's sidebar button; transparent
-        the rest."""
-        for idx, attr_name in self._SIDEBAR_BUTTON_ATTRS.items():
-            btn = getattr(self, attr_name)
-            btn.setStyleSheet(
-                "background-color: transparent; border: none;"
-                if active_index != idx
-                else ""
-            )
-
     def switch_view(self, index: int):
+        """Show one view; its button is the only checked one."""
         self._ensure_panel_loaded(index)
         self.centralStackWidget.setCurrentIndex(index)
-        self._style_sidebar_buttons(index)
+        getattr(self, VIEWS[index].button).setChecked(True)
+        self._apply_region_visibility()
 
-        if index == 1 and not self.term_widget.fd:
+        if index == place_of("term") and not self.term_widget.fd:
             self.term_widget.start_shell("tuig")
+
+    # spec: AXIL-CLIENT-R060
+    def open_conversation(self, folder: str = "", *, resume: bool = False) -> None:
+        """Show the conversation, in a folder when one was named."""
+        first = self.talk_panel is None
+        self.switch_view(place_of("talk"))
+        if first:
+            self.talk_panel.bypass.connect(self.show_bypass)
+            self.talk_panel.want(folder, resume=resume)
+
+    # spec: AXIL-CLIENT-R037
+    def show_bypass(self, label: str) -> None:
+        """The sign of the bypass, in the window and in the tray, while it is on."""
+        self.lbl_bypass.setText(label)
+        self.lbl_bypass.setVisible(bool(label))
+        self.daemon.tray_icon.setToolTip(f"Axil. {label}" if label else "Axil")
 
     def setup_tray_daemon(self):
         """Bind Daemon trays and system states."""
         self.daemon.show_requested.connect(self.showNormal)
         self.daemon.terminal_requested.connect(
-            lambda: (self.showNormal(), self.switch_view(1))
+            lambda: (self.showNormal(), self.switch_view(place_of("term")))
         )
-        self.daemon.health_check_requested.connect(self.run_health_check)
-        self.daemon.exit_requested.connect(self.close)
+        self.daemon.health_check_requested.connect(
+            lambda: (
+                self.showNormal(),
+                self.switch_view(place_of("deck")),
+                self.run_health_check(),
+            )
+        )
+        self.daemon.exit_requested.connect(self.leave)
         self.daemon.start()
 
     @Slot(str, bool)
@@ -273,12 +220,13 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
         self.console.insertPlainText(text)
 
     def closeEvent(self, event):
-        """Minimize window to tray instead of quitting."""
-        if self.daemon.tray_icon.isVisible():
+        """Stay in the tray, or end where the desktop has no tray to come back from."""
+        in_tray = QSystemTrayIcon.isSystemTrayAvailable()
+        if in_tray and self.daemon.tray_icon.isVisible():
             self.hide()
             self.daemon.tray_icon.showMessage(
                 "Axil",
-                "Application is still running in background tray.",
+                "Axil goes on in the tray. Leave it there.",
                 QSystemTrayIcon.Information,
                 2000,
             )
@@ -287,19 +235,53 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
             self.daemon.stop()
             self.stdout_wrapper.restore()
             self.stderr_wrapper.restore()
-            for panel in self.findChildren(QWidget):
-                cleanup = getattr(panel, "cleanup", None)
-                if callable(cleanup):
-                    cleanup()
+            self.end_panels()
             event.accept()
+            self.closed.emit()
+
+    def leave(self) -> None:
+        """Close for good: without its tray sign the window does not stay behind it."""
+        self.daemon.stop()
+        self.close()
+
+    def end_panels(self) -> None:
+        """Each panel ends what it started: threads, watches and programs."""
+        self.worker.close()
+        for panel in self.findChildren(QWidget):
+            cleanup = getattr(panel, "cleanup", None)
+            if callable(cleanup):
+                cleanup()
+
+
+def options(arguments: list[str]) -> argparse.Namespace:
+    """What the person wrote after the name of the program."""
+    parser = argparse.ArgumentParser(
+        prog="axil", description="The desktop window of arbora."
+    )
+    parser.add_argument("folder", nargs="?", default="", help="work in this folder")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="go on with the newest conversation of the folder",
+    )
+    return parser.parse_args(arguments)
 
 
 def axil():
-    app = QApplication(sys.argv)
+    wanted = options(sys.argv[1:])
+    app = QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)
-    bot_window = Axil()
-    bot_window.show()
-    sys.exit(app.exec())
+    collector = Collector(app)
+    window = Axil()
+    folder = wanted.folder or (os.getcwd() if wanted.resume else "")
+    window.open_conversation(folder, resume=wanted.resume)
+    window.show()
+    window.closed.connect(app.quit)
+    app.aboutToQuit.connect(window.end_panels)
+    code = app.exec()
+    end_windows(LEAVING_MS)
+    collector.stop()
+    sys.exit(code)
 
 
 def main():

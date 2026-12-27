@@ -157,7 +157,7 @@ class FinanceCockpitPanel(FinanceMarketMixin, FinanceChartsMixin, QWidget):
         """Toggle the local auto-trader flag (clearly local UI state only)."""
         self.strategy_active = not self.strategy_active
         self.btn_auto_trader.setText(
-            "🛑 Stop Auto Trader" if self.strategy_active else "⚡ Start Auto Trader"
+            "Stop Auto Trader" if self.strategy_active else "Start Auto Trader"
         )
         color = COLOR_DANGER if self.strategy_active else COLOR_SUCCESS
         self.btn_auto_trader.setStyleSheet(

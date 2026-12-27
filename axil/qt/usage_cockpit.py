@@ -54,7 +54,7 @@ def _fmt_num(n) -> str:
 
 
 def _metric_card(title: str, value: str, color: str = ACCENT_PRIMARY) -> QWidget:
-    """A compact KPI card (mirrors telemetry_dashboard.create_metric_card)."""
+    """A compact KPI card."""
     card = QWidget()
     card.setStyleSheet(
         f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
@@ -88,7 +88,7 @@ class UsageCockpitPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("💰 Usage & Cost")
+        title = QLabel("Usage & Cost")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
@@ -104,7 +104,7 @@ class UsageCockpitPanel(QWidget):
         self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
-        self.btn_refresh = QPushButton("🔄 Refresh")
+        self.btn_refresh = QPushButton("Refresh")
         self.btn_refresh.clicked.connect(self.refresh)
         header_row.addWidget(self.btn_refresh)
         layout.addLayout(header_row)
@@ -192,7 +192,7 @@ class UsageCockpitPanel(QWidget):
         )
 
     def _on_error(self, message: str):
-        self.status_lbl.setText(f"❌ {message}")
+        self.status_lbl.setText(f"{message}")
 
     def _on_loaded(self, data: dict):
         rollup = data.get("rollup") or {}

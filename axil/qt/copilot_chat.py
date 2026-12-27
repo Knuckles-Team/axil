@@ -80,8 +80,6 @@ class CopilotChatMixin:
         input_row.addWidget(self.btn_send)
         chat_layout.addLayout(input_row)
 
-        self.centralStackWidget.addWidget(self.chat_container)
-
     def handle_input_text_changed(self, text):
         """Asynchronously fetch autocomplete suggestions and populate QCompleter."""
         if text.startswith("/"):
@@ -112,9 +110,9 @@ class CopilotChatMixin:
         if query == "/clear":
             self.gateway.copilot.new_conversation()
             self.chat_log.clear()
-            self.chat_log.append("🧹 Chat log cleared; a new conversation starts.")
+            self.chat_log.append("Chat log cleared; a new conversation starts.")
             return
-        self.chat_log.append(f"\n👤 You: {query}")
+        self.chat_log.append(f"\nYou: {query}")
 
         self._execute_copilot_request(query)
 
@@ -134,14 +132,14 @@ class CopilotChatMixin:
             # Served text is shown as text, never as markup.
             self.chat_log.append(
                 "<span style='white-space: pre-wrap'>"
-                f"🤖 Copilot: {html.escape(str(ans))}</span>"
+                f"Copilot: {html.escape(str(ans))}</span>"
             )
             mermaid = res.get("mermaid")
             if isinstance(mermaid, str):
                 self.graph_display.setText(mermaid)
 
         def on_fail(err):
-            self.chat_log.append(f"❌ Error: {err}")
+            self.chat_log.append(f"Error: {err}")
 
         def on_progress(msg):
             self.telemetry_log.append(msg)

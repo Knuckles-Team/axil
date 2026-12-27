@@ -76,11 +76,11 @@ class SpecialistDeckMixin:
 
     def on_agent_started(self, agent_name):
         self.lbl_status.setText(f"Running {agent_name}...")
-        self.telemetry_log.append(f"⏱️ Spawning {agent_name} Specialist...")
+        self.telemetry_log.append(f"Spawning {agent_name} Specialist...")
 
     def on_agent_finished(self, agent_name, result):
         self.lbl_status.setText(f"{agent_name} Complete.")
-        self.telemetry_log.append(f"✅ {agent_name} Completed execution.\n")
+        self.telemetry_log.append(f"{agent_name} Completed execution.\n")
         result_text = result.get("result", str(result))
         self.telemetry_log.append(f"Output:\n{result_text}\n")
         mermaid = result.get("mermaid")
@@ -89,11 +89,11 @@ class SpecialistDeckMixin:
 
     def on_agent_failed(self, agent_name, error_trace):
         self.lbl_status.setText(f"{agent_name} Failed!")
-        self.telemetry_log.append(f"❌ {agent_name} Crashed:\n{error_trace}\n")
+        self.telemetry_log.append(f"{agent_name} Crashed:\n{error_trace}\n")
 
     def run_health_check(self):
         """Run health check against the centralized Gateway."""
-        self.telemetry_log.append("🏥 Initiating Engine Diagnostics...")
+        self.telemetry_log.append("Initiating Engine Diagnostics...")
         self.lbl_status.setText("Health checking...")
 
         async def verify(progress_cb=None):

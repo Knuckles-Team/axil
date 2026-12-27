@@ -68,8 +68,9 @@ No unknowns. Every dependency named in the rows is declared in pyproject.toml, a
 ### Existing wiring and architecture
 
 At the current public main revision, `axil/axil.py` owns the `QMainWindow`
-cockpit shell: a flat sidebar, a central stacked widget of lazily loaded views, a
-right-hand telemetry drawer, and a bottom console. `axil/services/gateway_client.py`
+shell: a flat sidebar, a central stacked widget of lazily loaded views (`axil/qt/views.py`), a
+right-hand activity drawer, and a bottom console. The first view is the conversation
+(`axil/qt/talk.py`) over the companion program (`axil/qt/companion.py`). `axil/services/gateway_client.py`
 owns HTTP transport to Arbora. It uses GatewayRoutes and bounded direct requests for graph, enhanced and dashboard endpoints.
 The presentation adapter is `axil/services/backend_adapter.py`. It handles graph queries, workflows, log paths and service snapshots. Dashboard layout and data must come from the existing served
 `/api/dashboard/layout` and `/api/dashboard/data` endpoints through the same

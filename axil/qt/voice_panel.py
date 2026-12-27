@@ -103,7 +103,7 @@ class VoicePanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("🎙️ Voice Dictation")
+        title = QLabel("Voice Dictation")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
@@ -122,7 +122,7 @@ class VoicePanel(QWidget):
         self.status_lbl = QLabel("Checking microphone…")
         self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         row.addWidget(self.status_lbl, 1)
-        self.btn_record = QPushButton("🎙️ Start Recording")
+        self.btn_record = QPushButton("Start Recording")
         self.btn_record.clicked.connect(self._toggle_recording)
         row.addWidget(self.btn_record)
         layout.addLayout(row)
@@ -142,7 +142,7 @@ class VoicePanel(QWidget):
 
     def _check_device(self) -> None:
         if not QMediaDevices.audioInputs():
-            self.status_lbl.setText("❌ No microphone device found on this system.")
+            self.status_lbl.setText("No microphone device found on this system.")
             self.btn_record.setEnabled(False)
             return
         self.status_lbl.setText("Ready to record.")
@@ -155,7 +155,7 @@ class VoicePanel(QWidget):
 
     def _start_recording(self) -> None:
         if not QMediaDevices.audioInputs():
-            self.status_lbl.setText("❌ No microphone device found on this system.")
+            self.status_lbl.setText("No microphone device found on this system.")
             self.btn_record.setEnabled(False)
             return
 
@@ -176,19 +176,19 @@ class VoicePanel(QWidget):
 
         self._recorder.record()
         self._recording = True
-        self.btn_record.setText("⏹ Stop Recording")
+        self.btn_record.setText("Stop Recording")
         self.status_lbl.setText("● Recording…")
 
     def _on_recorder_error(
         self, error: QMediaRecorder.Error, error_string: str
     ) -> None:
         self._recording = False
-        self.btn_record.setText("🎙️ Start Recording")
-        self.status_lbl.setText(f"❌ {status_for_recorder_error(error)}")
+        self.btn_record.setText("Start Recording")
+        self.status_lbl.setText(f"{status_for_recorder_error(error)}")
 
     def _stop_recording(self) -> None:
         self._recording = False
-        self.btn_record.setText("🎙️ Start Recording")
+        self.btn_record.setText("Start Recording")
         self.status_lbl.setText("Transcribing…")
         self.btn_record.setEnabled(False)
         if self._recorder is not None:
@@ -200,7 +200,7 @@ class VoicePanel(QWidget):
     def _transcribe_output(self) -> None:
         path = self._output_path
         if path is None or not path.exists():
-            self.status_lbl.setText("❌ Recording failed unexpectedly.")
+            self.status_lbl.setText("Recording failed unexpectedly.")
             self.btn_record.setEnabled(True)
             return
         data = path.read_bytes()
@@ -215,7 +215,7 @@ class VoicePanel(QWidget):
 
     def _on_error(self, message: str) -> None:
         self.btn_record.setEnabled(True)
-        self.status_lbl.setText(f"❌ Transcription failed: {message}")
+        self.status_lbl.setText(f"Transcription failed: {message}")
 
     def _on_transcribed(self, data: dict[str, Any]) -> None:
         self.btn_record.setEnabled(True)
@@ -224,14 +224,14 @@ class VoicePanel(QWidget):
             return
         if data.get("unavailable"):
             self.status_lbl.setText(
-                "❌ Voice transcription is not enabled on this server yet."
+                "Voice transcription is not enabled on this server yet."
             )
             return
         transcript = extract_transcript(data)
         if transcript is None:
-            self.status_lbl.setText(f"❌ {data.get('error', 'Transcription failed.')}")
+            self.status_lbl.setText(f"{data.get('error', 'Transcription failed.')}")
             return
-        self.status_lbl.setText("✅ Transcribed.")
+        self.status_lbl.setText("Transcribed.")
         if transcript:
             existing = self.transcript_box.toPlainText()
             self.transcript_box.setPlainText(

@@ -42,7 +42,7 @@ class GraphExplorerPanel(QWidget):
         layout.setSpacing(16)
 
         # Header Title
-        title_lbl = QLabel("🌌 Epistemic Graph Explorer")
+        title_lbl = QLabel("Epistemic Graph Explorer")
         title_lbl.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )

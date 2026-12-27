@@ -67,7 +67,7 @@ class MetricsPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("📊 Engine Metrics & Status")
+        title = QLabel("Engine Metrics & Status")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
@@ -87,7 +87,7 @@ class MetricsPanel(QWidget):
         self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
-        self.btn_refresh = QPushButton("🔄 Refresh Stats")
+        self.btn_refresh = QPushButton("Refresh Stats")
         self.btn_refresh.clicked.connect(self.refresh_stats)
         header_row.addWidget(self.btn_refresh)
         layout.addLayout(header_row)
@@ -153,7 +153,7 @@ class MetricsPanel(QWidget):
         )
 
     def _on_error(self, message: str):
-        self.status_lbl.setText(f"❌ Gateway offline: {message}")
+        self.status_lbl.setText(f"Gateway offline: {message}")
 
     def _on_stats(self, data: dict):
         if data.get("error"):
@@ -190,7 +190,7 @@ class MetricsPanel(QWidget):
 
     def _on_promql_error(self, message: str):
         self.btn_run.setEnabled(True)
-        self.status_lbl.setText(f"❌ PromQL failed: {message}")
+        self.status_lbl.setText(f"PromQL failed: {message}")
 
     def _on_promql(self, data: dict):
         self.btn_run.setEnabled(True)

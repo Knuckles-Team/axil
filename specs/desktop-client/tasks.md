@@ -192,10 +192,10 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Accept: `pytest tests/test_reasoning_picker.py::test_the_picker_offers_the_values_of_the_model -q`.
 - [ ] T109 [US1] AXIL-CLIENT-R036 Show the served sentence for a tool with an unstated effect.
 - [ ] T110 [US1] AXIL-CLIENT-R037 The person sees the bypass, opens its page and ends it here.
-  - Files: new: `axil/qt/bypass_view.py`, new: `tests/test_bypass_view.py`.
+  - Files: new: `axil/qt/bypass_view.py`, new: `tests/test_talk.py`.
   - Outcome: The test must show the mode on, its end, the button that ends it and a host that does not allow it.
   - Refusal triggers: n/a: the row states no refusal.
-  - Accept: `tests/test_bypass_view.py::test_the_mode_is_shown_and_ends_here`.
+  - Accept: `tests/test_talk.py::test_the_mode_is_shown_and_ends_here`.
 - [ ] T111 [US1] AXIL-CLIENT-R038 Calls that belong together are shown as one group.
   - Files: new: `tests/test_call_groups.py`.
   - Outcome: The test must show a program with six calls in six states, and one that waits.
@@ -276,3 +276,38 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The rows must not be visible while nothing serves them.
   - Refusal triggers: none.
   - Accept: `pytest tests/test_run_view.py::test_unserved_rows_are_not_shown -q`.
+- [x] T230 [US1] AXIL-CLIENT-R060 The person works in a folder in one conversation view.
+  - Files: new: `axil/qt/talk.py`, new: `axil/qt/companion.py`, new: `axil/web/talk/talk.js`, `tests/test_talk.py`.
+  - Outcome: The person must do a piece of work without a terminal.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_a_message_goes_to_the_program_and_its_answer_shows_in_parts -q`.
+- [x] T231 [US1] AXIL-CLIENT-R060.1 A question takes only the deliberate answer of the person.
+  - Files: new: `axil/web/talk/talk.js`, `tests/test_talk.py`.
+  - Outcome: Only a press on an answer must reach the companion.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_a_question_takes_only_the_answer_of_the_person -q`.
+- [x] T232 [US1] AXIL-CLIENT-R060.2 The person chooses the model from the list of arbora.
+  - Files: new: `axil/web/talk/talk.js`, `tests/test_talk.py`.
+  - Outcome: The choice must go to the companion by its place in the served list.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_a_model_is_chosen_from_the_list_of_arbora -q`.
+- [x] T233 [US1] AXIL-CLIENT-R060.3 No message is lost with a connection.
+  - Files: new: `axil/qt/talk.py`, `tests/test_talk.py`.
+  - Outcome: The person must find their words and their conversation again.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_a_lost_message_comes_back_and_a_lost_connection_is_named -q`.
+- [x] T234 [US1] AXIL-CLIENT-R060.4 The page of the conversation runs and loads nothing foreign.
+  - Files: new: `axil/qt/talk.py`, `tests/test_talk.py`.
+  - Outcome: The text must have no effect except its look.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_the_page_loads_nothing_and_stays_where_it_is -q`.
+- [x] T235 [US1] AXIL-CLIENT-R061 One sign-in serves the whole window.
+  - Files: new: `axil/qt/companion.py`, `axil/services/operations.py`, `tests/test_talk.py`.
+  - Outcome: After one sign-in the conversation goes on and each view works.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_talk.py::test_a_person_signs_in_with_the_client_of_this_window -q`.
+- [x] T236 [US1] AXIL-CLIENT-R062 The window shows only what arbora served.
+  - Files: new: `axil/qt/views.py`, `tests/test_axil_window.py`.
+  - Outcome: The test must find no such view and no call to a tool of the machine.
+  - Refusal triggers: none.
+  - Accept: `pytest tests/test_axil_window.py::test_no_view_shows_what_nobody_served -q`.

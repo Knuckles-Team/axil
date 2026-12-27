@@ -29,10 +29,10 @@ consumer implementation and states its own desktop-specific requirements here.
 3. As an operator reviewing the Fleet Supervisor, I see pending autonomous-action approvals
    and can grant or hold each one; my decision is always sent to Arbora's server-side
    approval authority, never decided inside the desktop process.
-4. As an operator, I use the embedded terminal, chat, graph explorer, telemetry, security
-   policy, infrastructure, finance, service dashboard, fleet, usage, extraction, temporal
-   graph, ask-data, metrics, federated-search and voice-dictation views from one flat
-   sidebar, without the cockpit loading code for views I never open.
+4. As a person, I work with an agent in a folder of my machine in the first view, and I use
+   the assistant, agents, terminal, runs, voice, ask-data, search, graph, extraction,
+   embeddings, services, fleet, usage, city and earth views from one flat sidebar, without
+   the window loading code for views I never open.
 5. As a user on Windows, macOS or Linux, I can install the cockpit from PyPI, run a single
    bundled executable, or use a platform-native installer/desktop entry, and launch the same
    application.
@@ -138,7 +138,9 @@ An operator reviews pending approvals and decides each one.
 - **FR-003**: Failures resolve to a typed result and never freeze the window. Rows: `AXIL-CLIENT-R004.1`, `AXIL-CLIENT-R005.3`, `AXIL-CLIENT-R011.1`.
 - **FR-004**: The world panel reads the planet only through the gateway facade, and every failure is a typed honest state. Rows: `AXIL-CLIENT-R023`, `AXIL-CLIENT-R023.1`, `AXIL-CLIENT-R023.2`.
 - **FR-005**: Every colour the UI layer paints is a generated design-token role or a declared derivation of one, and a guard test fails on any raw colour literal. Rows: `AXIL-CLIENT-R013.2`.
-- **FR-006**: The cockpit window responds to its width: below 1024 px the telemetry drawer yields so the rail and the stack fill the window; at and above 1024 px all three regions show. Rows: `AXIL-CLIENT-R024`.
+- **FR-006**: The cockpit window responds to its width: below 1024 px the activity drawer yields so the rail and the view fill the window; at and above 1024 px it stands beside the views that write to it. Rows: `AXIL-CLIENT-R024`.
+- **FR-007**: The first view is the conversation in a folder, over the companion program and with one sign-in for the whole window. Rows: `AXIL-CLIENT-R060`, `AXIL-CLIENT-R060.1`, `AXIL-CLIENT-R060.2`, `AXIL-CLIENT-R060.3`, `AXIL-CLIENT-R060.4`, `AXIL-CLIENT-R061`.
+- **FR-008**: No view shows what arbora did not serve. Rows: `AXIL-CLIENT-R062`.
 
 ## Success Criteria
 

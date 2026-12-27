@@ -43,7 +43,7 @@ class FederatedSearchPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("🌐 Federated Search")
+        title = QLabel("Federated Search")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
@@ -132,7 +132,7 @@ class FederatedSearchPanel(QWidget):
 
     def _on_error(self, message: str):
         self.btn_search.setEnabled(True)
-        self.status_lbl.setText(f"❌ Search failed: {message}")
+        self.status_lbl.setText(f"Search failed: {message}")
 
     def _on_results(self, data: dict):
         self.btn_search.setEnabled(True)

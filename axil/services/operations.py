@@ -8,8 +8,9 @@ A write carries an idempotency key. When Arbora holds a write for the person's
 word, the client hands the plan to the confirmer and sends the same parameters
 with the plan reference only after a yes. It never confirms by itself.
 
-``ARBORA_URL`` names the server. ``ARBORA_TOKEN`` carries a bearer token; an
-Arbora without sign-in needs none.
+``ARBORA_URL`` names the server. ``ARBORA_TOKEN`` carries a bearer token. Without it
+the client uses the sign-in of the person that the conversation holds, for the same
+server only.
 """
 
 from __future__ import annotations
@@ -50,6 +51,16 @@ class PlanRequest:
 
 Confirmer = Callable[[PlanRequest], Awaitable[bool]]
 _default_confirmer: Confirmer | None = None
+
+
+CredentialSource = Callable[[], Awaitable[str | None]]
+_credential_source: tuple[str, CredentialSource | None] = ("", None)
+
+
+def set_credential_source(base_url: str, source: CredentialSource | None) -> None:
+    """Name who holds the sign-in of the person, and the one arbora it is for."""
+    global _credential_source
+    _credential_source = (base_url.rstrip("/"), source)
 
 
 def set_default_confirmer(confirmer: Confirmer | None) -> None:
@@ -125,6 +136,19 @@ def is_local_host(host: str) -> bool:
     except ValueError:
         return host.endswith(".local")
     return address.is_loopback or address.is_link_local or address.is_private
+
+
+def is_link(target: str) -> bool:
+    """Whether a link may open in the browser of the person."""
+    parsed = urlsplit(target)
+    return parsed.scheme in {"http", "https"} and bool(parsed.hostname)
+
+
+def is_sign_in_page(page: str) -> bool:
+    """Whether a sign-in may open there: over TLS, or on this machine or network."""
+    parsed = urlsplit(page)
+    host = parsed.hostname or ""
+    return parsed.scheme == "https" or (parsed.scheme == "http" and is_local_host(host))
 
 
 def plaintext_requires_optin(url: str, allow_insecure_http: bool) -> bool:
@@ -254,6 +278,13 @@ class OperationsClient:
                 timeout=timeout,
             )
 
+    async def _credential(self) -> str | None:
+        """The given token, or the sign-in of the person when it is for this arbora."""
+        base_url, source = _credential_source
+        if self._token or source is None or base_url != self.base_url:
+            return self._token
+        return await source()
+
     async def plan_of(
         self,
         op: str,
@@ -292,8 +323,9 @@ class OperationsClient:
             headers["Idempotency-Key"] = key
         if plan_ref:
             headers["Arbora-Plan-Ref"] = plan_ref
-        if self._token:
-            headers["Authorization"] = f"Bearer {self._token}"
+        token = await self._credential()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         verify: ssl.SSLContext | bool = (
             ssl.create_default_context()
             if self.base_url.startswith("https://")

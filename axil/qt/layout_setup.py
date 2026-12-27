@@ -2,8 +2,8 @@
 Cockpit layout construction for the Axil window.
 
 Builds the window's four layout regions on behalf of the window: the left
-navigation sidebar, the central stacked pane (deck, terminal, chat and
-lazy panel placeholders), the right telemetry detail drawer, and the
+navigation sidebar, the central stacked pane (the views of
+``axil/qt/views.py``), the right activity drawer, and the
 bottom console with its stream wrappers. Each builder mutates the
 window's widget attributes so the window class stays a thin orchestrator.
 """
@@ -30,75 +30,26 @@ from axil.qt.colors import (
 )
 from axil.qt.output_wrapper import OutputWrapper
 from axil.qt.terminal_widget import TerminalWidget
-
-# (window attribute name, button label, view index) — sidebar navigation
-# buttons in display order. Built from the table so adding a view is one
-# row here plus the window's _PANEL_SPECS entry.
-_NAV_BUTTONS = (
-    ("btn_deck", "🌌 Specialist Deck", 0),
-    ("btn_term", "🖥️ CLI Terminal", 1),
-    ("btn_chat", "💬 Copilot Chat", 2),
-)
-_COCKPIT_NAV_BUTTONS = (
-    ("btn_graph", "🌌 Graph Explorer", 3),
-    ("btn_temporal", "🕰️ Temporal Graph", 13),
-    ("btn_extraction", "🧬 KG Extraction", 12),
-    ("btn_telemetry", "📈 Live Telemetry", 4),
-    ("btn_workflow", "⛓️ Swarm Builder", 5),
-    ("btn_security", "🛡️ Security Policies", 6),
-    ("btn_infra", "🏥 Infrastructure", 7),
-    ("btn_finance", "📊 Trading Cockpit", 8),
-    ("btn_dashboard", "🏠 Service Dashboard", 9),
-    ("btn_fleet", "🛰️ Fleet Supervisor", 10),
-    ("btn_usage", "💰 Usage & Cost", 11),
-    ("btn_ask_data", "🔎 Ask Data", 14),
-    ("btn_metrics", "📊 Engine Metrics", 15),
-    ("btn_federated", "🌐 Federated Search", 16),
-    ("btn_voice", "🎙️ Voice Dictation", 17),
-    ("btn_run", "📋 Run Surface", 18),
-    ("btn_city", "🏙️ Arbora City", 19),
-    ("btn_world", "🌍 Earth", 20),
-    ("btn_gallery", "🖼️ Embedding Gallery", 21),
-)
-
-# Views with no served operation behind them. Their buttons stay hidden until
-# Arbora serves one (AXIL-CLIENT-R050).
-_UNSERVED_BUTTONS = frozenset({"btn_finance", "btn_metrics"})
-
-# Views that stay None until first visit (lazy panels 3..17 plus run 18).
-_LAZY_PANEL_ATTRS = (
-    "graph_panel",
-    "telemetry_panel",
-    "workflow_panel",
-    "security_panel",
-    "infra_panel",
-    "finance_panel",
-    "dashboard_panel",
-    "fleet_panel",
-    "usage_panel",
-    "extraction_panel",
-    "temporal_panel",
-    "data_query_panel",
-    "metrics_panel",
-    "federated_panel",
-    "voice_panel",
-    "run_panel",
-    "city_panel",
-    "world_panel",
-    "gallery_panel",
-)
+from axil.qt.views import VIEWS
 
 
-def _add_nav_buttons(window, layout, buttons):
-    for attr_name, label, view_index in buttons:
-        button = QPushButton(label)
-        button.clicked.connect(
-            lambda _checked=False, i=view_index: window.switch_view(i)
-        )
-        setattr(window, attr_name, button)
+# spec: AXIL-CLIENT-R008
+def _add_nav_group(window, layout, group):
+    """One heading and the buttons of its views."""
+    layout.addWidget(_label(group, name="NavGroup"))
+    for place, view in enumerate(VIEWS):
+        if view.group != group:
+            continue
+        button = QPushButton(view.label)
+        button.setObjectName("NavButton")
+        button.setCheckable(True)
+        button.setAutoExclusive(True)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(lambda _checked=False, i=place: window.switch_view(i))
+        setattr(window, view.button, button)
         layout.addWidget(button)
-        if attr_name in _UNSERVED_BUTTONS:
-            button.setVisible(False)
+        # spec: AXIL-CLIENT-R050
+        button.setVisible(view.served)
 
 
 def setup_sidebar(window):
@@ -108,51 +59,46 @@ def setup_sidebar(window):
     window.sidebar.setObjectName("Sidebar")
     window.sidebar.setMinimumWidth(180)
     window.sidebar.setMaximumWidth(220)
-    sidebar_layout = QVBoxLayout(window.sidebar)
-    sidebar_layout.setContentsMargins(10, 20, 10, 20)
-    sidebar_layout.setSpacing(12)
+    outer = QVBoxLayout(window.sidebar)
+    outer.setContentsMargins(0, 12, 0, 10)
+    outer.setSpacing(6)
+    outer.addWidget(_label("Axil", name="NavTitle"))
 
-    # Sidebar Title
-    title_label = _label(
-        "Axil",
-        f"font-size: 18px; font-weight: bold; color: {ACCENT_PRIMARY}; padding-left: 10px; margin-bottom: 10px;",
-    )
-    sidebar_layout.addWidget(title_label)
+    views = QWidget()
+    layout = QVBoxLayout(views)
+    layout.setContentsMargins(8, 0, 8, 0)
+    layout.setSpacing(1)
+    # Every button is a child of one widget, so exactly one of them is checked.
+    for group in dict.fromkeys(view.group for view in VIEWS):
+        _add_nav_group(window, layout, group)
+    layout.addStretch()
+    scroll = QScrollArea()
+    scroll.setObjectName("NavScroll")
+    scroll.setWidgetResizable(True)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    scroll.setWidget(views)
+    outer.addWidget(scroll, 1)
 
-    _add_nav_buttons(window, sidebar_layout, _NAV_BUTTONS)
-
-    # Cockpit Controls Header
-    cockpit_header = _label(
-        "🎛️ COCKPIT CONTROLS",
-        f"font-size: 10px; font-weight: bold; color: {TEXT_MUTED}; padding-left: 10px; margin-top: 15px; margin-bottom: 5px;",
-    )
-    sidebar_layout.addWidget(cockpit_header)
-
-    _add_nav_buttons(window, sidebar_layout, _COCKPIT_NAV_BUTTONS)
-
-    sidebar_layout.addStretch()
-
-    # Sidebar footer status
-    window.lbl_status = QLabel("System Ready")
-    window.lbl_status.setStyleSheet(
-        f"color: {TEXT_MUTED}; font-size: 11px; padding-left: 10px;"
-    )
-    sidebar_layout.addWidget(window.lbl_status)
+    window.lbl_bypass = _label("", name="BypassSign")
+    window.lbl_bypass.setWordWrap(True)
+    window.lbl_bypass.hide()
+    outer.addWidget(window.lbl_bypass)
+    window.lbl_status = _label("Ready", name="NavStatus")
+    window.lbl_status.setWordWrap(True)
+    outer.addWidget(window.lbl_status)
     window.centralSplitter.addWidget(window.sidebar)
 
 
-def _label(text, style=""):
+def _label(text, style="", name=""):
     label = QLabel(text)
-    label.setStyleSheet(style)
+    label.setObjectName(name)
+    if style:
+        label.setStyleSheet(style)
     return label
 
 
-def setup_central_pane(window):
-    """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
-    Setup the main central content stacked widget."""
-    window.centralStackWidget = QStackedWidget()
-
-    # View 0: Agent Deck (Scroll Area)
+def _setup_deck(window):
+    """The scrolling deck of the agent cards."""
     window.deck_scroll = QScrollArea()
     window.deck_scroll.setWidgetResizable(True)
     window.deck_scroll.setStyleSheet(
@@ -163,22 +109,25 @@ def setup_central_pane(window):
     window.deck_layout.setSpacing(16)
     window.deck_layout.setContentsMargins(20, 20, 20, 20)
     window.deck_scroll.setWidget(window.deck_container)
-    window.centralStackWidget.addWidget(window.deck_scroll)
+    return window.deck_scroll
 
-    # View 1: xterm.js Terminal
+
+def setup_central_pane(window):
+    """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
+    Setup the main central content stacked widget."""
+    window.centralStackWidget = QStackedWidget()
     window.term_widget = TerminalWidget()
-    window.centralStackWidget.addWidget(window.term_widget)
-
-    # View 2: Copilot Chat
     window._setup_copilot_chat()
-
-    # Views 3-21: lazy-loaded panel placeholders (one per _PANEL_SPECS
-    # entry, so every lazily-loaded view has a stack slot to swap into).
-    for attr_name in _LAZY_PANEL_ATTRS:
-        setattr(window, attr_name, None)
-    for _ in range(19):
-        window.centralStackWidget.addWidget(QWidget())
-
+    built = {
+        "deck": _setup_deck(window),
+        "term": window.term_widget,
+        "chat": window.chat_container,
+    }
+    # A view without a widget gets its panel when the person opens it first.
+    for view in VIEWS:
+        if view.module:
+            setattr(window, view.panel, None)
+        window.centralStackWidget.addWidget(built.get(view.key) or QWidget())
     window.centralSplitter.addWidget(window.centralStackWidget)
 
 
@@ -200,12 +149,12 @@ def setup_detail_drawer(window):
     drawer_layout.setSpacing(12)
 
     drawer_title = _label(
-        "🔮 TELEMETRY & LOGS",
+        "Activity",
         f"font-size: 14px; font-weight: bold; color: {ACCENT_PRIMARY};",
     )
     drawer_layout.addWidget(drawer_title)
 
-    drawer_layout.addWidget(_label("Telemetry / Diagnostics Info:"))
+    drawer_layout.addWidget(_label("What the agents and checks said"))
     window.telemetry_log = QTextEdit()
     window.telemetry_log.setReadOnly(True)
     window.telemetry_log.setStyleSheet(
@@ -213,8 +162,8 @@ def setup_detail_drawer(window):
     )
     drawer_layout.addWidget(window.telemetry_log)
 
-    drawer_layout.addWidget(_label("Live Execution Graph Flow:"))
-    window.graph_display = QLabel("No active execution diagram.")
+    drawer_layout.addWidget(_label("The steps of the last run"))
+    window.graph_display = QLabel("No run has told its steps yet.")
     window.graph_display.setWordWrap(True)
     window.graph_display.setStyleSheet(
         f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px;"

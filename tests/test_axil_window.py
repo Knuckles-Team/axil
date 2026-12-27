@@ -1,11 +1,16 @@
+from pathlib import Path
+
 import pytest
-from PySide6.QtWidgets import QLineEdit, QVBoxLayout
+from PySide6.QtWidgets import QLineEdit, QSystemTrayIcon, QVBoxLayout
 
 from axil.axil import Axil
 from axil.qt.terminal_widget import TerminalBridge, TerminalWidget
 from axil.qt.tool_guard import ToolGuardDialog
+from axil.qt.views import VIEWS, place_of
 from axil.qt.widget_mapper import AgentControlPanel
 from axil.utils.agent_bridge import AgentBridgeWorker
+
+ROOT = Path(__file__).parents[1]
 
 
 @pytest.mark.unit
@@ -17,7 +22,7 @@ def test_genius_bot_window_instantiation(qapp):
     assert bot.windowTitle() == "Axil"
     assert bot.width() == 1200
     assert bot.height() == 800
-    bot.close()
+    bot.leave()
 
 
 @pytest.mark.unit
@@ -30,6 +35,23 @@ def test_terminal_widget_instantiation(qapp):
     assert term is not None
     assert isinstance(term.bridge, TerminalBridge)
     term.close()
+
+
+@pytest.mark.unit
+@pytest.mark.spec("AXIL-CLIENT-R007")
+def test_keys_of_the_terminal_reach_the_bridge(qapp, qtbot):
+    """The page connects to the window although it has no address of its own."""
+    term = TerminalWidget()
+    qtbot.addWidget(term)
+    told: list[bool] = []
+
+    def ask() -> bool:
+        term.page().runJavaScript(
+            "typeof QWebChannel === 'function'", 0, lambda one: told.append(bool(one))
+        )
+        return any(told)
+
+    qtbot.waitUntil(ask, timeout=30000)
 
 
 @pytest.mark.unit
@@ -187,101 +209,66 @@ def test_run_specialist_reports_the_failure_when_the_workflow_raises(
     panel.close()
 
 
-# Index -> (panel attribute name, sidebar button attribute name), mirroring
-# switch_view's dispatch table so this characterization test can walk every
-# lazily-loaded view without hand-listing panel classes twice.
-_SWITCH_VIEW_PANEL_ATTRS = {
-    3: "graph_panel",
-    4: "telemetry_panel",
-    5: "workflow_panel",
-    6: "security_panel",
-    7: "infra_panel",
-    8: "finance_panel",
-    9: "dashboard_panel",
-    10: "fleet_panel",
-    11: "usage_panel",
-    12: "extraction_panel",
-    13: "temporal_panel",
-    14: "data_query_panel",
-    15: "metrics_panel",
-    16: "federated_panel",
-    17: "voice_panel",
-}
-
-_SWITCH_VIEW_BUTTON_ATTRS = {
-    0: "btn_deck",
-    1: "btn_term",
-    2: "btn_chat",
-    3: "btn_graph",
-    4: "btn_telemetry",
-    5: "btn_workflow",
-    6: "btn_security",
-    7: "btn_infra",
-    8: "btn_finance",
-    9: "btn_dashboard",
-    10: "btn_fleet",
-    11: "btn_usage",
-    12: "btn_extraction",
-    13: "btn_temporal",
-    14: "btn_ask_data",
-    15: "btn_metrics",
-    16: "btn_federated",
-    17: "btn_voice",
-}
-
-
 @pytest.mark.unit
 @pytest.mark.concept("GBOT-6.0")
 @pytest.mark.spec("AXIL-CLIENT-R008")
 @pytest.mark.spec("AXIL-CLIENT-R007")
 def test_switch_view_lazily_loads_every_panel_and_styles_sidebar(qapp):
-    """Characterize switch_view: for every index 0..17, the stack widget's
-    current index tracks the switch, the correct panel attribute gets lazily
-    instantiated exactly once (idempotent on repeat calls), only the active
-    sidebar button loses the 'transparent' styling, and view 1 starts the
-    embedded terminal shell exactly once. Runs under the offscreen QPA
+    """For every view the stack follows the switch, its panel is built exactly
+    once and takes the place of the placeholder, only its button is checked, and
+    the terminal view starts its shell exactly once. Runs under the offscreen QPA
     platform (tests/conftest.py)."""
     bot = Axil()
 
-    for index in range(18):
+    for index, view in enumerate(VIEWS):
         bot.switch_view(index)
         assert bot.centralStackWidget.currentIndex() == index
-
-        panel_attr = _SWITCH_VIEW_PANEL_ATTRS.get(index)
-        if panel_attr is not None:
-            panel = getattr(bot, panel_attr)
-            assert panel is not None, f"panel for index {index} was not loaded"
+        if view.module:
+            panel = getattr(bot, view.panel)
+            assert panel is not None, f"the panel of {view.key} was not loaded"
             # Placeholder QWidget was swapped out for the real panel.
             assert bot.centralStackWidget.widget(index) is panel
-
-        for btn_index, btn_attr in _SWITCH_VIEW_BUTTON_ATTRS.items():
-            style = getattr(bot, btn_attr).styleSheet()
-            if btn_index == index:
-                assert style == ""
-            else:
-                assert "transparent" in style
+        checked = [one.key for one in VIEWS if getattr(bot, one.button).isChecked()]
+        assert checked == [view.key]
 
     # Re-visiting an already-loaded view must not replace the panel instance.
     first_graph_panel = bot.graph_panel
-    bot.switch_view(3)
+    bot.switch_view(place_of("graph"))
     assert bot.graph_panel is first_graph_panel
 
-    bot.close()
+    bot.leave()
+
+
+@pytest.mark.unit
+@pytest.mark.spec("AXIL-CLIENT-R062")
+def test_no_view_shows_what_nobody_served(qapp):
+    """The window has no view that made its numbers up or acted past arbora."""
+    gone = {"telemetry", "workflow", "security", "infra"}
+    assert not gone & {view.key for view in VIEWS}
+    sources = "".join(
+        path.read_text(encoding="utf-8")
+        for path in (ROOT / "axil").rglob("*.py")
+        if path.name != "packaging_cli.py"
+    )
+    for past_arbora in ('"docker"', "'docker'", '"kubectl"', '"systemctl"'):
+        assert past_arbora not in sources, past_arbora
 
 
 @pytest.mark.spec("AXIL-CLIENT-R024")
 @pytest.mark.unit
 @pytest.mark.concept("GBOT-6.0")
 def test_window_regions_respond_to_the_width(qapp):
-    """R024: the cockpit window keeps its three regions at every width.
+    """R024: the cockpit window keeps its regions at every width.
 
-    Below 1024 px the telemetry drawer yields and the rail and the stack
-    fill the window; at and above 1024 px all three regions show. No region
+    Below 1024 px the activity drawer yields and the rail and the stack
+    fill the window; at and above 1024 px all three regions show beside a view
+    that writes to the drawer, and the conversation has the room for itself. No region
     is squeezed below its minimum width and the regions never overflow the
     window. Runs under the offscreen QPA platform (tests/conftest.py).
     """
     bot = Axil()
     bot.show()
+    bot.switch_view(place_of("deck"))
     for _ in range(5):
         qapp.processEvents()
     for width, height, drawer_visible in (
@@ -294,6 +281,7 @@ def test_window_regions_respond_to_the_width(qapp):
             qapp.processEvents()
         assert bot.width() == width
         assert bot.detail_drawer.isVisible() is drawer_visible, width
+        assert bot.console.isVisible() is drawer_visible, width
         # The navigation rail always stays: it is the only navigation.
         assert bot.sidebar.isVisible(), width
         assert bot.sidebar.width() >= 180, width
@@ -306,7 +294,10 @@ def test_window_regions_respond_to_the_width(qapp):
             + bot.detail_drawer.width()
         )
         assert total <= width, width
-    bot.close()
+    bot.switch_view(place_of("term"))
+    assert not bot.detail_drawer.isVisible()
+    assert not bot.console.isVisible()
+    bot.leave()
 
 
 @pytest.mark.spec("AXIL-CLIENT-R010.1")
@@ -320,12 +311,14 @@ def test_close_event_hides_window_instead_of_exiting_while_tray_is_active(
     bot = Axil()
     bot.show()
     monkeypatch.setattr(bot.daemon.tray_icon, "isVisible", lambda: True)
+    monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", lambda: True)
 
     bot.close()
 
     assert bot.isHidden()
     assert bot.daemon.tray_icon.isVisible()
-    bot.daemon.stop()
+    monkeypatch.undo()
+    bot.leave()
 
 
 @pytest.mark.spec("AXIL-CLIENT-R010.1")
@@ -341,12 +334,27 @@ def test_tray_actions_trigger_their_bound_window_behavior(qapp):
     assert bot.isVisible()
 
     bot.daemon.terminal_requested.emit()
-    assert bot.centralStackWidget.currentIndex() == 1
+    assert bot.centralStackWidget.currentIndex() == place_of("term")
 
     bot.daemon.health_check_requested.emit()
     assert bot.lbl_status.text() == "Health checking..."
 
-    # No tray icon forced visible here, so exit_requested's bound bot.close()
-    # falls through to a real close instead of the tray-minimize branch.
+    closed: list[bool] = []
+    bot.closed.connect(lambda: closed.append(True))
+    bot.daemon.tray_icon.show()
     bot.daemon.exit_requested.emit()
     assert bot.isHidden()
+    assert closed, "leaving through the tray only hid the window"
+
+
+@pytest.mark.unit
+@pytest.mark.spec("AXIL-CLIENT-R010.1")
+def test_without_a_tray_closing_the_window_ends_it(qapp, monkeypatch):
+    """A window that hides where no tray is would never come back."""
+    bot = Axil()
+    monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", lambda: False)
+    ended: list[bool] = []
+    bot.closed.connect(lambda: ended.append(True))
+    bot.show()
+    bot.close()
+    assert ended == [True]

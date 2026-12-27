@@ -48,7 +48,7 @@ Route every feature with the [ecosystem boundaries standard](https://github.com/
 - **Language/Version**: Python 3.11+ (aligned with ecosystem requirements `>=3.11, <3.14`)
 - **UI Engine**: **PySide6** (Qt6) — Standard dynamic desktop layout, asynchronous thread dispatching.
 - **Embedded Terminal**: **`xterm.js`** inside a headless **`QWebEngineView`** (Chromium core) communicating over a thread-safe **`QWebChannel`** bridge. Abstracts POSIX `pty` (Unix/macOS) and `winpty`/`conpty` (Windows) for 100% platform-independent terminal rendering.
-- **Navigation Model**: **Flat Single-Pane Cockpit Layout (Zero-Nesting UX)** — 5 high-level flat categories (Dashboard, Infra, Media, Productivity, Research) populating an interactive Grid Deck of Instant Action Cards with 0-to-1 click operations.
+- **Navigation Model**: One flat navigation in four groups (Work, Knowledge, Operations, World). `axil/qt/views.py` is the one table of views; the first one is the conversation in a folder.
 - **Backend Powerhouse**: `meristem` — CENTRALIZED orchestration, graph memory (LadybugDB/Cypher), and tool guard policies.
 - **Agent Server Link**: Direct IPC and native binding to the `genius-agent` workspace agent.
 

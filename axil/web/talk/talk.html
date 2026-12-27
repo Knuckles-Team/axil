@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-__NONCE__'; base-uri 'none'; form-action 'none'">
+<title>Conversation</title>
+<style nonce="__NONCE__">__STYLE__</style>
+</head>
+<body>
+<section id="start" aria-labelledby="start-title">
+  <h1 id="start-title">What do you want to work on?</h1>
+  <p id="start-why" role="alert" hidden></p>
+  <p class="quiet">The agent works in one folder of this machine and asks before it changes anything.</p>
+  <button id="start-folder" class="main">Choose a folder</button>
+  <div id="start-folders"></div>
+</section>
+<section id="signing" hidden>
+  <h1>Sign in in your browser</h1>
+  <p>The page is open there. When it is not, open this address:</p>
+  <p id="signing-page" class="address"></p>
+  <div class="row"><button id="signing-copy">Copy the address</button><button id="signing-cancel">Cancel</button></div>
+</section>
+<div id="work" hidden>
+  <header>
+    <div id="tabs" role="tablist" aria-label="Conversations"></div>
+    <button id="new" title="New conversation in this folder (Ctrl+T)" aria-label="New conversation">+</button>
+  </header>
+  <div id="place">
+    <span id="folder"></span>
+    <span id="usage" class="quiet"></span>
+    <button id="ask-again" hidden title="Ask again before every edit (F5)">Edits run in this session. Ask again</button>
+    <button id="model" title="Choose the model (F3)"></button>
+    <button id="approvals" title="Bypass of approvals (F4)"></button>
+    <button id="more" title="All actions (Ctrl+P)">Actions</button>
+  </div>
+  <div id="bypass-on" role="status" hidden></div>
+  <main id="log" tabindex="0" aria-label="Conversation"><div id="entries"></div><div id="empty" class="quiet"></div></main>
+  <button id="newest" hidden>Go to the newest text</button>
+  <div id="below">
+    <section id="plan" aria-label="Plan" hidden></section>
+    <section id="question" aria-live="assertive" tabindex="-1" hidden></section>
+    <div id="notice" role="alert" hidden></div>
+    <div id="queue" class="quiet" hidden></div>
+    <div id="names" role="listbox" aria-label="Files" hidden></div>
+    <div id="composer">
+      <textarea id="message" rows="1" aria-label="Your message" placeholder="Your message. @ names a file, / shows every action"></textarea>
+      <button id="stop" hidden title="Stop the running turn (Esc)">Stop</button>
+      <button id="send" class="main" title="Send (Enter). Shift+Enter makes a new line">Send</button>
+    </div>
+    <div id="status" class="quiet" role="status"></div>
+  </div>
+</div>
+<div id="shade" hidden><section id="over" role="dialog" aria-modal="true"></section></div>
+</body>
+</html>

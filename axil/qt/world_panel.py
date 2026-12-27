@@ -66,7 +66,7 @@ class WorldPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("🌍 Earth — the planet through the served world queries")
+        title = QLabel("Earth — the planet through the served world queries")
         title.setObjectName("title")
         layout.addWidget(title)
 
@@ -123,9 +123,7 @@ class WorldPanel(QWidget):
                     continue
                 parsed[name] = float(value)
         except ValueError:
-            self.status_lbl.setText(
-                "❌ A coordinate or radius does not read as a number."
-            )
+            self.status_lbl.setText("A coordinate or radius does not read as a number.")
             return
         self.run_btn.setEnabled(False)
         self.status_lbl.setText("Querying the planet…")
@@ -154,7 +152,7 @@ class WorldPanel(QWidget):
 
     def _on_error(self, message: str) -> None:
         self.run_btn.setEnabled(True)
-        self.status_lbl.setText("❌ Query failed.")
+        self.status_lbl.setText("Query failed.")
 
     def _on_answer(self, data: object) -> None:
         self.run_btn.setEnabled(True)

@@ -119,7 +119,7 @@ class ServiceCard(QFrame):
         self.status_label.setStyleSheet(f"font-size: 14px; color: {color};")
 
         if error:
-            self.show_note(f"⚠ {error}")
+            self.show_note(f"{error}")
             return
 
         self.error_label.hide()

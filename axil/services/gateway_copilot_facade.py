@@ -138,7 +138,7 @@ class CopilotFacade:
         try:
             result = await self._client.operations.invoke(op, params, write=True)
         except ArboraError as error:
-            return {"result": f"❌ {error}", **failure(error)}
+            return {"result": f"{error}", **failure(error)}
         return {"result": json.dumps(result, indent=2, ensure_ascii=False)}
 
     async def stream_copilot_query(
@@ -154,5 +154,5 @@ class CopilotFacade:
                 progress=progress_cb,
             )
         except ArboraError as error:
-            return {"result": f"❌ {error}", **failure(error)}
+            return {"result": f"{error}", **failure(error)}
         return {"result": text}

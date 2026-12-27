@@ -64,7 +64,7 @@ class ExtractionCockpitPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("🧬 Knowledge Graph Extraction")
+        title = QLabel("Knowledge Graph Extraction")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY};"
         )
@@ -199,7 +199,7 @@ class ExtractionCockpitPanel(QWidget):
         if fact.get("evidence_span"):
             html += f"<blockquote style='color:{TEXT_MUTED};'>“{_esc(fact['evidence_span'])}”</blockquote>"
         if fact.get("source_file"):
-            html += f"<p style='color:{TEXT_MUTED};'>📄 {_esc(fact['source_file'])}</p>"
+            html += f"<p style='color:{TEXT_MUTED};'>{_esc(fact['source_file'])}</p>"
         self.card.setHtml(html)
 
 

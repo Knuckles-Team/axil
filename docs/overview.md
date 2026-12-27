@@ -33,10 +33,10 @@ graph TD
 ```
 
 ### 1. Zero-Nesting Layout
-* **Left Category Sidebar**: Provides 5 flat navigation buttons: Dashboard, Infra & Network, Media & Files, Productivity, and Research & Data. Clicking a category swaps the view instantly.
+* **Navigation**: One flat list in four groups: Work, Knowledge, Operations and World. The first view is the conversation in a folder.
 * **Central Grid Deck**: Displays agents as visual cards. Tools are populated with fields that map directly to parameters using a dynamic schema mapper.
-* **Right Detail Drawer**: Slides out to host long-running console output and advanced settings without causing the operator to lose active context.
-* **Retractable Console Panel**: Swings from the bottom on a `Ctrl+~` key-trigger to expose the running `tuig` inside an embedded `QWebEngineView`.
+* **Activity drawer and console**: Stand beside the agents and the assistant, which write to them.
+* **Terminal**: Runs `tuig` inside an embedded `QWebEngineView`.
 
 ---
 

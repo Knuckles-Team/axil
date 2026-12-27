@@ -165,6 +165,79 @@ QPushButton#SecondaryButton:hover {{
     color: @ACCENT_PRIMARY@;
 }}
 
+/* Navigation */
+QLabel#NavTitle {{
+    font-size: 18px;
+    font-weight: bold;
+    padding: 0px 18px 6px 18px;
+}}
+
+QLabel#NavGroup {{
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+    padding: 10px 10px 2px 10px;
+}}
+
+QLabel#NavStatus {{
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+    padding: 0px 18px;
+}}
+
+QLabel#BypassSign {{
+    background-color: @ACCENT_DANGER@;
+    color: @DANGER_TEXT@;
+    font-weight: bold;
+    padding: 8px 18px;
+}}
+
+QScrollArea#NavScroll, QScrollArea#NavScroll > QWidget > QWidget {{
+    background-color: transparent;
+    border: none;
+}}
+
+QPushButton#NavButton {{
+    background-color: transparent;
+    color: @TEXT_MAIN@;
+    font-weight: normal;
+    text-align: left;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 4px;
+    padding: 5px 10px;
+}}
+
+QPushButton#NavButton:hover {{
+    background-color: @BG_PRIMARY@;
+}}
+
+QPushButton#NavButton:focus {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+QPushButton#NavButton:checked {{
+    background-color: @BG_PRIMARY@;
+    border-left: 3px solid @ACCENT_PRIMARY@;
+    font-weight: bold;
+}}
+
+/* Menu of the tray */
+QMenu {{
+    background-color: @BG_SECONDARY@;
+    color: @TEXT_MAIN@;
+    border: 1px solid @BORDER_COLOR@;
+    padding: 4px;
+}}
+
+QMenu::item {{
+    padding: 6px 20px;
+}}
+
+QMenu::item:selected {{
+    background-color: @ACCENT_PRIMARY@;
+    color: @BUTTON_TEXT@;
+}}
+
 /* Toggles & Checkboxes */
 QCheckBox {{
     spacing: 8px;

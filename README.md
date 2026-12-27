@@ -70,7 +70,8 @@ Operators can trigger actions, monitor running terminal inputs via the embedded 
 
 ## ✨ Features
 
-* **Zero-Nesting Dynamic UI**: Navigation categorized into flat category menus (Dashboard, Infra, Media, Productivity, Research).
+* **Work in a folder**: The first view is a conversation with an agent in a folder of your machine. It reads by itself and asks before each change, command and call. The work is done by the companion program `tuig`, with the same rules as in the terminal.
+* **One flat navigation**: Work, Knowledge, Operations and World.
 * **Dynamic Card Schema Grid**: PySide6 widgets are built automatically from specialist agent tool specifications.
 * **Embedded Hybrid Terminal**: Hosts local `xterm.js` to run interactive terminal loops directly in the cockpit.
 * **Zero-Trust Security Tool Guard**: Prompts native authorization dialogs to review arguments before executing dangerous mutations.
@@ -88,7 +89,9 @@ Axil is a PySide6 GUI client. It holds no store and no agent logic. It calls Arb
 ```mermaid
 graph TD
     subgraph GUI ["Axil Cockpit (PySide6)"]
-        Sidebar["Left Category Sidebar"]
+        Sidebar["Navigation"]
+        Talk["Conversation in a folder"]
+        Companion["Companion program tuig --pipe"]
         GridDeck["Central Dynamic Card Grid"]
         ToolGuard["Tool Guard Modal Interceptor"]
         TerminalPanel["xterm.js WebEngine Panel"]
@@ -101,6 +104,9 @@ graph TD
     end
 
     Sidebar --> GridDeck
+    Sidebar --> Talk
+    Talk <-->|Lines of JSON| Companion
+    Companion -->|Conversation, sign-in| Executor
     GridDeck -->|Introspect Schemas| Discovery
     GridDeck -->|Trigger Safe Action| Executor
     GridDeck -->|Sensitive Action| ToolGuard
@@ -150,7 +156,8 @@ Every variable the desktop or its gate scripts reads is documented below:
 | `_MEIPASS` | PyInstaller temp directory for the bundled app context (bundled-runtime input) | *bootloader-set* |
 | `_MEIPASS2` | Secondary PyInstaller temp directory for the bundled app context (bundled-runtime input) | *bootloader-set* |
 | `ARBORA_URL` | Address of the Arbora server | *local server* |
-| `ARBORA_TOKEN` | Bearer token; empty for an Arbora without sign-in | *none* |
+| `ARBORA_TOKEN` | Bearer token; wins over the sign-in of the window | *none* |
+| `AGENT_SIGN_IN_CLIENT` | Public client of the sign-in | `arbora-desktop` |
 | `AGENT_UTILITIES_ROOT` | Workspace root override for the agent-utilities gate | *workspace search* |
 | `AGENT_UTILITIES_PRIVACY_IDENTIFIERS` | Comma-separated sensitive-identifier override for the privacy gate | *ambient + git identity* |
 | `USER` | Account name read by the privacy gate (OS-set; falls back to the resolved OS user) | *OS user* |
@@ -164,9 +171,15 @@ Every variable the desktop or its gate scripts reads is documented below:
 
 ## 🚀 Usage
 
-Launch the desktop cockpit:
+Launch the desktop window:
 ```bash
 uv run axil
+```
+
+Start in a folder, or go on with its newest conversation:
+```bash
+uv run axil ~/work/shop
+uv run axil ~/work/shop --resume
 ```
 
 To run in headless or virtual Linux environments (CI/CD):

@@ -157,5 +157,4 @@ def test_the_chat_pane_shows_the_reply_as_text(qapp, monkeypatch) -> None:
     window.send_chat_message()
 
     assert "Copilot: <b>a reply</b>" in window.chat_log.toPlainText()
-    window.daemon.stop()
-    window.deleteLater()
+    window.leave()

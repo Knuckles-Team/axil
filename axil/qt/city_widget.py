@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QIODevice, QUrl
+from PySide6.QtCore import QUrl
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineScript
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QLabel, QStackedLayout, QWidget
 
 from axil.qt.city_bridge import CityBridge
 from axil.qt.confirm_dialog import ConfirmBroker
+from axil.qt.web_host import qwebchannel_source
 from axil.services.gateway_client import GatewayClient
 
 CITY_ROOT = Path(__file__).resolve().parent.parent / "web" / "city"
@@ -44,16 +45,6 @@ _HOST_SCRIPT = """
   window.dispatchEvent(new Event('arbora-city:host'));
 })();
 """
-
-
-def _qwebchannel_source() -> str:
-    handle = QFile(":/qtwebchannel/qwebchannel.js")
-    if not handle.open(QIODevice.OpenModeFlag.ReadOnly):
-        return ""
-    try:
-        return bytes(handle.readAll().data()).decode("utf-8")
-    finally:
-        handle.close()
 
 
 class CityWidget(QWidget):
@@ -96,7 +87,7 @@ class CityWidget(QWidget):
                 "dispatch": self._signed_in,
             }
         )
-        return _qwebchannel_source() + _HOST_SCRIPT % {
+        return qwebchannel_source() + _HOST_SCRIPT % {
             "kit": json.dumps(kit),
             "caps": caps,
         }

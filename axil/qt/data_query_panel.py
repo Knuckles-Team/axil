@@ -50,7 +50,7 @@ class DataQueryPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("🔎 Ask Data")
+        title = QLabel("Ask Data")
         title.setStyleSheet(
             f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
         )
@@ -139,7 +139,7 @@ class DataQueryPanel(QWidget):
 
     def _on_error(self, message: str):
         self.btn_ask.setEnabled(True)
-        self.status_lbl.setText("❌ Query failed.")
+        self.status_lbl.setText("Query failed.")
         self.answer_view.setHtml(
             f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>"
             f"{html.escape(message)}</span>"

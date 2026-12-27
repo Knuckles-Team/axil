@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton
 axil_module = importlib.import_module("axil.axil")
 from axil.axil import Axil
 from axil.qt.run_view import RunViewPanel
+from axil.qt.views import place_of
 from tests.served import Served, SyncWorker, client_for, ok, refused
 
 
@@ -165,7 +166,7 @@ def test_run_surface_end_to_end(qapp, qtbot) -> None:
     bot = Axil()
     bot.gateway.operations.transport = served.transport
     try:
-        bot.switch_view(18)
+        bot.switch_view(place_of("run"))
         # set dynamically by switch_view (setattr), invisible to mypy
         panel = bot.run_panel  # type: ignore[attr-defined]
         assert isinstance(panel, RunViewPanel)
@@ -184,4 +185,4 @@ def test_run_surface_end_to_end(qapp, qtbot) -> None:
             assert panel._value_labels[key].text() == "unavailable"
         assert not panel._plan_items.findChildren(QLabel)
     finally:
-        bot.close()
+        bot.leave()

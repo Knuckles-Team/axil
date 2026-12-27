@@ -3,6 +3,7 @@ import json
 import os
 import pty
 import select
+import signal
 import struct
 import termios
 
@@ -21,6 +22,7 @@ from axil.qt.colors import (
     FONT_SIZE,
     TEXT_MAIN,
 )
+from axil.qt.web_host import qwebchannel_source
 
 # The xterm.js theme reads the generated design-token roles: the embedded
 # terminal paints the one published theme.
@@ -111,10 +113,13 @@ class TerminalWidget(QWebEngineView):
         self.html_content = """<!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
-    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
-    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css"
+        integrity="sha384-LJcOxlx9IMbNXDqJ2axpfEQKkAYbFjJfhXexLfiRJhjDU81mzgkiQq8rkV0j6dVh" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"
+        integrity="sha384-/nfmYPUzWMS6v2atn8hbljz7NE0EI1iGx34lJaNzyVjWGDzMv+ciUZUeJpKA3Glc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"
+        integrity="sha384-AQLWHRKAgdTxkolJcLOELg4E9rE89CPE2xMy3tIRFn08NcGKPTsELdvKomqji+DL" crossorigin="anonymous"></script>
+    <script>__QWEBCHANNEL__</script>
     <style>
         html, body {
             margin: 0;
@@ -173,6 +178,8 @@ class TerminalWidget(QWebEngineView):
             self.html_content.replace("__XTERM_THEME__", json.dumps(XTERM_THEME))
             .replace("__TERMINAL_BG__", BG_PRIMARY)
             .replace("__FONT_SIZE__", str(FONT_SIZE))
+            # A page without an address may not load it from the resources of Qt.
+            .replace("__QWEBCHANNEL__", qwebchannel_source())
         )
         self.setHtml(self.html_content)
 
@@ -237,12 +244,22 @@ class TerminalWidget(QWebEngineView):
         # Resize PTY immediately
         self.resize_pty(cols, rows)
 
-    def closeEvent(self, event):
+    def cleanup(self) -> None:
+        """End the reader and the shell; nothing of them outlives the window."""
         if self.reader_thread:
             self.reader_thread.stop()
+            self.reader_thread = None
         if self.child_pid:
             try:
-                os.kill(self.child_pid, 9)
+                os.kill(self.child_pid, signal.SIGKILL)
+                os.waitpid(self.child_pid, 0)
             except OSError:
                 pass
+            self.child_pid = None
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def closeEvent(self, event):
+        self.cleanup()
         super().closeEvent(event)

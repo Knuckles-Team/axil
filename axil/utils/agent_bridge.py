@@ -3,7 +3,7 @@ import inspect
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QRunnable, QThreadPool, Signal
 
 from axil.services.operations import ArboraError
 
@@ -63,7 +63,20 @@ class AgentBridgeWorker:
 
     def __init__(self):
         self.thread_pool = QThreadPool.globalInstance()
-        self._signal_owner = QObject()
+        # The application owns it: a collection in a pool thread must not end it.
+        self._signal_owner = QObject(QCoreApplication.instance())
+        self._closed = False
+
+    def close(self) -> None:
+        """The window is gone: what still comes back reaches nobody."""
+        self._closed = True
+
+    def _while_open(self, callback: Callable[..., None]) -> Callable[..., None]:
+        def call(*values: Any) -> None:
+            if not self._closed:
+                callback(*values)
+
+        return call
 
     def run_agent_task(
         self,
@@ -82,13 +95,13 @@ class AgentBridgeWorker:
 
         # Connect signals
         if on_started is not None:
-            runnable.signals.started.connect(on_started)
+            runnable.signals.started.connect(self._while_open(on_started))
         if on_finished is not None:
-            runnable.signals.finished.connect(on_finished)
+            runnable.signals.finished.connect(self._while_open(on_finished))
         if on_error is not None:
-            runnable.signals.error.connect(on_error)
+            runnable.signals.error.connect(self._while_open(on_error))
         if on_progress is not None:
-            runnable.signals.progress.connect(on_progress)
+            runnable.signals.progress.connect(self._while_open(on_progress))
 
         runnable.signals.finished.connect(runnable.signals.deleteLater)
         runnable.signals.error.connect(runnable.signals.deleteLater)

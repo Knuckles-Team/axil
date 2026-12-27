@@ -104,7 +104,7 @@ class AgentControlPanel(QFrame):
         layout.addWidget(form_widget)
 
         # Trigger Button
-        self.btn_run = QPushButton("⚡ Execute Specialist")
+        self.btn_run = QPushButton("Execute Specialist")
         self.btn_run.clicked.connect(self.run_specialist)
         layout.addWidget(self.btn_run)
 
@@ -222,17 +222,17 @@ class AgentControlPanel(QFrame):
 
     def on_start(self, agent_name):
         self.btn_run.setEnabled(False)
-        self.btn_run.setText("⏳ Executing...")
+        self.btn_run.setText("Executing...")
         self.execution_started.emit(agent_name)
 
     def on_success(self, agent_name, result):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡ Execute Specialist")
+        self.btn_run.setText("Execute Specialist")
         self.execution_finished.emit(agent_name, result)
 
     def on_error(self, agent_name, error_trace):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡ Execute Specialist")
+        self.btn_run.setText("Execute Specialist")
         self.execution_failed.emit(agent_name, error_trace)
 
 

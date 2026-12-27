@@ -29,7 +29,7 @@ def test_nothing_unserved_is_visible(qapp) -> None:
             assert getattr(bot, name).isHidden(), name
         assert not getattr(bot, "btn_usage").isHidden()  # noqa: B009
     finally:
-        bot.close()
+        bot.leave()
 
     extraction = ExtractionCockpitPanel(MagicMock(), gateway=MagicMock())
     assert extraction.text_input.isHidden()

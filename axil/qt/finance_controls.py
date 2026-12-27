@@ -51,14 +51,14 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.setContentsMargins(15, 15, 15, 15)
 
     # Section Header
-    lbl_header = QLabel("📈 Visual Trading Dashboard")
+    lbl_header = QLabel("Visual Trading Dashboard")
     lbl_header.setStyleSheet(
         f"font-size: 16px; font-weight: bold; color: {ACCENT_PRIMARY};"
     )
     left_layout.addWidget(lbl_header)
 
     # Parameters Box
-    lbl_param_header = QLabel("🎛️ Strategy Parameters")
+    lbl_param_header = QLabel("Strategy Parameters")
     lbl_param_header.setStyleSheet(
         f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 5px;"
     )
@@ -92,7 +92,7 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.addLayout(grid_params)
 
     # Interactive Indicator Overlays Checkboxes
-    lbl_overlays = QLabel("🛡️ Visual Overlay Checks")
+    lbl_overlays = QLabel("Visual Overlay Checks")
     lbl_overlays.setStyleSheet(
         f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 5px;"
     )
@@ -109,7 +109,7 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.addWidget(panel.chk_bollinger)
 
     # Toggle Chart Style Layout
-    panel.btn_toggle_style = QPushButton("🔄 Toggle Chart: Candlestick/Line")
+    panel.btn_toggle_style = QPushButton("Toggle Chart: Candlestick/Line")
     panel.btn_toggle_style.setStyleSheet(
         f"background-color: {COLOR_BG_PRIMARY}; border: 1px solid {COLOR_BORDER}; color: {COLOR_TEXT_MAIN};"
     )
@@ -117,7 +117,7 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.addWidget(panel.btn_toggle_style)
 
     # Action Buttons
-    panel.btn_auto_trader = QPushButton("⚡ Start Auto Trader")
+    panel.btn_auto_trader = QPushButton("Start Auto Trader")
     panel.btn_auto_trader.setStyleSheet(
         f"background-color: {COLOR_SUCCESS}; color: black; font-weight: bold;"
     )
@@ -125,7 +125,7 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.addWidget(panel.btn_auto_trader)
 
     # Positions/Balances Grid Table
-    lbl_position_header = QLabel("💼 Active Positions (Served)")
+    lbl_position_header = QLabel("Active Positions (Served)")
     lbl_position_header.setStyleSheet(
         f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 10px;"
     )
@@ -144,7 +144,7 @@ def setup_controls_column(panel, main_layout) -> None:
     left_layout.addWidget(panel.tbl_positions)
 
     # Panel Log Scroll Box
-    lbl_news_header = QLabel("📰 Market Log")
+    lbl_news_header = QLabel("Market Log")
     lbl_news_header.setStyleSheet(
         f"font-size: 11px; font-weight: bold; color: {TEXT_MUTED}; margin-top: 10px;"
     )

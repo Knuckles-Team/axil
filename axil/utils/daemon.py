@@ -6,6 +6,8 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
+from axil.qt.colors import DARK_COCKPIT_STYLE
+
 
 class AxilDaemon(QObject):
     """Cockpit background tray daemon managing window states and quick actions."""
@@ -27,40 +29,24 @@ class AxilDaemon(QObject):
 
         # Context Menu
         self.menu = QMenu()
-        self.menu.setStyleSheet("""
-            QMenu {
-                background-color: #1E1E24;
-                color: #F5F5F7;
-                border: 1px solid #2E2E38;
-                border-radius: 6px;
-                padding: 4px;
-            }
-            QMenu::item {
-                padding: 6px 20px;
-                border-radius: 4px;
-            }
-            QMenu::item:selected {
-                background-color: #7C4DFF;
-                color: white;
-            }
-        """)
+        self.menu.setStyleSheet(DARK_COCKPIT_STYLE)
 
         # Add Actions
-        show_action = QAction("🌌 Show Dashboard", self)
+        show_action = QAction("Show the window", self)
         show_action.triggered.connect(self.show_requested.emit)
         self.menu.addAction(show_action)
 
-        term_action = QAction("🖥️ Quick CLI Terminal", self)
+        term_action = QAction("Terminal", self)
         term_action.triggered.connect(self.terminal_requested.emit)
         self.menu.addAction(term_action)
 
-        health_action = QAction("🛡️ Engine Health Diagnostics", self)
+        health_action = QAction("Check arbora", self)
         health_action.triggered.connect(self.health_check_requested.emit)
         self.menu.addAction(health_action)
 
         self.menu.addSeparator()
 
-        exit_action = QAction("🚪 Exit Cockpit", self)
+        exit_action = QAction("Leave Axil", self)
         exit_action.triggered.connect(self.exit_requested.emit)
         self.menu.addAction(exit_action)
 

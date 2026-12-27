@@ -39,7 +39,7 @@ def test_real_window_close_restores_streams_before_reopening(qapp, monkeypatch):
         monkeypatch.setattr(bot.daemon.tray_icon, "isVisible", lambda: False)
         bot.log_to_console("before close")
         assert "before close" in bot.console.toPlainText()
-        bot.close()
+        bot.leave()
         assert sys.stdout is stdout
         assert sys.stderr is stderr
         sys.stderr.write("window closed safely\n")

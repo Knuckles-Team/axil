@@ -59,7 +59,7 @@ class ToolGuardDialog(QDialog):
         layout.setSpacing(15)
 
         # Header Title
-        title_label = QLabel("🛡️ Secure Tool Execution Guard")
+        title_label = QLabel("Secure Tool Execution Guard")
         title_label.setStyleSheet(
             f"font-size: 16px; font-weight: bold; color: {ACCENT_PRIMARY};"
         )
@@ -95,9 +95,7 @@ class ToolGuardDialog(QDialog):
         layout.addWidget(self.args_viewer)
 
         # Prompt Injection warning if any warning exists in the query/arguments
-        self.warning_label = QLabel(
-            "⚠️ Verify that parameters are safe before approving."
-        )
+        self.warning_label = QLabel("Verify that parameters are safe before approving.")
         self.warning_label.setStyleSheet(f"color: {ACCENT_WARNING}; font-size: 11px;")
         layout.addWidget(self.warning_label)
 

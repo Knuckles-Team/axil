@@ -9,12 +9,8 @@ from axil.qt.data_query_panel import DataQueryPanel
 from axil.qt.federated_search_panel import FederatedSearchPanel
 from axil.qt.finance_cockpit import FinanceCockpitPanel
 from axil.qt.graph_explorer import GraphExplorerPanel
-from axil.qt.infra_cockpit import InfrastructureCockpitPanel
 from axil.qt.metrics_panel import MetricsPanel
-from axil.qt.security_policy import SecurityPolicyPanel
-from axil.qt.telemetry_dashboard import TelemetryDashboardPanel
 from axil.qt.temporal_graph_panel import TemporalGraphPanel
-from axil.qt.workflow_builder import WorkflowBuilderPanel
 
 
 @pytest.mark.unit
@@ -22,10 +18,6 @@ from axil.qt.workflow_builder import WorkflowBuilderPanel
 def test_cockpit_panels_exist():
     """Verify that all cockpit panels are correctly defined and can be imported."""
     assert inspect.isclass(GraphExplorerPanel)
-    assert inspect.isclass(TelemetryDashboardPanel)
-    assert inspect.isclass(WorkflowBuilderPanel)
-    assert inspect.isclass(SecurityPolicyPanel)
-    assert inspect.isclass(InfrastructureCockpitPanel)
     assert inspect.isclass(FinanceCockpitPanel)
     assert inspect.isclass(TemporalGraphPanel)
     assert inspect.isclass(DataQueryPanel)
@@ -39,10 +31,6 @@ def test_cockpit_panels_exist():
     "cls",
     [
         GraphExplorerPanel,
-        TelemetryDashboardPanel,
-        WorkflowBuilderPanel,
-        SecurityPolicyPanel,
-        InfrastructureCockpitPanel,
         FinanceCockpitPanel,
         TemporalGraphPanel,
         DataQueryPanel,
@@ -175,5 +163,5 @@ def test_on_answer_routes_error_payload_to_on_error(qapp) -> None:
     panel = _make_data_query_panel(qapp)
     panel._on_answer({"error": "refused (PERMISSION_DENIED)"})
     assert "PERMISSION_DENIED" in panel.answer_view.toHtml()
-    assert "❌" in panel.status_lbl.text()
+    assert "failed" in panel.status_lbl.text()
     assert panel.btn_ask.isEnabled()

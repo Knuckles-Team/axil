@@ -13,4 +13,4 @@ def test_app_startup(qapp):
     assert bot is not None
     # Verify basics
     assert bot.windowTitle() == "Axil"
-    bot.close()
+    bot.leave()
