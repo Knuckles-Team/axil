@@ -311,3 +311,13 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The test must find no such view and no call to a tool of the machine.
   - Refusal triggers: none.
   - Accept: `pytest tests/test_axil_window.py::test_no_view_shows_what_nobody_served -q`.
+- [ ] T237 [US1] AXIL-CLIENT-R063 Every enabled connector has its own app on the desktop. Size: L, 2 PRs, 12 hours.
+  - Files: new: `tests/test_connector_app.py`.
+  - Outcome: The person must be able to read and do there what their rights allow.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_connector_app.py::test_a_description_becomes_lists_details_and_forms`.
+- [ ] T238 [US1] AXIL-CLIENT-R063.1 The desktop opens and gives addresses of the other front doors, with the city among them. Size: M, 1 PR, 6 hours.
+  - Files: new: `tests/test_door_address.py`.
+  - Outcome: The same thing must be open on the desktop.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/test_door_address.py::test_each_kind_of_address_opens_or_names_a_door`.
