@@ -181,7 +181,7 @@ def test_unavailable_refused_and_malformed_answers_state_their_state(qapp) -> No
     assert _cells(refused) == []
 
     malformed, _ = _render("(not an envelope)")
-    assert "unreadable envelope" in malformed.status_lbl.text()
+    assert "could not be read" in malformed.status_lbl.text()
     assert _cells(malformed) == []
 
 

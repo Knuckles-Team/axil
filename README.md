@@ -28,15 +28,21 @@
   <a href="https://knuckles-team.github.io/axil/concepts/">Concepts</a>
 </p>
 
+![A conversation in Axil: the steps of the agent, its answer and a piece of code. All data is made up.](docs/assets/screenshots/talk.png)
+
+| | |
+|---|---|
+| ![Fleet: connectors, tasks of agents and approvals](docs/assets/screenshots/fleet.png) | ![Services: one card for each connected service](docs/assets/screenshots/dashboard.png) |
+| ![Agents: each one takes a task](docs/assets/screenshots/deck.png) | ![Usage and cost by model](docs/assets/screenshots/usage.png) |
+
+More pictures: [the gallery](https://knuckles-team.github.io/axil/screenshots/).
+
 <!-- video:start -->
 <!-- video:end -->
 
 ## Overview
 
-The repository is `axil`; the package, imports and executable remain `axil`.
-Existing icon assets and screenshot provenance are retained.
-
-Axil is a desktop GUI application and visual control deck the desktop frontend of the ecosystem. It reaches data and agents only
+Axil is the desktop application of the ecosystem. It reaches data and agents only
 through [Arbora](https://knuckles-team.github.io/arbora/), the one door for served
 operations, admission and authentication. It integrates every specialist agent and MCP package in the fleet
 into a single-pane-of-glass user interface, offering 1-click execution, embedded

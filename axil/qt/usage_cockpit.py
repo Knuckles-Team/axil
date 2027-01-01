@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtWidgets import (
+    QFrame,
     QGridLayout,
     QHBoxLayout,
     QHeaderView,
@@ -29,6 +30,8 @@ from axil.qt.colors import (
     TEXT_MAIN,
     TEXT_MUTED,
 )
+from axil.qt.view_head import view_head
+from axil.qt.words import counted, readable, short_number
 from axil.services.gateway_client import GatewayClient
 
 
@@ -48,18 +51,10 @@ def _cost(rows: list) -> str:
     )
 
 
-def _fmt_num(n) -> str:
-    n = int(n or 0)
-    return f"{n / 1000:.1f}k" if n >= 1000 else str(n)
-
-
 def _metric_card(title: str, value: str, color: str = ACCENT_PRIMARY) -> QWidget:
     """A compact KPI card."""
-    card = QWidget()
-    card.setStyleSheet(
-        f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
-        "border-radius: 8px;"
-    )
+    card = QFrame()
+    card.setObjectName("AgentCard")
     lay = QVBoxLayout(card)
     lay.setContentsMargins(14, 10, 14, 10)
     val = QLabel(value)
@@ -88,20 +83,11 @@ class UsageCockpitPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("Usage & Cost")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title)
-
-        subtitle = QLabel("Token usage, cost and skill quality across your agents.")
-        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
-        subtitle.setWordWrap(True)
-        layout.addWidget(subtitle)
+        layout.addWidget(view_head("usage"))
 
         header_row = QHBoxLayout()
         self.status_lbl = QLabel("Loading usage…")
-        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
+        self.status_lbl.setObjectName("ViewStatus")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
         self.btn_refresh = QPushButton("Refresh")
@@ -114,8 +100,8 @@ class UsageCockpitPanel(QWidget):
         for col, (key, label) in enumerate(
             [
                 ("cost", "Total cost"),
-                ("tokens", "Tokens (in/out)"),
-                ("cache", "Cache hit"),
+                ("tokens", "Tokens in and out"),
+                ("cache", "Read from the cache"),
                 ("sessions", "Sessions"),
             ]
         ):
@@ -131,9 +117,7 @@ class UsageCockpitPanel(QWidget):
 
         # --- Tool / skill / db calls ------------------------------------- #
         layout.addWidget(self._section("Skills, last 30 days"))
-        self.tool_table = self._make_table(
-            ["Skill", "Invocations", "Eval runs", "Quality"]
-        )
+        self.tool_table = self._make_table(["Skill", "Used", "Tested", "Quality"])
         layout.addWidget(self.tool_table)
 
         # No operation serves the next three (AXIL-CLIENT-R050).
@@ -160,19 +144,13 @@ class UsageCockpitPanel(QWidget):
 
     def _section(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet(f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};")
+        lbl.setObjectName("ViewSection")
         return lbl
 
     def _make_table(self, headers: list[str]) -> QTableWidget:
         table = QTableWidget(0, len(headers))
         table.setHorizontalHeaderLabels(headers)
-        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)  # type: ignore[attr-defined]  # PySide6 QHeaderView.Stretch enum (incomplete stubs)
-        table.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
-            "border-radius: 6px;"
-        )
-        table.verticalHeader().setVisible(False)
-        return table
+        return readable(table, 0)
 
     # --- Data flow ------------------------------------------------------- #
 
@@ -204,21 +182,24 @@ class UsageCockpitPanel(QWidget):
             return sum(int(group.get(field) or 0) for group in groups)
 
         cost = _cost(groups)
+        told = any(group.get("tokens_cached") is not None for group in groups)
         tokens_in, cached = total("tokens_in"), total("tokens_cached")
         self._cards["cost"].setText(cost)
         self._cards["tokens"].setText(
-            f"{_fmt_num(tokens_in)}/{_fmt_num(total('tokens_out'))}"
+            f"{short_number(tokens_in)} / {short_number(total('tokens_out'))}"
         )
         self._cards["cache"].setText(
-            f"{round(100 * cached / tokens_in)}%" if tokens_in else "—"
+            f"{round(100 * cached / tokens_in)}%" if told and tokens_in else "—"
         )
         indexed = sessions.get("indexed")
-        self._cards["sessions"].setText("—" if indexed is None else _fmt_num(indexed))
+        self._cards["sessions"].setText(
+            "—" if indexed is None else short_number(indexed)
+        )
         self._fill_models(groups)
         self._fill_skills(skills.get("skills") or [])
         faults = [p["error"] for p in (rollup, sessions, skills) if p.get("error")]
-        summary = f"{total('calls')} calls · {cost} total"
-        self.status_lbl.setText(" · ".join(faults or [summary]))
+        summary = f"{counted(total('calls'), 'call', 'calls')}, {cost}"
+        self.status_lbl.setText(" ".join(dict.fromkeys(faults)) or summary)
 
     def _fill_models(self, rows: list):
         self.model_table.setRowCount(len(rows[:20]))
@@ -228,7 +209,7 @@ class UsageCockpitPanel(QWidget):
                 [
                     str(row.get("key", "?")),
                     str(row.get("calls", 0)),
-                    _fmt_num(tokens),
+                    short_number(tokens),
                     _cost([row]),
                 ]
             ):

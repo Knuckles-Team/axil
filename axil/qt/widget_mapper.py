@@ -20,6 +20,14 @@ from axil.qt.colors import (
 from axil.utils.agent_bridge import AgentBridgeWorker
 
 
+def task_words(params: dict[str, str]) -> str:
+    """What the person wrote, as they wrote it; several fields each with their name."""
+    told = {name: text for name, text in params.items() if text}
+    if list(told) == ["task_query"]:
+        return told["task_query"]
+    return "\n".join(f"{name}: {text}" for name, text in told.items())
+
+
 class AgentControlPanel(QFrame):
     """Dynamic control panel generated for a single discovered agent Specialist (CONCEPT:MERISTEM-GBOT.cockpit.concept-2)."""
 
@@ -80,7 +88,7 @@ class AgentControlPanel(QFrame):
         layout.addLayout(header_layout)
 
         # Description
-        desc_label = QLabel(agent_data.get("description", "No description provided."))
+        desc_label = QLabel(agent_data.get("description", ""))
         desc_label.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
         desc_label.setWordWrap(True)
         layout.addWidget(desc_label)
@@ -104,7 +112,7 @@ class AgentControlPanel(QFrame):
         layout.addWidget(form_widget)
 
         # Trigger Button
-        self.btn_run = QPushButton("Execute Specialist")
+        self.btn_run = QPushButton("Give the task")
         self.btn_run.clicked.connect(self.run_specialist)
         layout.addWidget(self.btn_run)
 
@@ -129,7 +137,7 @@ class AgentControlPanel(QFrame):
         if not capabilities:
             self._add_fallback_field(form_layout)
             return
-        form_layout.addWidget(QLabel("<b>Parameters & Instructions:</b>"))
+        form_layout.addWidget(QLabel("<b>What the agent needs</b>"))
         for cap in capabilities:
             self._add_capability_field(form_layout, form_widget, cap)
 
@@ -145,7 +153,7 @@ class AgentControlPanel(QFrame):
         cap_layout.addWidget(label)
 
         line_edit = QLineEdit()
-        line_edit.setPlaceholderText(f"Specify input for {cap}...")
+        line_edit.setPlaceholderText("Optional")
         line_edit.setStyleSheet(f"""
             QLineEdit {{
                 background-color: {BG_PRIMARY};
@@ -171,12 +179,12 @@ class AgentControlPanel(QFrame):
         # Fallback direct user instruction input
         cap_layout = QVBoxLayout()
         cap_layout.setSpacing(4)
-        label = QLabel("Dynamic Task Query")
+        label = QLabel("Task")
         label.setStyleSheet(f"font-size: 11px; color: {TEXT_MUTED};")
         cap_layout.addWidget(label)
 
         line_edit = QLineEdit()
-        line_edit.setPlaceholderText("Enter instructions or task for the specialist...")
+        line_edit.setPlaceholderText("What should this agent do?")
         cap_layout.addWidget(line_edit)
         form_layout.addLayout(cap_layout)
         self.inputs["task_query"] = line_edit
@@ -188,18 +196,11 @@ class AgentControlPanel(QFrame):
         for key, widget in self.inputs.items():
             params[key] = widget.text().strip()
 
-        # Build clean query
         agent_name = self.agent_data.get("name", "Specialist")
-        query_parts = []
-        for k, v in params.items():
-            if v:
-                query_parts.append(f"{k}: '{v}'")
-
-        query = (
-            f"Execute agent {agent_name} with: " + ", ".join(query_parts)
-            if query_parts
-            else f"Run agent {agent_name}."
-        )
+        query = task_words(params)
+        if not query:
+            next(iter(self.inputs.values())).setFocus()
+            return
 
         # Define async target to run graph or specialist agent
         async def async_run(progress_cb=None):
@@ -222,17 +223,17 @@ class AgentControlPanel(QFrame):
 
     def on_start(self, agent_name):
         self.btn_run.setEnabled(False)
-        self.btn_run.setText("Executing...")
+        self.btn_run.setText("Works…")
         self.execution_started.emit(agent_name)
 
     def on_success(self, agent_name, result):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("Execute Specialist")
+        self.btn_run.setText("Give the task")
         self.execution_finished.emit(agent_name, result)
 
     def on_error(self, agent_name, error_trace):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("Execute Specialist")
+        self.btn_run.setText("Give the task")
         self.execution_failed.emit(agent_name, error_trace)
 
 

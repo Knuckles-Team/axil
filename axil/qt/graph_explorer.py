@@ -24,6 +24,7 @@ from axil.qt.colors import (
     TEXT_MAIN,
     TEXT_MUTED,
 )
+from axil.qt.view_head import view_head
 
 
 class GraphExplorerPanel(QWidget):
@@ -41,18 +42,7 @@ class GraphExplorerPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
 
-        # Header Title
-        title_lbl = QLabel("Epistemic Graph Explorer")
-        title_lbl.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title_lbl)
-
-        subtitle_lbl = QLabel("Run read-only UQL queries over the Knowledge Graph.")
-        subtitle_lbl.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
-        )
-        layout.addWidget(subtitle_lbl)
+        layout.addWidget(view_head("graph"))
 
         # Central Splitter (Query Console & Tabular Grid vs Graph Visualizer)
         main_splitter = QSplitter(Qt.Vertical)

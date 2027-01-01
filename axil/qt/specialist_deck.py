@@ -22,6 +22,11 @@ from axil.utils.agent_bridge import AgentBridgeWorker
 logger = logging.getLogger("axil")
 
 
+def agents_ready(count: int) -> str:
+    """How many agents the person can give a task."""
+    return f"{count or 'No'} {'agent' if count == 1 else 'agents'} ready."
+
+
 class SpecialistDeckMixin:
     """Specialist deck + agent lifecycle behavior for the Axil window."""
 
@@ -39,7 +44,7 @@ class SpecialistDeckMixin:
         CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
         Asynchronously load all specialists from the Knowledge Graph via the Gateway.
         """
-        self.lbl_status.setText("Connecting Graph...")
+        self.lbl_status.setText("Asking arbora for its agents…")
 
         async def fetch(progress_cb=None):
             return {"specialists": await self.gateway.copilot.fetch_specialists()}
@@ -47,12 +52,12 @@ class SpecialistDeckMixin:
         def on_finished(result):
             specs = result["specialists"]
             self.discovered_specialists = specs
-            self.lbl_status.setText(f"{len(specs)} specialists loaded.")
+            self.lbl_status.setText(agents_ready(len(specs)))
             self.populate_specialist_deck()
 
         def on_error(err):
             logger.error("Specialist discovery failed")
-            self.lbl_status.setText("Graph offline.")
+            self.lbl_status.setText("Arbora does not answer.")
 
         self.worker.run_agent_task(fetch, on_finished=on_finished, on_error=on_error)
 
@@ -66,6 +71,10 @@ class SpecialistDeckMixin:
         cards = WidgetSchemaMapper.build_deck(
             self.discovered_specialists, self.worker, self
         )
+        if not cards:
+            empty = QLabel("Arbora told of no agent yet.")
+            empty.setObjectName("ViewStatus")
+            self.deck_layout.addWidget(empty)
         for card in cards:
             card.execution_started.connect(self.on_agent_started)
             card.execution_finished.connect(self.on_agent_finished)

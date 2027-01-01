@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from axil.qt.colors import BG_PRIMARY, BORDER_COLOR
+from axil.qt.view_head import view_head
 from axil.services.gateway_client import GatewayClient
 from axil.utils.agent_bridge import AgentBridgeWorker
 
@@ -53,7 +54,9 @@ class CopilotChatMixin:
         chat_layout.setContentsMargins(20, 20, 20, 20)
         chat_layout.setSpacing(12)
 
+        chat_layout.addWidget(view_head("chat"))
         self.chat_log = QTextEdit()
+        self.chat_log.setPlaceholderText("Your conversation stands here.")
         self.chat_log.setReadOnly(True)
         self.chat_log.setStyleSheet(
             f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 10px;"
@@ -62,7 +65,7 @@ class CopilotChatMixin:
 
         input_row = QHBoxLayout()
         self.chat_input = QLineEdit()
-        self.chat_input.setPlaceholderText("Ask the master agent anything...")
+        self.chat_input.setPlaceholderText("Ask anything")
         self.chat_input.returnPressed.connect(self.send_chat_message)
 
         # Native Autocomplete Completer
@@ -131,8 +134,7 @@ class CopilotChatMixin:
             ans = res.get("result", str(res))
             # Served text is shown as text, never as markup.
             self.chat_log.append(
-                "<span style='white-space: pre-wrap'>"
-                f"Copilot: {html.escape(str(ans))}</span>"
+                f"<span style='white-space: pre-wrap'>Copilot: {html.escape(str(ans))}</span>"
             )
             mermaid = res.get("mermaid")
             if isinstance(mermaid, str):

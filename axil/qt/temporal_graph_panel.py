@@ -36,6 +36,7 @@ from axil.qt.colors import (
     TEXT_MUTED,
 )
 from axil.qt.force_graph import ForceGraphWidget
+from axil.qt.view_head import view_head
 
 # Base query re-issued at each scrubber instant, in UQL.
 BASE_UQL = "MATCH ()"
@@ -117,20 +118,7 @@ class TemporalGraphPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
 
-        title_lbl = QLabel("Temporal Graph Scrubber")
-        title_lbl.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title_lbl)
-
-        subtitle_lbl = QLabel(
-            "Scrub through time: the graph re-renders at the selected instant and "
-            "edges expired by then are greyed and dashed."
-        )
-        subtitle_lbl.setStyleSheet(
-            f"color: {TEXT_MUTED}; font-size: 12px; margin-bottom: 10px;"
-        )
-        layout.addWidget(subtitle_lbl)
+        layout.addWidget(view_head("temporal"))
 
         # ── Scrubber row ──
         scrub_row = QHBoxLayout()

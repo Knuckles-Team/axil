@@ -30,6 +30,7 @@ from axil.qt.colors import (
 )
 from axil.qt.output_wrapper import OutputWrapper
 from axil.qt.terminal_widget import TerminalWidget
+from axil.qt.view_head import view_head
 from axil.qt.views import VIEWS
 
 
@@ -107,9 +108,14 @@ def _setup_deck(window):
     window.deck_container = QWidget()
     window.deck_layout = QVBoxLayout(window.deck_container)
     window.deck_layout.setSpacing(16)
-    window.deck_layout.setContentsMargins(20, 20, 20, 20)
+    window.deck_layout.setContentsMargins(0, 8, 8, 0)
     window.deck_scroll.setWidget(window.deck_container)
-    return window.deck_scroll
+    page = QWidget()
+    lines = QVBoxLayout(page)
+    lines.setContentsMargins(20, 20, 20, 20)
+    lines.addWidget(view_head("deck"))
+    lines.addWidget(window.deck_scroll, 1)
+    return page
 
 
 def setup_central_pane(window):
@@ -135,9 +141,7 @@ def setup_detail_drawer(window):
     """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
     Setup the right slide-out telemetry detail drawer."""
     window.detail_drawer = QFrame()
-    window.detail_drawer.setStyleSheet(
-        f"background-color: {BG_SECONDARY}; border-left: 1px solid {BORDER_COLOR};"
-    )
+    window.detail_drawer.setObjectName("Drawer")
     # spec: AXIL-CLIENT-R024 — no structural minimum: the drawer's share comes
     # from the splitter distribution (capped at 400 px below), and it yields
     # entirely below 1024 px. A minimum here would raise the window's minimum
@@ -177,7 +181,10 @@ def setup_console_wrapper(window):
     """CONCEPT:MERISTEM-GBOT.cockpit.through-gbot
     Setup the bottom global terminal logger."""
     # Splitter sizing ratio: 15% sidebar, 50% central view, 35% right drawer
-    window.centralSplitter.setSizes([180, 600, 360])
+    window.centralSplitter.setSizes([200, 600, 360])
+    # Only the view takes and gives space, so the navigation stays where it is.
+    for region, share in enumerate((0, 1, 0)):
+        window.centralSplitter.setStretchFactor(region, share)
 
     window.console = QTextEdit()
     window.console.setReadOnly(True)

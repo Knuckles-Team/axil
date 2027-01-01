@@ -34,8 +34,7 @@ WORLD = QWebEngineScript.ScriptWorldId.ApplicationWorld
 MOST_FOLDERS = 8
 #: What the page may ask of the program; the credential and the end are not for it.
 WISHES = frozenset(
-    "say answer stop take show close open act choose delete filter accept off look"
-    " dismiss files".split()
+    "say answer stop take show close open act choose delete filter accept off look dismiss files".split()
 )
 _ROLES = (
     "BG_PRIMARY BG_SECONDARY ACCENT_PRIMARY ACCENT_SUCCESS ACCENT_INFO ACCENT_WARNING"

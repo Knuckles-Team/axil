@@ -122,7 +122,7 @@ def test_dashboard_renders_then_clears_on_refusal_and_can_retry(qtbot):
         panel._refresh_data()
         qtbot.waitUntil(lambda: panel._fetch_worker is None)
         assert not panel._cards
-        assert "Fetch error" in panel.stats_label.text()
+        assert "Arbora does not answer" in panel.stats_label.text()
         panel._refresh_data()
         qtbot.waitUntil(lambda: panel._fetch_worker is None)
         assert not panel._cards

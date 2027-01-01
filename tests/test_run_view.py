@@ -128,7 +128,7 @@ def test_cost_and_abstention_shown(qapp) -> None:
     panel = _panel(_run(usage={"cost_used": "0"}), {"abstained": True, "groups": []})
     panel.load_run("run-a")
     assert panel._value_labels["cost"].text() == "0"
-    assert panel._value_labels["cost_solved"].text() == "unavailable"
+    assert panel._value_labels["cost_solved"].text() == "not known"
 
 
 @pytest.mark.spec("AXIL-CLIENT-R019.4")
@@ -152,7 +152,7 @@ def test_plan_read_only(qapp) -> None:
     ):
         stale = _panel(_run(current_plan={"snapshot": snapshot}))
         stale.load_run("run-a")
-        assert stale._value_labels["plan_revision"].text() == "unavailable"
+        assert stale._value_labels["plan_revision"].text() == "not known"
         assert not stale._plan_items.findChildren(QLabel)
 
 
@@ -182,7 +182,7 @@ def test_run_surface_end_to_end(qapp, qtbot) -> None:
             lambda: "Run unavailable" in panel.lbl_status.text(), timeout=5000
         )
         for key in ("termination", "cost", "plan_revision", "cost_solved"):
-            assert panel._value_labels[key].text() == "unavailable"
+            assert panel._value_labels[key].text() == "not known"
         assert not panel._plan_items.findChildren(QLabel)
     finally:
         bot.leave()

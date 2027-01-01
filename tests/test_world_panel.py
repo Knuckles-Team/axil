@@ -13,7 +13,7 @@ from typing import cast
 
 import pytest
 
-from axil.qt.world_panel import MODE_FIELDS, WorldPanel
+from axil.qt.world_panel import MODE_FIELDS, MODE_NAMES, WorldPanel
 from axil.services.gateway_client import GatewayClient
 
 
@@ -111,9 +111,9 @@ _HONEST_STATES = [
             "total": 0,
             "truncated": False,
         },
-        "no facts",
+        "Nothing is known",
     ),
-    ({"offline": True, "error_type": "ConnectError"}, "Gateway offline"),
+    ({"offline": True, "error_type": "ConnectError"}, "Arbora does not answer"),
 ]
 
 
@@ -125,15 +125,15 @@ def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
 
     # The mode combo names the six queries; switching rebuilds the fields.
     assert list(MODE_FIELDS) == [
-        panel.mode.itemText(i) for i in range(panel.mode.count())
+        panel.mode.itemData(i) for i in range(panel.mode.count())
     ]
-    panel.mode.setCurrentText("nearby")
+    panel.mode.setCurrentText(MODE_NAMES["nearby"])
     panel.run_query()
     assert gateway.world.calls == ["nearby"]
     assert panel.table.rowCount() == 1
     assert _cell_text(panel, 0, 0) == "fix:one"
     assert _cell_text(panel, 0, 4) == "observed"
-    assert "1 served facts" in panel.status_lbl.text()
+    assert "1 found" in panel.status_lbl.text()
 
     # The census renders as class rows.
     gateway.world.result = {
@@ -142,17 +142,17 @@ def test_the_panel_renders_the_envelope_and_its_honest_states(qapp) -> None:
         "classes_total": 20,
         "generated_at": "2026-12-06T00:00:00+00:00",
     }
-    panel.mode.setCurrentText("layers")
+    panel.mode.setCurrentText(MODE_NAMES["layers"])
     panel.run_query()
     assert gateway.world.calls[-1] == "rollup"
     assert panel.table.rowCount() == 1
     assert _cell_text(panel, 0, 0) == "Fix"
     assert _cell_text(panel, 0, 2) == "observed: 2"
-    assert "20 classes" in panel.status_lbl.text()
+    assert "20 kinds" in panel.status_lbl.text()
 
     # A refusal shows the served reason; an empty answer says so; an offline
     # gateway says so. None of them invents a row.
-    panel.mode.setCurrentText("nearby")
+    panel.mode.setCurrentText(MODE_NAMES["nearby"])
     for result, expected in _HONEST_STATES:
         gateway.world.result = result
         panel.run_query()

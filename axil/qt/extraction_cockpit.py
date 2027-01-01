@@ -33,6 +33,7 @@ from axil.qt.colors import (
     TEXT_MUTED,
 )
 from axil.qt.force_graph import ForceGraphWidget
+from axil.qt.view_head import view_head
 
 
 class ExtractionCockpitPanel(QWidget):
@@ -64,11 +65,7 @@ class ExtractionCockpitPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("Knowledge Graph Extraction")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY};"
-        )
-        layout.addWidget(title)
+        layout.addWidget(view_head("extraction"))
 
         # input row
         self.text_input = QPlainTextEdit()
@@ -78,7 +75,7 @@ class ExtractionCockpitPanel(QWidget):
 
         url_row = QHBoxLayout()
         self.url_input = QLineEdit()
-        self.url_input.setPlaceholderText("URL to extract facts from")
+        self.url_input.setPlaceholderText("Address of a web page")
         url_row.addWidget(self.url_input)
         self.btn_extract = QPushButton("Extract")
         self.btn_extract.clicked.connect(self.run_extraction)
@@ -88,8 +85,8 @@ class ExtractionCockpitPanel(QWidget):
         url_row.addWidget(self.btn_export)
         layout.addLayout(url_row)
 
-        self.status_lbl = QLabel("idle")
-        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
+        self.status_lbl = QLabel("")
+        self.status_lbl.setObjectName("ViewStatus")
         layout.addWidget(self.status_lbl)
 
         # graph + edge card
@@ -107,6 +104,7 @@ class ExtractionCockpitPanel(QWidget):
         splitter.addWidget(self.card)
         splitter.setSizes([700, 320])
         layout.addWidget(splitter, 1)
+        layout.addStretch()
         # Arbora takes a URL and reports the job state. It serves no pasted
         # text, live facts or JSONL (AXIL-CLIENT-R050).
         for widget in (self.text_input, splitter, self.btn_export):
@@ -119,11 +117,11 @@ class ExtractionCockpitPanel(QWidget):
     def run_extraction(self):
         url = self.url_input.text().strip()
         if not url:
-            self.status_lbl.setText("enter a URL first")
+            self.status_lbl.setText("Enter an address first.")
             return
         self.btn_extract.setEnabled(False)
         self.btn_extract.setText("Extracting…")
-        self.status_lbl.setText("submitting…")
+        self.status_lbl.setText("Arbora reads the page…")
 
         async def runner(progress_cb=None):
             return await self.gateway.submit_extraction(url, progress_cb=progress_cb)

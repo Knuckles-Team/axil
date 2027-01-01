@@ -26,6 +26,7 @@ from axil.qt.colors import (
     BUTTON_TEXT,
     TEXT_MUTED,
 )
+from axil.qt.view_head import view_head
 from axil.services.gateway_client import GatewayClient
 
 
@@ -43,28 +44,13 @@ class FederatedSearchPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("Federated Search")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title)
-
-        subtitle = QLabel(
-            "Ask one question over the graph and every admitted connected source."
-        )
-        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
-        subtitle.setWordWrap(True)
-        layout.addWidget(subtitle)
+        layout.addWidget(view_head("federated"))
 
         # --- Query row --------------------------------------------------- #
         input_row = QHBoxLayout()
         self.query_input = QLineEdit()
         self.query_input.setPlaceholderText(
             "e.g. payments service reliability incidents"
-        )
-        self.query_input.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
-            "border-radius: 6px; padding: 10px; font-size: 12px;"
         )
         self.query_input.returnPressed.connect(self.run_search)
         input_row.addWidget(self.query_input, 1)
@@ -73,15 +59,9 @@ class FederatedSearchPanel(QWidget):
         self.top_k.setRange(1, 100)
         self.top_k.setValue(10)
         self.top_k.setToolTip("Max results (top_k)")
-        self.top_k.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
-        )
         input_row.addWidget(self.top_k)
 
         self.btn_search = QPushButton("Search")
-        self.btn_search.setStyleSheet(
-            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
-        )
         self.btn_search.clicked.connect(self.run_search)
         input_row.addWidget(self.btn_search)
         layout.addLayout(input_row)
@@ -99,7 +79,7 @@ class FederatedSearchPanel(QWidget):
         self.refs_input.setVisible(False)
 
         self.status_lbl = QLabel("Ready.")
-        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
+        self.status_lbl.setObjectName("ViewStatus")
         layout.addWidget(self.status_lbl)
 
         # --- Results table ----------------------------------------------- #
@@ -107,9 +87,6 @@ class FederatedSearchPanel(QWidget):
         self.results_table.setHorizontalHeaderLabels(["Source", "Result", "Score"])
         self.results_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)  # type: ignore[attr-defined]
         self.results_table.verticalHeader().setVisible(False)
-        self.results_table.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
-        )
         self.results_table.setColumnHidden(2, True)
         layout.addWidget(self.results_table, 1)
 

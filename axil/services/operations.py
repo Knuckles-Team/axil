@@ -354,7 +354,5 @@ class OperationsClient:
                 op,
                 type(error).__name__,
             )
-            raise Unreachable(
-                f"arbora is not reachable at {self.base_url} ({type(error).__name__})"
-            ) from error
+            raise Unreachable(f"Arbora does not answer at {self.base_url}.") from error
         return _result(status, body)

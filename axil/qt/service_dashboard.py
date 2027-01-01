@@ -36,6 +36,8 @@ from axil.qt.colors import (
 )
 from axil.qt.service_dashboard_widgets import CategoryHeader, ServiceCard
 from axil.qt.service_dashboard_worker import _FetchWorker
+from axil.qt.view_head import view_head
+from axil.qt.words import counted
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +47,9 @@ def service_grid(services: list[dict]) -> tuple[QWidget, dict[str, ServiceCard]]
     holder = QWidget()
     grid = QGridLayout(holder)
     grid.setSpacing(12)
+    grid.setContentsMargins(0, 0, 0, 0)
+    for column in range(3):
+        grid.setColumnStretch(column, 1)
     shown = [one for one in services if one.get("visible", True)]
     cards = {
         one["id"]: ServiceCard(service_id=one["id"], display_name=one["name"])
@@ -98,13 +103,7 @@ class ServiceDashboardPanel(QWidget):
         # Header bar
         header_layout = QHBoxLayout()
 
-        title = QLabel("Agent-OS Service Dashboard")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY};"
-        )
-        header_layout.addWidget(title)
-
-        header_layout.addStretch()
+        header_layout.addWidget(view_head("dashboard"), 1)
 
         self.stats_label = QLabel("Loading...")
         self.stats_label.setStyleSheet(f"font-size: 12px; color: {TEXT_MUTED};")
@@ -254,7 +253,8 @@ class ServiceDashboardPanel(QWidget):
 
         total = len(self._cards)
         self.stats_label.setText(
-            f"{total} services  |  {ok_count} healthy  |  {err_count} errors"
+            f"{counted(total, 'service', 'services')}: "
+            f"{ok_count} healthy, {err_count} failed"
         )
 
     def _on_fetch_error(self, error_msg: str) -> None:
@@ -263,7 +263,7 @@ class ServiceDashboardPanel(QWidget):
             return
         self._clear_dashboard()
         logger.error("Dashboard fetch failed")
-        self.stats_label.setText("Fetch error")
+        self.stats_label.setText("Arbora does not answer.")
 
     def _start_auto_refresh(self) -> None:
         """Start periodic auto-refresh (every 30 seconds)."""

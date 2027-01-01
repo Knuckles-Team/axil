@@ -8,6 +8,7 @@ from PySide6.QtCore import QThreadPool
 from PySide6.QtWidgets import QLabel, QWidget
 
 from axil.axil import Axil
+from axil.qt.specialist_deck import agents_ready
 from axil.qt.widget_mapper import WidgetSchemaMapper
 from axil.utils.agent_bridge import AgentBridgeWorker
 
@@ -35,7 +36,7 @@ def test_specialist_list_survives_worker_signal(qapp, monkeypatch, specialists):
     Axil.async_load_specialists(bot)
 
     assert bot.discovered_specialists == specialists
-    assert bot.lbl_status.text() == f"{len(specialists)} specialists loaded."
+    assert bot.lbl_status.text() == agents_ready(len(specialists))
     bot.populate_specialist_deck.assert_called_once_with()
     parent = QWidget()
     cards = WidgetSchemaMapper.build_deck(bot.discovered_specialists, worker, parent)
@@ -62,6 +63,6 @@ def test_specialist_discovery_error_remains_offline(qapp, monkeypatch):
 
     Axil.async_load_specialists(bot)
 
-    assert bot.lbl_status.text() == "Graph offline."
+    assert bot.lbl_status.text() == "Arbora does not answer."
     assert bot.discovered_specialists == []
     bot.populate_specialist_deck.assert_not_called()

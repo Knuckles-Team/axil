@@ -29,6 +29,8 @@ from axil.qt.colors import (
     TEXT_MAIN,
     TEXT_MUTED,
 )
+from axil.qt.view_head import view_head
+from axil.qt.words import counted, readable, state_words
 from axil.services.gateway_client import GatewayClient
 
 
@@ -53,23 +55,11 @@ class FleetCockpitPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
 
-        title = QLabel("Fleet Supervisor")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title)
-
-        subtitle = QLabel(
-            "Connector health, your agent tasks and the approval inbox. "
-            "Read a request before you decide about it."
-        )
-        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
-        subtitle.setWordWrap(True)
-        layout.addWidget(subtitle)
+        layout.addWidget(view_head("fleet"))
 
         header_row = QHBoxLayout()
         self.status_lbl = QLabel("Loading fleet state…")
-        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
+        self.status_lbl.setObjectName("ViewStatus")
         header_row.addWidget(self.status_lbl)
         header_row.addStretch()
         self.btn_refresh = QPushButton("Refresh")
@@ -81,27 +71,24 @@ class FleetCockpitPanel(QWidget):
             layout, "Connectors", ["Connector", "State", "Wanted"]
         )
         self.task_table = self._section(
-            layout, "Your agent tasks", ["Task", "Agent", "State", "Step"]
+            layout, "Your agent tasks", ["Agent", "Task", "State", "Step"]
         )
         self.appr_table = self._section(
-            layout, "Pending approvals", ["ID", "Action", "Asked by", "Decision"]
+            layout, "Pending approvals", ["Number", "What", "Asked by", "Decision"]
         )
+        head = self.appr_table.horizontalHeader()
+        head.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
+        self.appr_table.setColumnWidth(3, 120)
 
     def _section(
         self, layout: QVBoxLayout, title: str, headers: list[str]
     ) -> QTableWidget:
         heading = QLabel(title)
-        heading.setStyleSheet(
-            f"font-size: 14px; font-weight: bold; color: {TEXT_MAIN};"
-        )
+        heading.setObjectName("ViewSection")
         layout.addWidget(heading)
         table = QTableWidget(0, len(headers))
         table.setHorizontalHeaderLabels(headers)
-        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        table.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
-            "border-radius: 6px;"
-        )
+        readable(table, 1)
         layout.addWidget(table)
         return table
 
@@ -139,22 +126,34 @@ class FleetCockpitPanel(QWidget):
         self._fill(
             self.fleet_table,
             [
-                (name, child.get("state", "—"), child.get("desired_status", "—"))
+                (
+                    child.get("title") or name,
+                    state_words(child.get("state")),
+                    state_words(child.get("desired_status")),
+                )
                 for name, child in sorted(children.items())
             ],
         )
         self._fill(
             self.task_table,
             [
-                (t.get("task_id"), t.get("agent_id"), t.get("state"), t.get("step"))
+                (
+                    t.get("agent_id"),
+                    t.get("task_id"),
+                    state_words(t.get("state")),
+                    t.get("step") or "",
+                )
                 for t in tasks.get("items") or []
             ],
         )
         pending = approvals.get("items") or []
         self._render_approvals(pending)
         faults = [p["error"] for p in (fleet, tasks, approvals) if p.get("error")]
-        summary = f"{len(children)} connector(s), {len(pending)} pending approval(s)"
-        self.status_lbl.setText(" · ".join([summary, *faults]))
+        summary = "{}, {}".format(
+            counted(len(children), "connector", "connectors"),
+            counted(len(pending), "approval waits", "approvals wait"),
+        )
+        self.status_lbl.setText(" ".join(dict.fromkeys(faults)) or summary)
 
     def _render_approvals(self, approvals: list):
         self.appr_table.setRowCount(len(approvals))

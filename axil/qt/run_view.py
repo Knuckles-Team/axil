@@ -26,7 +26,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-_UNAVAILABLE = "unavailable"
+from axil.qt.view_head import view_head
+
+_UNAVAILABLE = "not known"
 
 #: AU plan item statuses the snapshot may carry (ARBORA-OPS-R021.4.5.1).
 _PLAN_STATUSES = frozenset({"pending", "in_progress", "done"})
@@ -109,11 +111,14 @@ class RunViewPanel(QWidget):
 
     def initialize_ui(self) -> None:
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+        layout.addWidget(view_head("run"))
 
         top = QHBoxLayout()
         self.inp_run_id = QLineEdit()
-        self.inp_run_id.setPlaceholderText("run id")
-        self.btn_load = QPushButton("Load Run")
+        self.inp_run_id.setPlaceholderText("The number of a run")
+        self.btn_load = QPushButton("Show run")
         self.btn_load.clicked.connect(self._on_load_clicked)
         top.addWidget(self.inp_run_id)
         top.addWidget(self.btn_load)
@@ -147,6 +152,7 @@ class RunViewPanel(QWidget):
         self._plan_items = QWidget()
         self._plan_items_layout = QVBoxLayout(self._plan_items)
         layout.addWidget(self._plan_items)
+        layout.addStretch(1)
 
     def _on_load_clicked(self, *args: Any) -> None:
         """Forward the button press to a load of the typed run id."""

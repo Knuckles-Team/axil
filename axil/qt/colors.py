@@ -151,6 +151,140 @@ QPushButton#NavButton:checked {{
     font-weight: bold;
 }}
 
+QFrame#Drawer {{
+    background-color: {BG_SECONDARY};
+    border-left: 1px solid {BORDER_COLOR};
+}}
+
+/* The head of a view */
+QLabel#ViewTitle {{
+    font-size: 20px;
+    font-weight: bold;
+}}
+
+QLabel#ViewAbout, QLabel#ViewStatus {{
+    color: {TEXT_MUTED};
+    font-size: 13px;
+}}
+
+QLabel#ViewSection {{
+    font-weight: bold;
+}}
+
+/* Surfaces that scroll: without a colour of their own they are white */
+QScrollArea, QScrollArea > QWidget > QWidget {{
+    background-color: {BG_PRIMARY};
+    border: none;
+}}
+
+QGraphicsView, QAbstractItemView, QPlainTextEdit {{
+    background-color: {BG_PRIMARY};
+    border: 1px solid {BORDER_COLOR};
+    border-radius: 6px;
+    color: {TEXT_MAIN};
+    selection-background-color: {ACCENT_PRIMARY};
+    selection-color: {BUTTON_TEXT};
+}}
+
+QTableView {{
+    gridline-color: {BG_SECONDARY};
+}}
+
+QTableView::item {{
+    padding: 4px 10px;
+    border-bottom: 1px solid {BG_SECONDARY};
+}}
+
+QTableView QPushButton {{
+    padding: 2px 12px;
+    margin: 3px 8px;
+}}
+
+QPushButton[tile="true"] {{
+    background-color: {BG_SECONDARY};
+    border: 1px solid {BORDER_COLOR};
+    color: {TEXT_MAIN};
+    font-weight: normal;
+    padding: 4px;
+}}
+
+QPushButton[tile="true"]:hover, QPushButton[tile="true"]:focus {{
+    border: 1px solid {ACCENT_PRIMARY};
+}}
+
+QHeaderView, QTableCornerButton::section {{
+    background-color: {BG_SECONDARY};
+    border: none;
+}}
+
+QHeaderView::section {{
+    background-color: {BG_SECONDARY};
+    color: {TEXT_MUTED};
+    border: none;
+    padding: 6px 10px;
+}}
+
+QComboBox, QSpinBox {{
+    background-color: {BG_PRIMARY};
+    border: 1px solid {BORDER_COLOR};
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: {TEXT_MAIN};
+}}
+
+QComboBox:focus, QSpinBox:focus {{
+    border: 1px solid {ACCENT_PRIMARY};
+}}
+
+QSlider::groove:horizontal {{
+    height: 4px;
+    border-radius: 2px;
+    background-color: {BORDER_COLOR};
+}}
+
+QSlider::sub-page:horizontal {{
+    border-radius: 2px;
+    background-color: {ACCENT_PRIMARY};
+}}
+
+QSlider::handle:horizontal {{
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 8px;
+    background-color: {ACCENT_PRIMARY};
+}}
+
+QScrollBar {{
+    background-color: transparent;
+    border: none;
+}}
+
+QScrollBar:vertical {{
+    width: 10px;
+}}
+
+QScrollBar:horizontal {{
+    height: 10px;
+}}
+
+QScrollBar::handle {{
+    background-color: {BORDER_COLOR};
+    border-radius: 5px;
+    min-width: 30px;
+    min-height: 30px;
+}}
+
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{
+    background: none;
+    border: none;
+    width: 0px;
+    height: 0px;
+}}
+
+QSplitter::handle {{
+    background-color: transparent;
+}}
+
 /* Menu of the tray */
 QMenu {{
     background-color: {BG_SECONDARY};

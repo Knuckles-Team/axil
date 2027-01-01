@@ -1,0 +1,13 @@
+{
+  "taken": "2027-01-01",
+  "data": "made up",
+  "pictures": {
+    "talk": "50766b8d9fbb6a62988048cdd702213306f169ffddf219d36dfd0ec4a32ec082",
+    "deck": "3469fdfbd0b50f1196c2e83fe30549d7ab54c7ef163debe04b868a944222db2e",
+    "fleet": "2af6b5d7ad8e4c96876b4635fdf3ee80ec9a92e767ce8e4e6edbef3d6b2e5ab5",
+    "dashboard": "12a71673348c88ef70bb61d5d161db358e497e81ae1c2154b5cc7a30e9384746",
+    "usage": "67bde167cadb30720ae7d002f37a0ceac0f4b7c90d9522f0f00cf794ff5ea4b3",
+    "gallery": "a71c92dc9d0de51192090e091c87c9a662d936ea4995b38c8cbc4770a84c8cd7",
+    "world": "925c0ba75c81905b130db66fc179bf3f74c36efc7a20300ed8ad6d8c50ef57cf"
+  }
+}

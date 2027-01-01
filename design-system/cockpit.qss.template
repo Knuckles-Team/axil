@@ -1,0 +1,334 @@
+QMainWindow {{
+    background-color: @BG_PRIMARY@;
+}}
+
+QWidget {{
+    color: @TEXT_MAIN@;
+    font-family: "Outfit", "Inter", "Segoe UI", sans-serif;
+    font-size: {FONT_SIZE}px;
+}}
+
+/* Side Panel styling */
+QFrame#Sidebar {{
+    background-color: @BG_SECONDARY@;
+    border-right: 1px solid @BORDER_COLOR@;
+}}
+
+/* Dynamic agent cards */
+QFrame#AgentCard {{
+    background-color: @BG_SECONDARY@;
+    border: 1px solid @BORDER_COLOR@;
+    border-radius: 8px;
+    padding: 12px;
+}}
+
+QFrame#AgentCard:hover {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+/* Standard Input elements */
+QLineEdit, QTextEdit {{
+    background-color: @BG_PRIMARY@;
+    border: 1px solid @BORDER_COLOR@;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: @TEXT_MAIN@;
+}}
+
+QLineEdit:focus, QTextEdit:focus {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+/* Push buttons */
+QPushButton {{
+    background-color: @ACCENT_PRIMARY@;
+    color: @BUTTON_TEXT@;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+}}
+
+QPushButton:hover {{
+    background-color: @BUTTON_HOVER@;
+}}
+
+QPushButton:pressed {{
+    background-color: @BUTTON_PRESSED@;
+}}
+
+QPushButton#SecondaryButton {{
+    background-color: @BG_PRIMARY@;
+    border: 1px solid @BORDER_COLOR@;
+    color: @TEXT_MAIN@;
+}}
+
+QPushButton#SecondaryButton:hover {{
+    border: 1px solid @ACCENT_PRIMARY@;
+    color: @ACCENT_PRIMARY@;
+}}
+
+/* Navigation */
+QLabel#NavTitle {{
+    font-size: 18px;
+    font-weight: bold;
+    padding: 0px 18px 6px 18px;
+}}
+
+QLabel#NavGroup {{
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+    padding: 10px 10px 2px 10px;
+}}
+
+QLabel#NavStatus {{
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+    padding: 0px 18px;
+}}
+
+QLabel#BypassSign {{
+    background-color: @ACCENT_DANGER@;
+    color: @DANGER_TEXT@;
+    font-weight: bold;
+    padding: 8px 18px;
+}}
+
+QScrollArea#NavScroll, QScrollArea#NavScroll > QWidget > QWidget {{
+    background-color: transparent;
+    border: none;
+}}
+
+QPushButton#NavButton {{
+    background-color: transparent;
+    color: @TEXT_MAIN@;
+    font-weight: normal;
+    text-align: left;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 4px;
+    padding: 5px 10px;
+}}
+
+QPushButton#NavButton:hover {{
+    background-color: @BG_PRIMARY@;
+}}
+
+QPushButton#NavButton:focus {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+QPushButton#NavButton:checked {{
+    background-color: @BG_PRIMARY@;
+    border-left: 3px solid @ACCENT_PRIMARY@;
+    font-weight: bold;
+}}
+
+QFrame#Drawer {{
+    background-color: @BG_SECONDARY@;
+    border-left: 1px solid @BORDER_COLOR@;
+}}
+
+/* The head of a view */
+QLabel#ViewTitle {{
+    font-size: 20px;
+    font-weight: bold;
+}}
+
+QLabel#ViewAbout, QLabel#ViewStatus {{
+    color: @TEXT_MUTED@;
+    font-size: 13px;
+}}
+
+QLabel#ViewSection {{
+    font-weight: bold;
+}}
+
+/* Surfaces that scroll: without a colour of their own they are white */
+QScrollArea, QScrollArea > QWidget > QWidget {{
+    background-color: @BG_PRIMARY@;
+    border: none;
+}}
+
+QGraphicsView, QAbstractItemView, QPlainTextEdit {{
+    background-color: @BG_PRIMARY@;
+    border: 1px solid @BORDER_COLOR@;
+    border-radius: 6px;
+    color: @TEXT_MAIN@;
+    selection-background-color: @ACCENT_PRIMARY@;
+    selection-color: @BUTTON_TEXT@;
+}}
+
+QTableView {{
+    gridline-color: @BG_SECONDARY@;
+}}
+
+QTableView::item {{
+    padding: 4px 10px;
+    border-bottom: 1px solid @BG_SECONDARY@;
+}}
+
+QTableView QPushButton {{
+    padding: 2px 12px;
+    margin: 3px 8px;
+}}
+
+QPushButton[tile="true"] {{
+    background-color: @BG_SECONDARY@;
+    border: 1px solid @BORDER_COLOR@;
+    color: @TEXT_MAIN@;
+    font-weight: normal;
+    padding: 4px;
+}}
+
+QPushButton[tile="true"]:hover, QPushButton[tile="true"]:focus {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+QHeaderView, QTableCornerButton::section {{
+    background-color: @BG_SECONDARY@;
+    border: none;
+}}
+
+QHeaderView::section {{
+    background-color: @BG_SECONDARY@;
+    color: @TEXT_MUTED@;
+    border: none;
+    padding: 6px 10px;
+}}
+
+QComboBox, QSpinBox {{
+    background-color: @BG_PRIMARY@;
+    border: 1px solid @BORDER_COLOR@;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: @TEXT_MAIN@;
+}}
+
+QComboBox:focus, QSpinBox:focus {{
+    border: 1px solid @ACCENT_PRIMARY@;
+}}
+
+QSlider::groove:horizontal {{
+    height: 4px;
+    border-radius: 2px;
+    background-color: @BORDER_COLOR@;
+}}
+
+QSlider::sub-page:horizontal {{
+    border-radius: 2px;
+    background-color: @ACCENT_PRIMARY@;
+}}
+
+QSlider::handle:horizontal {{
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 8px;
+    background-color: @ACCENT_PRIMARY@;
+}}
+
+QScrollBar {{
+    background-color: transparent;
+    border: none;
+}}
+
+QScrollBar:vertical {{
+    width: 10px;
+}}
+
+QScrollBar:horizontal {{
+    height: 10px;
+}}
+
+QScrollBar::handle {{
+    background-color: @BORDER_COLOR@;
+    border-radius: 5px;
+    min-width: 30px;
+    min-height: 30px;
+}}
+
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{
+    background: none;
+    border: none;
+    width: 0px;
+    height: 0px;
+}}
+
+QSplitter::handle {{
+    background-color: transparent;
+}}
+
+/* Menu of the tray */
+QMenu {{
+    background-color: @BG_SECONDARY@;
+    color: @TEXT_MAIN@;
+    border: 1px solid @BORDER_COLOR@;
+    padding: 4px;
+}}
+
+QMenu::item {{
+    padding: 6px 20px;
+}}
+
+QMenu::item:selected {{
+    background-color: @ACCENT_PRIMARY@;
+    color: @BUTTON_TEXT@;
+}}
+
+/* Toggles & Checkboxes */
+QCheckBox {{
+    spacing: 8px;
+}}
+
+QCheckBox::indicator {{
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid @BORDER_COLOR@;
+    background-color: @BG_PRIMARY@;
+}}
+
+QCheckBox::indicator:checked {{
+    border: 1px solid @ACCENT_PRIMARY@;
+    background-color: @ACCENT_PRIMARY@;
+}}
+
+/* Tab Styling */
+QTabWidget::pane {{
+    border: none;
+    background-color: @BG_PRIMARY@;
+}}
+
+QTabBar::tab {{
+    background-color: @BG_SECONDARY@;
+    border: 1px solid @BORDER_COLOR@;
+    border-bottom: none;
+    padding: 8px 16px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    color: @TEXT_MUTED@;
+}}
+
+QTabBar::tab:selected, QTabBar::tab:hover {{
+    background-color: @BG_PRIMARY@;
+    color: @TEXT_MAIN@;
+    border-top: 2px solid @ACCENT_PRIMARY@;
+}}
+
+/* ScrollBars */
+QScrollBar:vertical {{
+    border: none;
+    background-color: @BG_PRIMARY@;
+    width: 10px;
+    margin: 0px;
+}}
+
+QScrollBar::handle:vertical {{
+    background-color: @BORDER_COLOR@;
+    min-height: 20px;
+    border-radius: 5px;
+}}
+
+QScrollBar::handle:vertical:hover {{
+    background-color: @ACCENT_PRIMARY@;
+}}

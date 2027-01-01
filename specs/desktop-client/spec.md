@@ -140,7 +140,7 @@ An operator reviews pending approvals and decides each one.
 - **FR-005**: Every colour the UI layer paints is a generated design-token role or a declared derivation of one, and a guard test fails on any raw colour literal. Rows: `AXIL-CLIENT-R013.2`.
 - **FR-006**: The cockpit window responds to its width: below 1024 px the activity drawer yields so the rail and the view fill the window; at and above 1024 px it stands beside the views that write to it. Rows: `AXIL-CLIENT-R024`.
 - **FR-007**: The first view is the conversation in a folder, over the companion program and with one sign-in for the whole window. Rows: `AXIL-CLIENT-R060`, `AXIL-CLIENT-R060.1`, `AXIL-CLIENT-R060.2`, `AXIL-CLIENT-R060.3`, `AXIL-CLIENT-R060.4`, `AXIL-CLIENT-R061`.
-- **FR-008**: No view shows what arbora did not serve. Rows: `AXIL-CLIENT-R062`.
+- **FR-008**: No view shows what arbora did not serve. Rows: `AXIL-CLIENT-R062`, `AXIL-CLIENT-R062.1`, `AXIL-CLIENT-R064`.
 
 ## Success Criteria
 

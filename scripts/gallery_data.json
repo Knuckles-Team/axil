@@ -1,0 +1,765 @@
+{
+ "operations": {
+  "fleet.status": {
+   "value": {
+    "children": {
+     "calendar-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Calendar",
+      "category": "Daily life",
+      "breaker": "closed"
+     },
+     "recipe-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Recipes",
+      "category": "Daily life",
+      "breaker": "closed"
+     },
+     "photo-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Photos",
+      "category": "Media",
+      "breaker": "closed"
+     },
+     "music-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Music",
+      "category": "Media",
+      "breaker": "closed"
+     },
+     "code-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Code",
+      "category": "Work",
+      "breaker": "closed"
+     },
+     "ticket-connector": {
+      "state": "failed",
+      "desired_status": "enabled",
+      "title": "Tickets",
+      "category": "Work",
+      "breaker": "open"
+     },
+     "mail-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Mail",
+      "category": "Work",
+      "breaker": "closed"
+     },
+     "shop-connector": {
+      "state": "up",
+      "desired_status": "enabled",
+      "title": "Shop",
+      "category": "Work",
+      "breaker": "closed"
+     }
+    }
+   }
+  },
+  "ecosystem.widgets.read:calendar_connector": {
+   "rows": [
+    {
+     "label": "Today",
+     "value": "3 events"
+    },
+    {
+     "label": "Next",
+     "value": "14:00 Dentist"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:recipe_connector": {
+   "rows": [
+    {
+     "label": "Recipes",
+     "value": "212"
+    },
+    {
+     "label": "Planned",
+     "value": "5 meals"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:photo_connector": {
+   "rows": [
+    {
+     "label": "Photos",
+     "value": "18,402"
+    },
+    {
+     "label": "Albums",
+     "value": "96"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:music_connector": {
+   "rows": [
+    {
+     "label": "Songs",
+     "value": "7,310"
+    },
+    {
+     "label": "Playing",
+     "value": "nothing"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:code_connector": {
+   "rows": [
+    {
+     "label": "Repositories",
+     "value": "14"
+    },
+    {
+     "label": "Open requests",
+     "value": "3"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:ticket_connector": {
+   "rows": [
+    {
+     "label": "Open",
+     "value": "9"
+    },
+    {
+     "label": "Due today",
+     "value": "2"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:mail_connector": {
+   "rows": [
+    {
+     "label": "Unread",
+     "value": "12"
+    }
+   ]
+  },
+  "ecosystem.widgets.read:shop_connector": {
+   "rows": [
+    {
+     "label": "Orders today",
+     "value": "27"
+    },
+    {
+     "label": "To ship",
+     "value": "6"
+    }
+   ]
+  },
+  "agents.tasks.list": {
+   "value": {
+    "items": [
+     {
+      "task_id": "spring-catalogue",
+      "agent_id": "Shop assistant",
+      "state": "working",
+      "step": "4 of 6"
+     },
+     {
+      "task_id": "late-deliveries",
+      "agent_id": "Research",
+      "state": "completed",
+      "step": "done"
+     },
+     {
+      "task_id": "meal-plan",
+      "agent_id": "Household",
+      "state": "input-required",
+      "step": "asks you"
+     }
+    ]
+   }
+  },
+  "approvals.list": {
+   "items": [
+    {
+     "approval_id": "A-204",
+     "action_class": "Send 27 order confirmations",
+     "asked_by": {
+      "id": "Shop assistant"
+     }
+    },
+    {
+     "approval_id": "A-205",
+     "action_class": "Add 5 meals to the calendar",
+     "asked_by": {
+      "id": "Household"
+     }
+    }
+   ]
+  },
+  "usage.read": {
+   "value": {
+    "groups": [
+     {
+      "key": "garden-large",
+      "calls": 412,
+      "tokens_in": 1840000,
+      "tokens_out": 212000,
+      "cost_micro": 7350000,
+      "currency": "USD"
+     },
+     {
+      "key": "garden-small",
+      "calls": 1905,
+      "tokens_in": 2210000,
+      "tokens_out": 318000,
+      "cost_micro": 1120000,
+      "currency": "USD"
+     },
+     {
+      "key": "at home",
+      "calls": 3320,
+      "tokens_in": 5120000,
+      "tokens_out": 640000,
+      "cost_micro": 0,
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  "sessions.browse": {
+   "summary": {
+    "indexed": 128
+   }
+  },
+  "skills.rank": {
+   "skills": [
+    {
+     "skill_ref": "write-a-report",
+     "invocations": 214,
+     "eval_runs": 40,
+     "quality_ppm": 962000
+    },
+    {
+     "skill_ref": "plan-a-week",
+     "invocations": 131,
+     "eval_runs": 25,
+     "quality_ppm": 944000
+    },
+    {
+     "skill_ref": "compare-prices",
+     "invocations": 88,
+     "eval_runs": 18,
+     "quality_ppm": 917000
+    },
+    {
+     "skill_ref": "sort-photos",
+     "invocations": 52,
+     "eval_runs": 12,
+     "quality_ppm": 889000
+    }
+   ]
+  },
+  "builtin.agents.list": {
+   "value": {
+    "agents": [
+     {
+      "agent_id": "Research",
+      "offered": true,
+      "mission": "Finds out what is known and names its sources."
+     },
+     {
+      "agent_id": "Household",
+      "offered": true,
+      "mission": "Plans meals, shopping and the calendar of the family."
+     },
+     {
+      "agent_id": "Shop assistant",
+      "offered": true,
+      "mission": "Looks after orders, stock and customers."
+     }
+    ]
+   }
+  },
+  "agents.library.list": {
+   "value": {
+    "items": []
+   }
+  },
+  "memory.list": {
+   "value": {
+    "entries": [
+     {
+      "key": "rose-care",
+      "value": {
+       "title": "Rose care",
+       "text": "A note about rose care.",
+       "kind": "document",
+       "embedding": [
+        5.079,
+        0.034,
+        0.099
+       ]
+      }
+     },
+     {
+      "key": "spring-bulbs",
+      "value": {
+       "title": "Spring bulbs",
+       "text": "A note about spring bulbs.",
+       "kind": "memory",
+       "embedding": [
+        4.552,
+        0.888,
+        0.1
+       ]
+      }
+     },
+     {
+      "key": "lawn-plan",
+      "value": {
+       "title": "Lawn plan",
+       "text": "A note about lawn plan.",
+       "kind": "memory",
+       "embedding": [
+        3.806,
+        1.133,
+        0.191
+       ]
+      }
+     },
+     {
+      "key": "compost",
+      "value": {
+       "title": "Compost",
+       "text": "A note about compost.",
+       "kind": "document",
+       "embedding": [
+        3.074,
+        0.179,
+        0.069
+       ]
+      }
+     },
+     {
+      "key": "hedge-trimming",
+      "value": {
+       "title": "Hedge trimming",
+       "text": "A note about hedge trimming.",
+       "kind": "memory",
+       "embedding": [
+        3.558,
+        -0.831,
+        0.054
+       ]
+      }
+     },
+     {
+      "key": "greenhouse",
+      "value": {
+       "title": "Greenhouse",
+       "text": "A note about greenhouse.",
+       "kind": "memory",
+       "embedding": [
+        4.809,
+        -0.59,
+        0.202
+       ]
+      }
+     },
+     {
+      "key": "tomato-soup",
+      "value": {
+       "title": "Tomato soup",
+       "text": "A note about tomato soup.",
+       "kind": "document",
+       "embedding": [
+        -0.753,
+        3.517,
+        0.077
+       ]
+      }
+     },
+     {
+      "key": "sunday-bread",
+      "value": {
+       "title": "Sunday bread",
+       "text": "A note about sunday bread.",
+       "kind": "memory",
+       "embedding": [
+        -1.31,
+        4.563,
+        0.214
+       ]
+      }
+     },
+     {
+      "key": "lasagne",
+      "value": {
+       "title": "Lasagne",
+       "text": "A note about lasagne.",
+       "kind": "memory",
+       "embedding": [
+        -2.226,
+        4.348,
+        0.151
+       ]
+      }
+     },
+     {
+      "key": "apple-cake",
+      "value": {
+       "title": "Apple cake",
+       "text": "A note about apple cake.",
+       "kind": "document",
+       "embedding": [
+        -2.795,
+        3.621,
+        0.044
+       ]
+      }
+     },
+     {
+      "key": "pesto",
+      "value": {
+       "title": "Pesto",
+       "text": "A note about pesto.",
+       "kind": "memory",
+       "embedding": [
+        -2.362,
+        2.617,
+        0.234
+       ]
+      }
+     },
+     {
+      "key": "pancakes",
+      "value": {
+       "title": "Pancakes",
+       "text": "A note about pancakes.",
+       "kind": "memory",
+       "embedding": [
+        -1.231,
+        2.769,
+        0.075
+       ]
+      }
+     },
+     {
+      "key": "coast-walk",
+      "value": {
+       "title": "Coast walk",
+       "text": "A note about coast walk.",
+       "kind": "document",
+       "embedding": [
+        -0.658,
+        -3.296,
+        0.221
+       ]
+      }
+     },
+     {
+      "key": "train-times",
+      "value": {
+       "title": "Train times",
+       "text": "A note about train times.",
+       "kind": "memory",
+       "embedding": [
+        -1.178,
+        -2.451,
+        0.103
+       ]
+      }
+     },
+     {
+      "key": "packing-list",
+      "value": {
+       "title": "Packing list",
+       "text": "A note about packing list.",
+       "kind": "memory",
+       "embedding": [
+        -2.261,
+        -2.477,
+        0.04
+       ]
+      }
+     },
+     {
+      "key": "harbour-map",
+      "value": {
+       "title": "Harbour map",
+       "text": "A note about harbour map.",
+       "kind": "document",
+       "embedding": [
+        -2.859,
+        -3.215,
+        0.011
+       ]
+      }
+     },
+     {
+      "key": "museum-hours",
+      "value": {
+       "title": "Museum hours",
+       "text": "A note about museum hours.",
+       "kind": "memory",
+       "embedding": [
+        -2.446,
+        -4.144,
+        0.07
+       ]
+      }
+     },
+     {
+      "key": "hut-booking",
+      "value": {
+       "title": "Hut booking",
+       "text": "A note about hut booking.",
+       "kind": "memory",
+       "embedding": [
+        -1.283,
+        -4.195,
+        0.086
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "world.nearby": {
+   "value": {
+    "items": [
+     {
+      "id": "Harbour weather station",
+      "class": "Weather",
+      "observedAt": "2026-12-30 09:00",
+      "estimateKind": "measured",
+      "geoLatitude": 52.5,
+      "geoLongitude": 13.45
+     },
+     {
+      "id": "Coast train 12",
+      "class": "Train",
+      "observedAt": "2026-12-30 09:04",
+      "estimateKind": "measured",
+      "geoLatitude": 52.53,
+      "geoLongitude": 13.37
+     },
+     {
+      "id": "Winter market",
+      "class": "Event",
+      "observedAt": "2026-12-30 10:00",
+      "estimateKind": "reported",
+      "geoLatitude": 52.52,
+      "geoLongitude": 13.41
+     },
+     {
+      "id": "River level, old bridge",
+      "class": "Water",
+      "observedAt": "2026-12-30 08:45",
+      "estimateKind": "measured",
+      "geoLatitude": 52.51,
+      "geoLongitude": 13.42
+     },
+     {
+      "id": "Kite festival",
+      "class": "Event",
+      "observedAt": "2027-04-18 11:00",
+      "estimateKind": "planned",
+      "geoLatitude": 52.47,
+      "geoLongitude": 13.4
+     }
+    ]
+   }
+  }
+ },
+ "conversation": [
+  {
+   "kind": "state",
+   "at": 1,
+   "tabs": [
+    {
+     "tab": 1,
+     "name": "garden-shop",
+     "folder": "~/garden-shop",
+     "branch": "main",
+     "session": "s",
+     "model": "garden-large",
+     "phase": "ready",
+     "asking": null,
+     "news": false,
+     "plan": [],
+     "queued": [],
+     "elsewhere": false,
+     "edits_allowed": false,
+     "usage": [
+      18400,
+      262000
+     ],
+     "away": null,
+     "lost": null,
+     "no_model": false
+    }
+   ],
+   "said": "",
+   "lost": null,
+   "address": "https://arbora.example",
+   "over": null,
+   "bypass": {
+    "known": true,
+    "on": false,
+    "allowed": true,
+    "accepted": false,
+    "covers": [],
+    "stays": [],
+    "warning": "",
+    "why": "",
+    "page": "",
+    "label": null,
+    "can_accept": false,
+    "shown": false
+   },
+   "earlier": 0,
+   "needs_sign_in": false
+  },
+  {
+   "kind": "entries",
+   "tab": 1,
+   "count": 7,
+   "whole": true,
+   "parts": [
+    [
+     0,
+     {
+      "k": "person",
+      "text": "Which orders are late, and why?"
+     }
+    ],
+    [
+     1,
+     {
+      "k": "tool",
+      "id": "Look up the open orders",
+      "title": "Look up the open orders",
+      "program": false,
+      "state": "done",
+      "came": "27 orders",
+      "page": null,
+      "below": false,
+      "hidden": false,
+      "details": []
+     }
+    ],
+    [
+     2,
+     {
+      "k": "tool",
+      "id": "Ask the delivery service",
+      "title": "Ask the delivery service",
+      "program": false,
+      "state": "done",
+      "came": "6 parcels",
+      "page": null,
+      "below": false,
+      "hidden": false,
+      "details": []
+     }
+    ],
+    [
+     3,
+     {
+      "k": "agent",
+      "text": "",
+      "parts": [
+       {
+        "t": "p",
+        "c": [
+         "Two orders are late. Both wait for the same seed trays, which arrive on Thursday."
+        ]
+       },
+       {
+        "t": "p",
+        "c": [
+         "I can write to both customers and name the new day. Nothing is sent before you say yes."
+        ]
+       },
+       {
+        "t": "block",
+        "language": "python",
+        "text": "late = [order for order in orders if order.due < today]",
+        "lines": [
+         [
+          [
+           "",
+           "late = [order "
+          ],
+          [
+           "keyword",
+           "for"
+          ],
+          [
+           "",
+           " order "
+          ],
+          [
+           "keyword",
+           "in"
+          ],
+          [
+           "",
+           " orders "
+          ],
+          [
+           "keyword",
+           "if"
+          ],
+          [
+           "",
+           " order.due < today]"
+          ]
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     4,
+     {
+      "k": "person",
+      "text": "Yes, and add a small discount for next time."
+     }
+    ],
+    [
+     5,
+     {
+      "k": "tool",
+      "id": "Write two messages",
+      "title": "Write two messages",
+      "program": false,
+      "state": "done",
+      "came": "2 drafts",
+      "page": null,
+      "below": false,
+      "hidden": false,
+      "details": []
+     }
+    ],
+    [
+     6,
+     {
+      "k": "agent",
+      "text": "",
+      "parts": [
+       {
+        "t": "p",
+        "c": [
+         "Both drafts are ready with the new day and ten percent off the next order."
+        ]
+       }
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}

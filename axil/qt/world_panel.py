@@ -26,6 +26,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from axil.qt.view_head import view_head
+from axil.qt.words import readable
 from axil.services.gateway_client import GatewayClient
 
 #: The query modes and their input fields (name, default value).
@@ -41,8 +43,31 @@ MODE_FIELDS: dict[str, tuple[tuple[str, str], ...]] = {
     "resolve": (("entity", ""),),
 }
 
-_ITEM_COLUMNS = ("Id", "Class", "Coords", "Observed", "Kind")
-_CENSUS_COLUMNS = ("Class", "Count", "Estimate kinds")
+#: The kinds of question and their fields, as the person reads them.
+MODE_NAMES = {
+    "nearby": "Near a place",
+    "bbox": "In an area",
+    "track": "Track of one thing",
+    "timeline": "Events in a time",
+    "layers": "What is known at all",
+    "resolve": "Find a name",
+}
+_FIELD_NAMES = {
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "radius_km": "Radius in km",
+    "west": "West",
+    "south": "South",
+    "east": "East",
+    "north": "North",
+    "asset": "Name or number",
+    "start": "From",
+    "end": "To",
+    "entity": "Name",
+}
+
+_ITEM_COLUMNS = ("Name", "Kind", "Place", "Seen", "Basis")
+_CENSUS_COLUMNS = ("Kind", "Number", "Basis")
 
 
 class WorldPanel(QWidget):
@@ -66,15 +91,16 @@ class WorldPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("Earth — the planet through the served world queries")
-        title.setObjectName("title")
-        layout.addWidget(title)
+        layout.addWidget(view_head("world"))
 
         controls = QHBoxLayout()
         self.mode = QComboBox()
-        self.mode.addItems(list(MODE_FIELDS))
-        self.mode.currentTextChanged.connect(self._rebuild_fields)
-        controls.addWidget(QLabel("Query"))
+        for mode in MODE_FIELDS:
+            self.mode.addItem(MODE_NAMES[mode], mode)
+        self.mode.currentIndexChanged.connect(
+            lambda _place: self._rebuild_fields(self.mode.currentData())
+        )
+        controls.addWidget(QLabel("Look for"))
         controls.addWidget(self.mode)
         self.run_btn = QPushButton("Run")
         self.run_btn.clicked.connect(self.run_query)
@@ -84,13 +110,15 @@ class WorldPanel(QWidget):
 
         self.fields = QGridLayout()
         layout.addLayout(self.fields)
-        self._rebuild_fields(self.mode.currentText())
+        self._rebuild_fields(self.mode.currentData())
 
-        self.status_lbl = QLabel("The planet's door: six served world queries.")
+        self.status_lbl = QLabel("Choose what to look for, then Run.")
         self.status_lbl.setWordWrap(True)
         layout.addWidget(self.status_lbl)
 
         self.table = QTableWidget(0, len(_ITEM_COLUMNS))
+        self.table.setHorizontalHeaderLabels(list(_ITEM_COLUMNS))
+        readable(self.table, 0)
         self.table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -107,14 +135,15 @@ class WorldPanel(QWidget):
                 widget.deleteLater()
         self._inputs = {}
         for column, (name, default) in enumerate(MODE_FIELDS.get(mode, ())):
-            self.fields.addWidget(QLabel(name), 0, column * 2)
+            label = QLabel(_FIELD_NAMES.get(name, name))
+            self.fields.addWidget(label, 0, column * 2)
             field = QLineEdit(default)
             field.setObjectName(f"world_input_{name}")
             self.fields.addWidget(field, 0, column * 2 + 1)
             self._inputs[name] = field
 
     def run_query(self) -> None:
-        mode = self.mode.currentText()
+        mode = self.mode.currentData()
         values = {name: field.text().strip() for name, field in self._inputs.items()}
         parsed: dict[str, float] = {}
         try:
@@ -157,14 +186,10 @@ class WorldPanel(QWidget):
     def _on_answer(self, data: object) -> None:
         self.run_btn.setEnabled(True)
         if not isinstance(data, dict):
-            self.status_lbl.setText(
-                "(the served family answered an unreadable envelope)"
-            )
+            self.status_lbl.setText("The answer of arbora could not be read.")
             return
         if data.get("offline") is True:
-            self.status_lbl.setText(
-                "Gateway offline — the planet's door is unreachable."
-            )
+            self.status_lbl.setText("Arbora does not answer.")
             self.table.setRowCount(0)
             return
         if data.get("refused") is True:
@@ -182,7 +207,7 @@ class WorldPanel(QWidget):
         items = data.get("items") or data.get("fixes") or []
         self._show_items(items)
         if not items:
-            self.status_lbl.setText("The platform reports no facts for this query.")
+            self.status_lbl.setText("Nothing is known there.")
 
     def _show_items(self, items: list) -> None:
         self.table.setColumnCount(len(_ITEM_COLUMNS))
@@ -196,18 +221,18 @@ class WorldPanel(QWidget):
             coords = (
                 f"{lat:.4f},{lon:.4f}"
                 if isinstance(lat, (int, float)) and isinstance(lon, (int, float))
-                else "unpositioned"
+                else "no place"
             )
             values = (
                 str(item.get("id", "?")),
                 str(item.get("class", "?")),
                 coords,
-                str(item.get("observedAt") or "untimed"),
-                str(item.get("estimateKind") or "unreported"),
+                str(item.get("observedAt") or "no time"),
+                str(item.get("estimateKind") or "not known"),
             )
             for column, value in enumerate(values):
                 self.table.setItem(row, column, QTableWidgetItem(value))
-        self.status_lbl.setText(f"{len(items)} served facts.")
+        self.status_lbl.setText(f"{len(items)} found.")
 
     def _show_census(self, data: dict) -> None:
         layers = data.get("layers") or []
@@ -231,7 +256,7 @@ class WorldPanel(QWidget):
             for column, value in enumerate(values):
                 self.table.setItem(row, column, QTableWidgetItem(value))
         self.status_lbl.setText(
-            f"Layer census — {data.get('classes_total', len(layers))} classes."
+            f"{data.get('classes_total', len(layers))} kinds of things are known."
         )
 
     def _show_node(self, data: dict) -> None:

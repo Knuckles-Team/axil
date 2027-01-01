@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from axil.qt.view_head import view_head
 from axil.services.gateway_client import GatewayClient
 from axil.utils.grid_snap import (
     GridSnapError,
@@ -51,7 +52,14 @@ class _GalleryCell(QPushButton):
         on_open,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(str(item.get("label") or item.get("id") or "?"), parent)
+        super().__init__(parent)
+        words = QLabel(str(item.get("label") or item.get("id") or "?"), self)
+        words.setWordWrap(True)
+        words.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        words.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAccessibleName(words.text())
+        self.setProperty("tile", True)
+        QVBoxLayout(self).addWidget(words)
         self._item = item
         self._on_reveal = on_reveal
         self._on_open = on_open
@@ -93,9 +101,7 @@ class EmbeddingGalleryPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        title = QLabel("Embedding Gallery — items laid out by meaning")
-        title.setObjectName("title")
-        layout.addWidget(title)
+        layout.addWidget(view_head("gallery"))
 
         controls = QHBoxLayout()
         self.zoom_out_btn = QPushButton("Zoom out")
@@ -119,7 +125,7 @@ class EmbeddingGalleryPanel(QWidget):
         controls.addStretch(1)
         layout.addLayout(controls)
 
-        self.status_lbl = QLabel("Reading the gallery through the served memory.")
+        self.status_lbl = QLabel("Reading…")
         self.status_lbl.setObjectName("btn_gallery_status")
         self.status_lbl.setWordWrap(True)
         layout.addWidget(self.status_lbl)
@@ -130,7 +136,7 @@ class EmbeddingGalleryPanel(QWidget):
         self.grid_host.setWidget(QWidget())
         layout.addWidget(self.grid_host, stretch=1)
 
-        self.detail_lbl = QLabel("Hover or focus a cell to see its item.")
+        self.detail_lbl = QLabel("Point at a tile to read it. Click to open it.")
         self.detail_lbl.setObjectName("btn_gallery_detail")
         self.detail_lbl.setWordWrap(True)
         layout.addWidget(self.detail_lbl)
@@ -153,7 +159,7 @@ class EmbeddingGalleryPanel(QWidget):
 
     def _load(self) -> None:
         self.refresh_btn.setEnabled(False)
-        self.status_lbl.setText("Reading the gallery through the served memory…")
+        self.status_lbl.setText("Reading…")
 
         async def runner(progress_cb=None):
             return await self.gateway.gallery.fetch_entries()
@@ -164,7 +170,7 @@ class EmbeddingGalleryPanel(QWidget):
 
     def _on_error(self, message: str) -> None:
         self.refresh_btn.setEnabled(True)
-        self.status_lbl.setText("Gallery read failed.")
+        self.status_lbl.setText("This could not be read.")
         self._clear_grid()
 
     def _on_answer(self, data: object) -> None:
@@ -174,13 +180,12 @@ class EmbeddingGalleryPanel(QWidget):
             self._unreadable()
             return
         if data.get("offline"):
-            self.status_lbl.setText(f"Gallery read unavailable — {data.get('error')}.")
+            self.status_lbl.setText(str(data.get("error")))
             self._clear_grid()
             return
         if data.get("refused") is True:
             self.status_lbl.setText(
-                f"Refused ({data.get('code')}): "
-                f"{data.get('reason') or data.get('error')}"
+                f"Refused ({data.get('code')}): {data.get('reason') or data.get('error')}"
             )
             self._clear_grid()
             return
@@ -188,7 +193,7 @@ class EmbeddingGalleryPanel(QWidget):
 
     def _unreadable(self) -> None:
         """State one malformed answer: nothing rendered, nothing invented."""
-        self.status_lbl.setText("(the served family answered an unreadable envelope)")
+        self.status_lbl.setText("The answer of arbora could not be read.")
         self._clear_grid()
 
     def _show_page(self, data: dict) -> None:
@@ -216,8 +221,7 @@ class EmbeddingGalleryPanel(QWidget):
             return
         if not placed:
             self.status_lbl.setText(
-                f"None of the {len(items)} items carry an embedding, so there is "
-                "nothing to place."
+                f"None of the {len(items)} items carry an embedding, so there is nothing to place."
             )
             self._clear_grid()
             self.count_lbl.setText(f"{unplaced} without an embedding")
@@ -243,7 +247,7 @@ class EmbeddingGalleryPanel(QWidget):
                     if widget is not None:
                         widget.deleteLater()
         self._cells = {}
-        self.detail_lbl.setText("Hover or focus a cell to see its item.")
+        self.detail_lbl.setText("Point at a tile to read it. Click to open it.")
 
     def _render_grid(self, placed: list[dict]) -> bool:
         """Render the placed items; False when the assignment refused them."""
@@ -284,10 +288,7 @@ class EmbeddingGalleryPanel(QWidget):
         embedding = item.get("embedding")
         dimensions = len(embedding) if isinstance(embedding, list) else "none"
         preview = str(item.get("preview") or "")
-        text = (
-            f"{item.get('label')} — kind {item.get('kind')}, "
-            f"embedding dimensions {dimensions}"
-        )
+        text = f"{item.get('label')} — kind {item.get('kind')}, embedding dimensions {dimensions}"
         if preview:
             text = f"{text}. {preview}"
         self.detail_lbl.setText(text)

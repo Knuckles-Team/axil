@@ -33,6 +33,7 @@ from axil.qt.colors import (
     TEXT_MAIN,
     TEXT_MUTED,
 )
+from axil.qt.view_head import view_head
 from axil.services.gateway_client import GatewayClient
 
 
@@ -50,27 +51,12 @@ class DataQueryPanel(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(14)
 
-        title = QLabel("Ask Data")
-        title.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {ACCENT_PRIMARY}; margin-bottom: 5px;"
-        )
-        layout.addWidget(title)
-
-        subtitle = QLabel(
-            "Ask the Knowledge Graph a question in plain English. The engine "
-            "plans a read-only query and returns its rows."
-        )
-        subtitle.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
-        subtitle.setWordWrap(True)
-        layout.addWidget(subtitle)
+        layout.addWidget(view_head("ask_data"))
 
         # --- Query input row --------------------------------------------- #
         input_row = QHBoxLayout()
         self.mode = QComboBox()
         self.mode.addItems(["Ask Data (multi-step)", "NL → Query (single-shot)"])
-        self.mode.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 8px;"
-        )
         input_row.addWidget(self.mode)
         # Only the single question is served (AXIL-CLIENT-R050).
         self.mode.setVisible(False)
@@ -79,23 +65,16 @@ class DataQueryPanel(QWidget):
         self.question_input.setPlaceholderText(
             "e.g. Which agents executed the most tasks this week?"
         )
-        self.question_input.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; "
-            "border-radius: 6px; padding: 10px; font-size: 12px;"
-        )
         self.question_input.returnPressed.connect(self.run_query)
         input_row.addWidget(self.question_input, 1)
 
         self.btn_ask = QPushButton("Ask")
-        self.btn_ask.setStyleSheet(
-            f"background-color: {ACCENT_PRIMARY}; color: {BUTTON_TEXT}; font-weight: bold; padding: 10px 16px; border-radius: 6px;"
-        )
         self.btn_ask.clicked.connect(self.run_query)
         input_row.addWidget(self.btn_ask)
         layout.addLayout(input_row)
 
         self.status_lbl = QLabel("Ready.")
-        self.status_lbl.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px;")
+        self.status_lbl.setObjectName("ViewStatus")
         layout.addWidget(self.status_lbl)
 
         # --- Results splitter (answer/query above, rows below) ----------- #
@@ -108,15 +87,11 @@ class DataQueryPanel(QWidget):
             f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px; padding: 12px; font-size: 12px;"
         )
         self.answer_view.setHtml(
-            f"<span style='color:{TEXT_MUTED};'>The row count and the sources "
-            "will appear here.</span>"
+            f"<span style='color:{TEXT_MUTED};'>The row count and the sources will appear here.</span>"
         )
         splitter.addWidget(self.answer_view)
 
         self.rows_table = QTableWidget(0, 0)
-        self.rows_table.setStyleSheet(
-            f"background-color: {BG_PRIMARY}; border: 1px solid {BORDER_COLOR}; border-radius: 6px;"
-        )
         self.rows_table.verticalHeader().setVisible(False)
         splitter.addWidget(self.rows_table)
         splitter.setSizes([260, 300])
@@ -141,8 +116,7 @@ class DataQueryPanel(QWidget):
         self.btn_ask.setEnabled(True)
         self.status_lbl.setText("Query failed.")
         self.answer_view.setHtml(
-            f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>"
-            f"{html.escape(message)}</span>"
+            f"<span style='color:{ACCENT_DANGER};'>Query failed:<br>{html.escape(message)}</span>"
         )
 
     @staticmethod
@@ -150,8 +124,7 @@ class DataQueryPanel(QWidget):
         lines = [f"{len(data.get('rows') or [])} row(s)"]
         if data.get("native_count") is not None:
             lines.append(
-                f"{data['native_count']} from the graph, "
-                f"{data.get('virtual_count') or 0} from connected sources"
+                f"{data['native_count']} from the graph, {data.get('virtual_count') or 0} from connected sources"
             )
         names = [str(s.get("connector")) for s in data.get("sources") or []]
         if names:

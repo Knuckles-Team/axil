@@ -111,8 +111,7 @@ class CopilotFacade:
         try:
             schedule = _value(await operations.invoke("ops.maintenance.status", {}))
             lines.append(
-                f"Maintenance: {schedule.get('state')}, "
-                f"{schedule.get('pending', 0)} pending"
+                f"Maintenance: {schedule.get('state')}, {schedule.get('pending', 0)} pending"
             )
         except ArboraError as error:
             lines.append(f"Maintenance: {error}")

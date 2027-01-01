@@ -307,6 +307,8 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Refusal triggers: none.
   - Accept: `pytest tests/test_talk.py::test_a_person_signs_in_with_the_client_of_this_window -q`.
 - [x] T236 [US1] AXIL-CLIENT-R062 The window shows only what arbora served.
+- [x] T239 [US1] AXIL-CLIENT-R062.1 Every view has the same head, the same surfaces and whole words.
+- [x] T240 [US1] AXIL-CLIENT-R064 The README and the documentation show the real window.
   - Files: new: `axil/qt/views.py`, `tests/test_axil_window.py`.
   - Outcome: The test must find no such view and no call to a tool of the machine.
   - Refusal triggers: none.

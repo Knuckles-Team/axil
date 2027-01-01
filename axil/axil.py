@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
+    QFrame,
     QLabel,
     QMainWindow,
     QSplitter,
@@ -78,6 +79,7 @@ class Axil(SpecialistDeckMixin, CopilotChatMixin, QMainWindow):
     # Window-level widgets and collaborators the mixins and layout builders
     # populate; declared here so static type-checking resolves them.
     centralSplitter: QSplitter
+    sidebar: QFrame
     centralStackWidget: QStackedWidget
     term_widget: TerminalWidget
     console: QTextEdit
