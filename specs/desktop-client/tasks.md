@@ -272,6 +272,13 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Refusal triggers: none.
   - Accept: `pytest tests/test_unserved_functions.py::test_nothing_unserved_is_visible -q`.
 - [ ] T219 [US1] AXIL-CLIENT-R044 Run rows without a source.
+- [ ] T220 AXIL-CLIENT-R051 implement and prove: the voice and screen session rollup
+- [ ] T221 AXIL-CLIENT-R051.1 implement and prove: the session bundles and starts the planes in the host process
+- [ ] T222 AXIL-CLIENT-R051.2 implement and prove: push-to-talk with live partials
+- [ ] T223 AXIL-CLIENT-R051.3 implement and prove: the companion shows where it will act
+- [ ] T224 AXIL-CLIENT-R051.4 implement and prove: the onboarding doctor and the model choice
+- [ ] T225 AXIL-CLIENT-R051.5 implement and prove: pause on user input and the hard stop, proven in the host process
+- [ ] T226 AXIL-CLIENT-R051.6 implement and prove: the confirmation dialog asks only the flagged commands
   - Files: `tests/test_run_view.py`.
   - Outcome: The rows must not be visible while nothing serves them.
   - Refusal triggers: none.
@@ -323,3 +330,6 @@ Notes from the previous task list, kept as context. The lines above are authorit
   - Outcome: The same thing must be open on the desktop.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `tests/test_door_address.py::test_each_kind_of_address_opens_or_names_a_door`.
+- [ ] T241 [US1] AXIL-CLIENT-R082 Apps are shown and used in the desktop client. Size: L, 1 PR, 12 hours.
+- [ ] T242 [US1] AXIL-CLIENT-R083 A block in the desktop client tells its state and shows data as text. Size: S, 1 PR, 4 hours.
+- [ ] T243 [US1] AXIL-CLIENT-R084 An agent can join the app that is open in the desktop client. Size: S, 1 PR, 4 hours.
